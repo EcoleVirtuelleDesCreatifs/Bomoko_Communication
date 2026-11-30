@@ -642,7 +642,11 @@ class AdminStateController extends Controller
                     return $b;
                 })->all();
             }
-            if ($media) {
+            if (($a['removeCover'] ?? false) === true) {
+                $article->image_path = null;
+                $article->media_id = null;
+                $article->img = null;
+            } elseif ($media) {
                 $article->image_path = $media['path'] ?? $article->image_path;
             }
             $article->updated_at = now()->startOfSecond();

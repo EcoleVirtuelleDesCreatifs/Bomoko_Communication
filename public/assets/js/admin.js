@@ -1219,7 +1219,7 @@
           '<div class="ad-editor__write" id="edWrite">' +
             '<label class="visually-hidden" for="edTitle">Titre</label><textarea class="ad-editor__title" id="edTitle" rows="1" placeholder="Titre de l’article">' + esc(a.title) + '</textarea><p class="ad-titlecount" id="edTitleCount" aria-live="polite"></p><p class="ad-error" id="edTitleErr"></p>' +
             '<label class="visually-hidden" for="edChapo">Chapô</label><textarea class="ad-editor__chapo" id="edChapo" rows="2" placeholder="Chapô : deux ou trois lignes qui résument l’essentiel">' + esc(a.chapo) + '</textarea><p class="ad-error" id="edChapoErr"></p>' +
-            '<div class="ad-editor__bar" role="toolbar" aria-label="Mise en forme"><button type="button" class="ad-btn ad-btn--ghost" data-ins="## "><i class="bi bi-type-h2" aria-hidden="true"></i>Intertitre</button><button type="button" class="ad-btn ad-btn--ghost" data-ins="> "><i class="bi bi-quote" aria-hidden="true"></i>Citation</button><button type="button" class="ad-btn ad-btn--ghost" data-bold><i class="bi bi-type-bold" aria-hidden="true"></i>Gras</button><button type="button" class="ad-btn ad-btn--ghost" data-link><i class="bi bi-link-45deg" aria-hidden="true"></i>Lien</button><button type="button" class="ad-btn ad-btn--ghost" data-imgbody><i class="bi bi-images" aria-hidden="true"></i>Image</button><span class="sep" aria-hidden="true"></span><button type="button" class="ad-btn ad-btn--ghost" data-media><i class="bi bi-image" aria-hidden="true"></i>Image de une</button><span class="ms-auto ad-hint d-none d-md-inline">Un paragraphe par ligne vide</span></div>' +
+            '<div class="ad-editor__bar" role="toolbar" aria-label="Mise en forme"><button type="button" class="ad-btn ad-btn--ghost" data-ins="## "><i class="bi bi-type-h2" aria-hidden="true"></i>Intertitre</button><button type="button" class="ad-btn ad-btn--ghost" data-ins="> "><i class="bi bi-quote" aria-hidden="true"></i>Citation</button><button type="button" class="ad-btn ad-btn--ghost" data-bold><i class="bi bi-type-bold" aria-hidden="true"></i>Gras</button><button type="button" class="ad-btn ad-btn--ghost" data-format="italic"><i class="bi bi-type-italic" aria-hidden="true"></i>Italique</button><button type="button" class="ad-btn ad-btn--ghost" data-format="underline"><i class="bi bi-type-underline" aria-hidden="true"></i>Souligner</button><button type="button" class="ad-btn ad-btn--ghost" data-link><i class="bi bi-link-45deg" aria-hidden="true"></i>Lien</button><button type="button" class="ad-btn ad-btn--ghost" data-imgbody><i class="bi bi-images" aria-hidden="true"></i>Image</button><button type="button" class="ad-btn ad-btn--ghost" data-removebodyimage disabled><i class="bi bi-trash3" aria-hidden="true"></i>Supprimer l’image</button><span class="sep" aria-hidden="true"></span><button type="button" class="ad-btn ad-btn--ghost" data-media><i class="bi bi-image" aria-hidden="true"></i>Image de une</button><span class="ms-auto ad-hint d-none d-md-inline">Un paragraphe par ligne vide</span></div>' +
             '<label class="visually-hidden" for="edBody">Texte de l’article</label><div class="ad-editor__body" id="edBody" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Rédigez l’article.">' + bodyHtml(a.body) + '</div><p class="ad-error" id="edBodyErr"></p>' +
             '<div class="ad-editor__meta tnum"><span id="edWords"></span><span id="edRead"></span><span>Raccourci : Ctrl + S pour enregistrer</span></div>' +
           '</div>' +
@@ -1246,7 +1246,7 @@
             '<div class="ad-form-grid">' + field('pCity', 'Ville', '<input class="ad-input" id="pCity" value="' + esc(a.person ? a.person.city : '') + '">') + field('pSince', 'Depuis', '<input class="ad-input" id="pSince" inputmode="numeric" value="' + esc(a.person ? a.person.since : '') + '">') + '</div>' +
             field('pField', 'Domaine', '<input class="ad-input" id="pField" value="' + esc(a.person ? a.person.field : '') + '">') +
           '</div></section>' +
-          '<section class="ad-panel"><div class="ad-panel__head"><h2>Image de une</h2><button type="button" class="ad-link ad-btn ad-btn--ghost ad-btn--sm" data-media>Changer</button></div><div class="ad-panel__body"><div class="ad-cover" id="edCover">' + coverOf(a) + '</div>' +
+          '<section class="ad-panel"><div class="ad-panel__head"><h2>Image de une</h2><button type="button" class="ad-link ad-btn ad-btn--ghost ad-btn--sm" data-media>Changer</button><button type="button" class="ad-btn ad-btn--ghost ad-btn--sm" id="edRemoveCover">Retirer l’image</button></div><div class="ad-panel__body"><div class="ad-cover" id="edCover">' + coverOf(a) + '</div>' +
             field('edCaption', 'Légende', '<input class="ad-input" id="edCaption" value="' + esc(a.caption || a.img) + '" placeholder="Décrivez l’image">', 'La légende sert aussi de texte alternatif.') + '</div></section>' +
           '<section class="ad-panel"><div class="ad-panel__head"><h2>Référencement</h2></div><div class="ad-panel__body">' +
             '<div class="ad-serp" aria-label="Aperçu dans les résultats de recherche"><div class="ad-serp__url" id="serpUrl"></div><div class="ad-serp__title" id="serpTitle"></div><div class="ad-serp__desc" id="serpDesc"></div></div>' +
@@ -1258,6 +1258,28 @@
       '</form>';
 
     var form = $('#edForm');
+    var selectedBodyImage = null, removeBodyImage = $('[data-removebodyimage]', v);
+    $('#edBody').addEventListener('click', function (e) {
+      selectedBodyImage = e.target.closest('img');
+      removeBodyImage.disabled = !selectedBodyImage;
+      if (selectedBodyImage) {
+        var range = document.createRange(), selection = window.getSelection();
+        range.selectNode(selectedBodyImage);
+        selection.removeAllRanges(); selection.addRange(range);
+      }
+    });
+    removeBodyImage.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    removeBodyImage.addEventListener('click', function () {
+      var ed = $('#edBody');
+      if (!selectedBodyImage || !ed.contains(selectedBodyImage)) { removeBodyImage.disabled = true; return; }
+      var figure = selectedBodyImage.closest('figure'), target = figure && ed.contains(figure) && figure.querySelectorAll('img').length === 1 ? figure : selectedBodyImage;
+      var range = document.createRange(), selection = window.getSelection();
+      ed.focus(); range.selectNode(target);
+      selection.removeAllRanges(); selection.addRange(range);
+      document.execCommand('delete');
+      selectedBodyImage = null; removeBodyImage.disabled = true;
+      markDirty(); stats();
+    });
     form.addEventListener('aq:article-submission', publishLabel);
     $('#edBody').addEventListener('paste', function (e) {
       var html = articlePasteHtml(e.clipboardData);
@@ -1299,11 +1321,11 @@
         markDirty(); stats();
       });
     });
-    $$('[data-bold]', v).forEach(function (b) {
+    $$('[data-bold], [data-format]', v).forEach(function (b) {
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () {
         $('#edBody').focus();
-        document.execCommand('bold');
+        document.execCommand(b.getAttribute('data-format') || 'bold');
         markDirty(); stats();
       });
     });
@@ -1331,16 +1353,40 @@
       });
     });
     $$('[data-imgbody]', v).forEach(function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () {
+        var ed = $('#edBody'), selection = window.getSelection();
+        var range = selection.rangeCount && ed.contains(selection.getRangeAt(0).commonAncestorContainer) ? selection.getRangeAt(0).cloneRange() : null;
         pickMedia(function (m) {
-          $('#edBody').focus();
-          var isData = /^data:/.test(m.data);
-          document.execCommand('insertHTML', false, '<p><img src="' + m.data + '"' + (isData ? ' data-mid="' + m.id + '"' : '') + ' alt="' + (m.alt || m.name || '').replace(/"/g, '&quot;') + '" style="max-width:100%;height:auto"></p>');
-          markDirty(); stats();
+          openDrawer('Insérer une photo dans l’article',
+            '<img src="' + esc(m.data) + '" alt="' + esc(m.alt || '') + '" style="display:block;max-width:100%;max-height:260px;margin:0 auto 1.5rem;object-fit:contain">' +
+            field('bodyImageCaption', 'Légende de la photo', '<textarea class="ad-textarea" id="bodyImageCaption" rows="4" placeholder="Décrivez la photo et indiquez le crédit photo…">' + esc(m.alt || '') + '</textarea>', 'Facultative. Elle sera centrée sous la photo dans l’article publié et restera modifiable dans l’éditeur.') +
+            '<div class="d-flex gap-2"><button type="button" class="ad-btn ad-btn--primary" id="bodyImageInsert">Insérer la photo</button><button type="button" class="ad-btn ad-btn--outline" id="bodyImageCancel">Annuler</button></div>',
+            function (body, close) {
+              $('#bodyImageCancel', body).addEventListener('click', close);
+              $('#bodyImageInsert', body).addEventListener('click', function () {
+                var caption = $('#bodyImageCaption', body).value.trim();
+                close(); ed.focus();
+                selection.removeAllRanges();
+                if (!range || !ed.contains(range.commonAncestorContainer)) {
+                  range = document.createRange(); range.selectNodeContents(ed); range.collapse(false);
+                }
+                selection.addRange(range);
+                var isData = /^data:/.test(m.data);
+                document.execCommand('insertHTML', false, '<figure><img src="' + esc(m.data) + '"' + (isData ? ' data-mid="' + esc(m.id) + '"' : '') + ' alt="' + esc(m.alt || m.name || '') + '"><figcaption>' + esc(caption).replace(/\r?\n/g, '<br>') + '</figcaption></figure><p><br></p>');
+                markDirty(); stats();
+              });
+            });
         });
       });
     });
-    $$('[data-media]', v).forEach(function (b) { b.addEventListener('click', function () { pickMedia(function (m) { a.mediaId = m.id; a.ph = m.ph; if (!$('#edCaption').value) $('#edCaption').value = m.alt; $('#edCover').innerHTML = coverOf(a); markDirty(); }); }); });
+    $$('[data-media]', v).forEach(function (b) { b.addEventListener('click', function () { pickMedia(function (m) { a.mediaId = m.id; a.removeCover = false; a.ph = m.ph; if (!$('#edCaption').value) $('#edCaption').value = m.alt; $('#edCover').innerHTML = coverOf(a); markDirty(); }); }); });
+
+    $('#edRemoveCover').addEventListener('click', function () {
+      a.removeCover = true; a.mediaId = null; a.src = null; a.img = ''; a.caption = '';
+      $('#edCaption').value = ''; $('#edCover').innerHTML = coverOf(a);
+      markDirty();
+    });
 
     function stats() {
       var w = wordCount($('#edBody').textContent), r = Math.max(1, Math.round(w / 220));

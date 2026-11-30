@@ -364,7 +364,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
 .ad-prose h1, .ad-prose h3, .ad-prose h4, .ad-prose h5, .ad-prose h6, .ad-editor__body h1, .ad-editor__body h3, .ad-editor__body h4, .ad-editor__body h5, .ad-editor__body h6 { text-align: start; line-height: 1.35; -webkit-hyphens: manual; hyphens: manual; }
 .ad-prose img, .ad-editor__body img { display: block; width: auto; max-width: 100%; height: auto; max-height: 420px; margin: 0 auto; object-fit: contain; }
 .ad-prose figure, .ad-editor__body figure { margin: 0 0 2.25rem; }
-.ad-prose figcaption, .ad-editor__body figcaption { font-family: var(--serif); font-style: italic; font-size: .875rem; color: var(--muted); margin-top: .6rem; text-align: start; }
+.ad-prose figcaption, .ad-editor__body figcaption { font-family: var(--serif); font-style: italic; font-size: .875rem; color: var(--muted); margin-top: .6rem; text-align: center; }
 .ad-prose table, .ad-editor__body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0 0 1.15em; text-align: start; }
 .ad-prose th, .ad-prose td, .ad-editor__body th, .ad-editor__body td { border: 1px solid var(--line); padding: .5rem; }
 .ad-prose [align="left"], .ad-editor__body [align="left"] { text-align: left; }
