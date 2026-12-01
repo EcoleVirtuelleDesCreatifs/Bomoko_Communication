@@ -933,7 +933,7 @@
   /* ===================== Articles ===================== */
   VIEWS.articles = function (v) {
     var authors = S.users.map(function (u) { return u.name; });
-    v.innerHTML = pagehead('Articles', plural(S.articles.filter(function (a) { return a.status !== 'corbeille'; }).length, 'article', 'articles') + ' dans la base', '<a class="ad-btn ad-btn--primary" href="#nouvel-article"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvel article</a>') +
+    v.innerHTML = pagehead('Articles', plural(S.articles.filter(function (a) { return a.status !== 'corbeille'; }).length, 'article', 'articles') + ' dans la base', '<button type="button" class="ad-btn ad-btn--outline" id="articleNewPortrait"><i class="bi bi-person-badge" aria-hidden="true"></i>Nouveau portrait</button><a class="ad-btn ad-btn--primary" href="#nouvel-article"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nouvel article</a>') +
       '<div class="ad-tabs" role="tablist" aria-label="Filtrer par statut" id="artTabs"></div>' +
       '<section class="ad-panel">' +
         '<div class="ad-toolbar"><div class="ad-search"><i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="aQ">Rechercher</label><input class="ad-input" id="aQ" type="search" placeholder="Titre, pays, mot-clé…" value="' + esc(listState.q) + '"></div>' +
@@ -985,7 +985,7 @@
             '<td><div class="d-flex gap-3 align-items-center"><div class="ad-thumb">' + coverOf(a) + '</div><div class="ad-title-cell"><a href="#" data-edit="' + a.id + '">' + fr(a.title) + '</a><small>' + esc(a.country || '') + (a.region && regLabel(a.region) !== a.country ? ', ' + esc(regLabel(a.region)) : '') + '</small>' + (a.une ? '<span class="ad-flag">À la une</span>' : '') + (flashOf(a.id) ? '<span class="ad-flag">Flash info</span>' : '') + '</div></div></td>' +
             '<td>' + esc(rubLabel(a.rub)) + '</td><td style="min-width:120px">' + esc(a.author.split(',')[0]) + '</td><td>' + statusPill(articleStatus(a)) + '</td>' +
             '<td class="ad-muted" style="white-space:nowrap" title="' + esc(dlong(a.date)) + '">' + (articleStatus(a) === 'programme' ? dlong(a.date) : dshort(a.date)) + '</td><td class="num">' + (articleStatus(a) === 'publie' ? fmtNum.format(a.views) : '—') + '</td>' +
-            '<td class="actions">' + (trash ?
+            '<td class="actions">' + (!trash && a.rub !== 'portraits' ? '<button type="button" class="ad-btn ad-btn--ghost ad-btn--sm" data-portrait="' + esc(a.id) + '"><i class="bi bi-person-badge" aria-hidden="true"></i>Classer en portrait</button>' : '') + (trash ?
               '<button type="button" class="ad-iconbtn ad-iconbtn--sm" data-restore="' + a.id + '" aria-label="Restaurer" title="Restaurer"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button><button type="button" class="ad-iconbtn ad-iconbtn--sm ad-iconbtn--danger" data-purge="' + a.id + '" aria-label="Supprimer définitivement" title="Supprimer définitivement"><i class="bi bi-x-octagon" aria-hidden="true"></i></button>' :
               '<button type="button" class="ad-iconbtn ad-iconbtn--sm" data-edit="' + a.id + '" aria-label="Modifier" title="Modifier"><i class="bi bi-pencil" aria-hidden="true"></i></button><button type="button" class="ad-iconbtn ad-iconbtn--sm" data-preview="' + a.id + '" aria-label="Aperçu" title="Aperçu"><i class="bi bi-eye" aria-hidden="true"></i></button><button type="button" class="ad-iconbtn ad-iconbtn--sm" data-dup="' + a.id + '" aria-label="Dupliquer" title="Dupliquer"><i class="bi bi-copy" aria-hidden="true"></i></button><button type="button" class="ad-iconbtn ad-iconbtn--sm ad-iconbtn--danger" data-trash="' + a.id + '" aria-label="Mettre à la corbeille" title="Mettre à la corbeille"><i class="bi bi-trash3" aria-hidden="true"></i></button>') + '</td></tr>';
         }).join('') : '<tr><td colspan="8"><div class="ad-empty"><strong>Aucun article</strong>' + (trash ? 'La corbeille est vide.' : 'Aucun article ne correspond à ces filtres. Modifiez la recherche ou choisissez « Tous ».') + '</div></td></tr>') + '</tbody>';
@@ -1041,7 +1041,28 @@
     refreshArticles();
     v.addEventListener('click', function (e) {
       var b = e.target.closest('button, a'); if (!b) return;
-      if (b.hasAttribute('data-t')) { listState.tab = b.getAttribute('data-t'); listState.page = 1; listState.sel = {}; draw(); }
+      if (b.id === 'articleNewPortrait') { editorPreset = 'portraits'; editing = null; go('editeur'); }
+      else if (b.hasAttribute('data-portrait')) {
+        var portraitArticle = art(b.getAttribute('data-portrait'));
+        openDrawer('Classer cet article en portrait',
+          '<p>La rubrique actuelle sera remplacée par Portraits. Le texte, la photo, l’auteur, l’adresse et le statut sont conservés.</p>' +
+          field('portraitName', 'Nom de la personne', '<input class="ad-input" id="portraitName">') +
+          field('portraitRole', 'Activité', '<input class="ad-input" id="portraitRole">') +
+          field('portraitCity', 'Ville', '<input class="ad-input" id="portraitCity">') +
+          field('portraitField', 'Domaine', '<input class="ad-input" id="portraitField">') +
+          '<button type="button" class="ad-btn ad-btn--primary" id="portraitApply">Classer en portrait</button>',
+          function (body, close) {
+            $('#portraitApply', body).addEventListener('click', function () {
+              var name = $('#portraitName', body).value.trim();
+              if (!setErr(body, 'portraitName', name ? '' : 'Indiquez le nom de la personne.')) return;
+              portraitArticle.rub = 'portraits';
+              portraitArticle.person = { name: name, initials: initials(name), role: $('#portraitRole', body).value.trim(), city: $('#portraitCity', body).value.trim(), field: $('#portraitField', body).value.trim(), since: '' };
+              portraitArticle.updated = new Date().toISOString();
+              save(); close(); draw(); toast('Classement en portrait envoyé, en attente de confirmation serveur.', 'info');
+            });
+          });
+      }
+      else if (b.hasAttribute('data-t')) { listState.tab = b.getAttribute('data-t'); listState.page = 1; listState.sel = {}; draw(); }
       else if (b.hasAttribute('data-sort')) { var k = b.getAttribute('data-sort'); listState.dir = listState.sort === k ? -listState.dir : (k === 'title' ? 1 : -1); listState.sort = k; draw(); }
       else if (b.hasAttribute('data-page')) { listState.page += +b.getAttribute('data-page'); draw(); }
       else if (b.hasAttribute('data-trash')) { var a = art(b.getAttribute('data-trash')); a.prev = a.status; a.status = 'corbeille'; a.updated = new Date().toISOString(); log('a mis à la corbeille « ' + a.title + ' »'); save(); draw(); toast('Article mis à la corbeille'); }
