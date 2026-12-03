@@ -1,386 +1,303 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- SEO -->
-    <title>Le Cercle — Restaurant Bistronomique | Deux Plateaux Vallons, Abidjan</title>
-    <meta name="description" content="Le Cercle, restaurant bistronomique confidentiel aux Deux Plateaux Vallons, Abidjan. Cuisine française réinterprétée, villa élégante, jardin et piscine. Réservez votre table.">
-    <meta name="theme-color" content="#2b2118">
-    <link rel="canonical" href="http://localhost:3000/">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Le Cercle — Restaurant Bistronomique, Abidjan">
-    <meta property="og:description" content="Une table. Une atmosphère. Un moment qui n'appartient qu'à vous.">
-    <meta property="og:image" content="assets/images/slider/img_slider_1.jpg">
-    <meta property="og:locale" content="fr_CI">
-
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="assets/images/logo/logo_01.jpg">
-
-    <!-- Fonts : Montserrat (brandbook) + signature manuscrite du logo -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Pinyon+Script&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOMOKO, agence de communication à Abidjan</title>
+<meta name="description" content="BOMOKO, agence multiculturelle à vocation panafricaine basée à Abidjan : création de sens, communication à impact et production de contenu.">
+<link rel="canonical" href="https://bomoko-africa.com/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BOMOKO, agence de communication à Abidjan">
+<meta property="og:description" content="BOMOKO, agence multiculturelle à vocation panafricaine basée à Abidjan : création de sens, communication à impact et production de contenu.">
+<meta property="og:url" content="https://bomoko-africa.com/">
+<meta property="og:image" content="https://bomoko-africa.com/assets/img/og-bomoko.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3A2218">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<!-- Polices hébergées sur le site (assets/fonts). Bootstrap et ses icônes : à héberger aussi en production. -->
+<link rel="preload" href="assets/fonts/montserrat-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/sourcesans3-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="assets/css/bomoko.min.css" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "name": "BOMOKO", "url": "https://bomoko-africa.com", "logo": "https://bomoko-africa.com/assets/img/logo/bomoko-logo.svg", "image": "https://bomoko-africa.com/assets/img/og-bomoko.jpg", "description": "Agence de communication multiculturelle à vocation panafricaine basée à Abidjan.", "address": {"@type": "PostalAddress", "streetAddress": "Immeuble Longchamp, Plateau", "addressLocality": "Abidjan", "addressCountry": "CI"}, "email": "info@bomoko-africa.com", "areaServed": ["Côte d'Ivoire", "Afrique francophone"]}</script>
 </head>
-
 <body>
+<a href="#main" class="skip">Aller au contenu</a>
+<nav class="navbar navbar-expand-lg nav-bk fixed-top" id="nav" aria-label="Navigation principale">
+  <div class="container">
+    <a class="logo" href="index.html" title="Retour à l'accueil"><img src="assets/img/logo/bomoko-logo-blanc.svg" alt="BOMOKO" width="160" height="33"></a>
+    <div class="d-flex align-items-center gap-2 order-lg-3">
+      <div class="lang" role="group" aria-label="Langue"><span class="on" aria-current="true">FR</span><span class="off" title="English version in preparation" aria-disabled="true">EN</span></div>
+      <a class="btn btn-or btn-sm px-3 py-2 d-none d-sm-inline-block" href="contact.html">Contact</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><span class="burger" aria-hidden="true"></span></button>
+    </div>
+    <div class="collapse navbar-collapse order-lg-2" id="menu">
+      <ul class="navbar-nav mx-auto"><li class="nav-item"><a class="nav-link" href="agence.html">L'agence</a></li><li class="nav-item"><a class="nav-link" href="expertises.html">Expertises</a></li><li class="nav-item"><a class="nav-link" href="references.html">Références</a></li><li class="nav-item"><a class="nav-link" href="equipe.html">Équipe</a></li><li class="nav-item"><a class="nav-link" href="analyses.html">Analyses</a></li><li class="nav-item d-sm-none"><a class="nav-link" href="contact.html">Contact</a></li></ul>
+    </div>
+  </div>
+</nav>
+<header class="hs full" aria-roledescription="carrousel" aria-label="Présentation de BOMOKO">
+  
+  <div id="hs14" class="carousel slide carousel-fade" data-bs-interval="7000">
+    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 4">
+  <div class="hs-media"><img src="https://images.unsplash.com/photo-1648770664367-54d43741edf1?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1648770664367-54d43741edf1?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1648770664367-54d43741edf1?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1648770664367-54d43741edf1?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="La ville vue depuis la lagune" fetchpriority="high" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Agence de communication · Abidjan</span>
+    <h1 class="anim a2">Structurer votre image. <span class="gold">Promouvoir votre vision.</span></h1>
+    <p class="lead anim a3">Agence multiculturelle à vocation panafricaine, BOMOKO conçoit des stratégies de communication à forte dimension éditoriale pour rayonner en Afrique francophone et au-delà.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4 anim a4"><button class="btn btn-or" data-bs-toggle="modal" data-bs-target="#contactModal">Parlons de votre projet <i class="bi bi-arrow-right ms-1"></i></button><a href="references.html" class="btn btn-ghost">Nos références</a></div>
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 4">
+  <div class="hs-media"><img src="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Groupe réuni autour d'une table" loading="lazy" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Identité · Création de sens</span>
+    <h2 class="hs-title anim a2">Donner du <span class="gold">sens</span> à vos engagements.</h2>
+    <p class="lead anim a3">Réformes des institutions publiques, politiques publiques, PPP, RSE, mécénat, patrimoine : nous relions vos décisions à des valeurs et à des preuves.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4 anim a4"><a href="expertise-creation-de-sens.html" class="btn btn-or">Création de sens <i class="bi bi-arrow-right ms-1"></i></a></div>
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 4">
+  <div class="hs-media"><img src="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Microphone prêt pour une prise de parole" loading="lazy" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Image · Communication à impact</span>
+    <h2 class="hs-title anim a2">Une image qui inspire <span class="gold">confiance</span>.</h2>
+    <p class="lead anim a3">Branding personnel, institutionnel et country branding, gestion du changement, communication de crise, relations publiques.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4 anim a4"><a href="expertise-communication-a-impact.html" class="btn btn-or">Communication à impact <i class="bi bi-arrow-right ms-1"></i></a></div>
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="4 sur 4">
+  <div class="hs-media"><img src="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Tournage vidéo en studio" loading="lazy" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Influence · Production de contenu</span>
+    <h2 class="hs-title anim a2">Démontrer et proposer pour <span class="gold">convaincre</span>.</h2>
+    <p class="lead anim a3">Storytelling, plaidoyers, contenus pédagogiques, influence digitale, campagnes médias et hors médias.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4 anim a4"><a href="expertise-production-de-contenu.html" class="btn btn-or">Production de contenu <i class="bi bi-arrow-right ms-1"></i></a></div>
+    
+  </div></div>
+</div></div>
+  </div>
+  <div class="hs-controls"><div class="container">
+  <span class="hs-count" aria-hidden="true"><b>01</b> / 04</span>
+  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">L'agence</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Identité</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Image</span></button><button type="button" aria-label="Aller à la diapositive 4"><span class="track"><span class="fill"></span></span><span class="lbl">Influence</span></button></div>
+  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
+</div></div><a href="#main" class="hs-scroll">Découvrir ↓</a>
+  <span class="hs-credit">Photos d'illustration : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
+</header>
+<main id="main">
 
-    <!-- ============ HEADER ============ -->
-    <header class="site-header" id="siteHeader">
-        <div class="header-inner">
-            <a href="#hero" class="brand" aria-label="Le Cercle — accueil">
-                <img src="assets/images/logo/logo.png" alt="Le Cercle" class="brand-logo">
-            </a>
+<section class="trust" aria-label="Ils nous ont fait confiance">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center gap-3 gap-md-5">
+    <span class="trust-label">Ils nous ont fait confiance</span>
+    <div class="logos flex-grow-1"><ul class="logos-track"><li><img width="206" height="160" src="assets/img/clients/ministere-commerce-ci.webp" alt="Ministère en charge du Commerce" loading="lazy" decoding="async"></li><li><img width="110" height="160" src="assets/img/clients/douanes-ivoiriennes.webp" alt="Douanes ivoiriennes" loading="lazy" decoding="async"></li><li><img width="360" height="133" src="assets/img/clients/ministere-commerce-exterieur-rdc.webp" alt="Ministère du Commerce extérieur" loading="lazy" decoding="async"></li><li><img width="360" height="84" src="assets/img/clients/dgda-rdc.webp" alt="Direction générale des Douanes et Accises" loading="lazy" decoding="async"></li><li><img width="107" height="160" src="assets/img/clients/occ-rdc.webp" alt="Office congolais de contrôle" loading="lazy" decoding="async"></li><li><img width="157" height="72" src="assets/img/clients/dge.webp" alt="Direction générale de l'Énergie" loading="lazy" decoding="async"></li><li><img width="179" height="160" src="assets/img/clients/explorez-la-rdc.webp" alt="Explorez la RDC, cœur de l'Afrique" loading="lazy" decoding="async"></li><li><img width="238" height="160" src="assets/img/clients/congo-land-of-opportunities.webp" alt="Congo, Land of Opportunities" loading="lazy" decoding="async"></li><li><img width="289" height="160" src="assets/img/clients/cooperation-allemande.webp" alt="Coopération allemande" loading="lazy" decoding="async"></li><li><img width="333" height="119" src="assets/img/clients/expertise-france.webp" alt="Expertise France (groupe AFD)" loading="lazy" decoding="async"></li><li><img width="360" height="131" src="assets/img/clients/water-energy-food.webp" alt="Water and Energy for Food" loading="lazy" decoding="async"></li><li><img width="131" height="160" src="assets/img/clients/snpc-congo.webp" alt="SNPC" loading="lazy" decoding="async"></li><li><img width="250" height="160" src="assets/img/clients/seguce-rdc.webp" alt="SEGUCE RDC" loading="lazy" decoding="async"></li><li><img width="251" height="70" src="assets/img/clients/semlex-ci.webp" alt="SEMLEX Côte d'Ivoire" loading="lazy" decoding="async"></li><li><img width="131" height="160" src="assets/img/clients/bureau-veritas.webp" alt="Bureau Veritas" loading="lazy" decoding="async"></li><li><img width="160" height="160" src="assets/img/clients/sangel.webp" alt="SANgel" loading="lazy" decoding="async"></li><li><img width="255" height="155" src="assets/img/clients/911-security.webp" alt="911 Security" loading="lazy" decoding="async"></li><li><img width="120" height="120" src="assets/img/clients/federation-guineenne-football.webp" alt="Fédération guinéenne de football" loading="lazy" decoding="async"></li><li><img width="360" height="159" src="assets/img/clients/fondation-amadou-hampate-ba.webp" alt="Fondation Amadou Hampâté Bâ" loading="lazy" decoding="async"></li><li><img width="360" height="74" src="assets/img/clients/afriquinfos.webp" alt="Afriquinfos" loading="lazy" decoding="async"></li><li><img width="329" height="115" src="assets/img/clients/africa24.webp" alt="Africa24" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="206" height="160" src="assets/img/clients/ministere-commerce-ci.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="110" height="160" src="assets/img/clients/douanes-ivoiriennes.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="360" height="133" src="assets/img/clients/ministere-commerce-exterieur-rdc.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="360" height="84" src="assets/img/clients/dgda-rdc.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="107" height="160" src="assets/img/clients/occ-rdc.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="157" height="72" src="assets/img/clients/dge.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="179" height="160" src="assets/img/clients/explorez-la-rdc.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="238" height="160" src="assets/img/clients/congo-land-of-opportunities.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="289" height="160" src="assets/img/clients/cooperation-allemande.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="333" height="119" src="assets/img/clients/expertise-france.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="360" height="131" src="assets/img/clients/water-energy-food.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="131" height="160" src="assets/img/clients/snpc-congo.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="250" height="160" src="assets/img/clients/seguce-rdc.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="251" height="70" src="assets/img/clients/semlex-ci.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="131" height="160" src="assets/img/clients/bureau-veritas.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="160" height="160" src="assets/img/clients/sangel.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="255" height="155" src="assets/img/clients/911-security.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="120" height="120" src="assets/img/clients/federation-guineenne-football.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="360" height="159" src="assets/img/clients/fondation-amadou-hampate-ba.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="360" height="74" src="assets/img/clients/afriquinfos.webp" alt="" loading="lazy" decoding="async"></li><li aria-hidden="true"><img width="329" height="115" src="assets/img/clients/africa24.webp" alt="" loading="lazy" decoding="async"></li></ul></div>
+  </div>
+</section>
 
-            <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
-                <ul>
-                    <li><a href="#le-cercle">Le Cercle</a></li>
-                    <li><a href="#la-carte">La Carte</a></li>
-                    <li><a href="#menu">Menu</a></li>
-                    <li><a href="#experience">L'Expérience</a></li>
-                    <li><a href="#espaces">Nos Espaces</a></li>
-                    <li><a href="#galerie">Galerie</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </nav>
+<section class="section" id="mission">
+  <div class="container"><div class="row g-4 g-lg-5 align-items-center">
+    <div class="col-lg-7 order-lg-2">
+      <span class="ghost-word" aria-hidden="true">Mission</span>
+      <span class="kicker rv">Notre mission</span>
+      <h2 class="h-section rv d1">Une communication moderne et inclusive, <em>gage d'un écho durable</em>.</h2>
+      <p class="sub rv d2" style="max-width:none">BOMOKO, agence multiculturelle à vocation panafricaine basée à Abidjan, est présente à vos côtés pour structurer votre image de marque et promouvoir votre vision par des outils de communication modernes et inclusifs, gage d'une performance et d'un écho durable.</p>
+      <p class="rv d2">Nous construisons des stratégies de communication à forte dimension éditoriale, grâce à une connaissance profonde des besoins de nos clients, pour tous ceux qui souhaitent rayonner en Afrique francophone et au-delà.</p>
+      <a href="agence.html" class="link-arrow rv d3">Découvrir l'agence <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="558" height="899" src="assets/img/visuels/oeuvre-portrait.webp" alt="Œuvre : portrait coloré aux lunettes, visuel de la plaquette BOMOKO" loading="lazy" decoding="async"></div></figure></div>
+  </div></div>
+</section>
 
-            <div class="header-actions">
-                <a href="[RESERVATION_URL]" class="btn btn-outline btn-reserve">Réserver</a>
-                <button class="nav-toggle" id="navToggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
-                    <span></span><span></span>
-                </button>
-            </div>
-        </div>
-    </header>
+<section class="section bg-white trame-light" id="enjeux">
+  <div class="container position-relative">
+    <div class="row align-items-end mb-5 g-3">
+      <div class="col-lg-7"><span class="kicker rv">Vos enjeux</span>
+        <h2 class="h-section rv d1">Trois piliers au cœur de <em>stratégies africaines</em>.</h2></div>
+      <div class="col-lg-5"><p class="sub rv d2 mb-0">Identité, image, influence : de la création de sens à la production de contenu, une seule équipe pilote votre communication.</p></div>
+    </div>
+    <div class="row g-4"><div class="col-md-6 col-lg-4 rv d0"><a href="expertise-creation-de-sens.html" class="exp-card p-0">
+  <div class="ph-img ratio-1610"><img src="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 992px) 33vw, 100vw" alt="Groupe réuni autour d'une table" loading="lazy" decoding="async"></div>
+  <div class="p-4 pt-3"><span class="exp-num">[ 01 · Identité ]</span><h3 class="mt-2">Création de sens</h3>
+  <ul class="exp-list"><li>Politique de mécénat</li><li>Réforme des institutions publiques</li><li>Promotion de politiques publiques</li><li>Partenariats public-privé (PPP)</li><li>Responsabilité sociétale (RSE)</li><li>Valorisation du patrimoine matériel et immatériel</li></ul>
+  <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div><div class="col-md-6 col-lg-4 rv d1"><a href="expertise-communication-a-impact.html" class="exp-card p-0">
+  <div class="ph-img ratio-1610"><img src="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 992px) 33vw, 100vw" alt="Microphone prêt pour une prise de parole" loading="lazy" decoding="async"></div>
+  <div class="p-4 pt-3"><span class="exp-num">[ 02 · Image ]</span><h3 class="mt-2">Communication à impact</h3>
+  <ul class="exp-list"><li>Business development</li><li>Branding personnel</li><li>Branding institutionnel</li><li>Country branding</li><li>Gestion du changement</li><li>Employee advocacy</li><li>Communication de crise</li><li>Relations publiques</li></ul>
+  <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div><div class="col-md-6 col-lg-4 rv d2"><a href="expertise-production-de-contenu.html" class="exp-card p-0">
+  <div class="ph-img ratio-1610"><img src="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 992px) 33vw, 100vw" alt="Tournage vidéo en studio" loading="lazy" decoding="async"></div>
+  <div class="p-4 pt-3"><span class="exp-num">[ 03 · Influence ]</span><h3 class="mt-2">Production de contenu</h3>
+  <ul class="exp-list"><li>Storytelling et plaidoyers</li><li>Contenus didactiques et pédagogiques</li><li>Maison des valeurs</li><li>Image de marque</li><li>Influence digitale</li><li>Campagnes médias et hors médias</li></ul>
+  <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div></div>
+  </div>
+</section>
 
-    <main>
+<section class="section figures on-dark trame-dark" aria-label="Chiffres clés">
+  <div class="container position-relative">
+    <span class="kicker rv">En chiffres</span>
+    <div class="row g-4 mt-2">
+      <div class="col-6 col-lg-3 rv"><div class="fig"><div class="fig-n"><span class="count" data-to="10">0</span>+</div><div class="fig-l">ans d'expériences professionnelles sur le continent</div></div></div>
+      <div class="col-6 col-lg-3 rv d1"><div class="fig"><div class="fig-n"><span class="count" data-to="21">0</span></div><div class="fig-l">références publiques et privées</div></div></div>
+      <div class="col-6 col-lg-3 rv d2"><div class="fig"><div class="fig-n">4+</div><div class="fig-l">pays : Côte d'Ivoire, RD Congo, Congo, Guinée</div></div></div>
+      <div class="col-6 col-lg-3 rv d3"><div class="fig"><div class="fig-n"><span class="count" data-to="20">0</span></div><div class="fig-l">savoir-faire, du plaidoyer au country branding</div></div></div>
+    </div>
+  </div>
+</section>
 
-        <!-- ============ HERO ============ -->
-        <section class="hero" id="hero">
-            <div class="hero-media">
-                <img src="assets/images/slider/img_slider_1.jpg" alt="Salle du restaurant Le Cercle, ambiance feutrée" fetchpriority="high">
-                <div class="hero-overlay"></div>
-            </div>
-            <div class="hero-content">
-                <p class="surtitle reveal">Restaurant Bistronomique · Abidjan</p>
-                <h1 class="hero-title reveal">Entrez dans<br>le Cercle.</h1>
-                <p class="hero-sub reveal">Une table. Une atmosphère.<br>Un moment qui n'appartient qu'à vous.</p>
-                <div class="hero-cta reveal">
-                    <a href="[RESERVATION_URL]" class="btn btn-gold">Réserver une table</a>
-                    <a href="#le-cercle" class="btn btn-ghost">Découvrir le Cercle</a>
-                </div>
-            </div>
-            <a href="#le-cercle" class="scroll-hint" aria-label="Faire défiler">
-                <span class="scroll-line"></span>
-            </a>
-        </section>
+<section class="section" id="vision">
+  <div class="container"><div class="row g-4 g-lg-5 align-items-center">
+    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="297" height="479" src="assets/img/visuels/oeuvre-jaune.webp" alt="Œuvre sur fond jaune, visuel de la plaquette BOMOKO" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-7">
+      <span class="ghost-word" aria-hidden="true">Vision</span>
+      <span class="kicker rv">Notre vision</span>
+      <blockquote class="manifesto-quote rv d1 mt-3">Il ne s'agit plus simplement de déclarer, mais de démontrer et de proposer pour convaincre.</blockquote>
+      <ul class="check-list rv d2"><li><i class="bi bi-check2" aria-hidden="true"></i><div><strong>Du sens et de la transparence.</strong> Consommateurs, citoyens et société civile cherchent des références qui correspondent à leurs valeurs.</div></li><li><i class="bi bi-check2" aria-hidden="true"></i><div><strong>Créer du lien.</strong> À l'ère de l'interaction, communiquer dépasse les produits et services.</div></li><li><i class="bi bi-check2" aria-hidden="true"></i><div><strong>Démontrer plutôt que déclarer.</strong> Au-delà d'une approche normative ou descriptive, la communication doit devenir inclusive, pédagogique et démonstrative.</div></li></ul>
+      <a href="agence.html#vision" class="link-arrow rv d3">Lire notre vision <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div></div>
+</section>
 
-        <!-- ============ INTRODUCTION — LE CERCLE ============ -->
-        <section class="section intro" id="le-cercle">
-            <div class="container intro-grid">
-                <div class="intro-text">
-                    <p class="surtitle reveal">Le Cercle</p>
-                    <h2 class="title reveal">Certaines adresses<br>se découvrent.<br><em>D'autres se vivent.</em></h2>
-                    <p class="text reveal">Au cœur des Deux Plateaux Vallons, Le Cercle cultive l'art de recevoir
-                        dans une atmosphère confidentielle, chaleureuse et raffinée.</p>
-                    <a href="#experience" class="link-arrow reveal">Notre histoire</a>
-                </div>
-                <figure class="intro-media reveal">
-                    <img src="assets/images/section/about.jpg" alt="Intérieur élégant du restaurant Le Cercle" loading="lazy" decoding="async">
-                </figure>
-            </div>
-        </section>
+<section class="section bg-white" id="offre">
+  <div class="container">
+    <div class="row g-4 g-lg-5 align-items-end mb-5">
+      <div class="col-lg-7"><span class="kicker rv">Notre offre</span>
+        <h2 class="h-section rv d1">Un accompagnement <em>ponctuel ou continu</em></h2></div>
+      <div class="col-lg-5"><p class="sub rv d2 mb-0">Ponctuelle ou continue, notre offre d'accompagnement est adaptable et modulable selon vos objectifs, vos besoins, au moment opportun.</p></div>
+    </div>
+    <div class="row g-4"><div class="col-lg-4 rv d0"><div class="offer-col">
+  <div class="ico"><i class="bi bi-person-check" aria-hidden="true"></i></div><h3>Accompagnement personnalisé</h3><ul class="offer-list"><li><strong>Détermination du profil client</strong> : audits internes et externes d'image et de réputation</li><li><strong>Analyse situationnelle</strong></li><li><strong>Veille média</strong></li><li><strong>Stratégie de communication et plan d'actions</strong> : définition et mise en place</li><li><strong>Coaching</strong> : communication de crise et personal branding</li></ul></div></div><div class="col-lg-4 rv d1"><div class="offer-col dark">
+  <div class="ico"><i class="bi bi-pen" aria-hidden="true"></i></div><h3>Impact éditorial</h3><ul class="offer-list"><li><strong>Stratégie à court, moyen et long terme</strong> : notes stratégiques, plan de développement, media training</li><li><strong>Tribunes et plaidoyers</strong></li><li><strong>Communiqués et dossiers de presse</strong></li><li><strong>Supports institutionnels</strong> : rapports annuels, rapports RSE, brochures, guides, études</li><li><strong>Contenus tout support</strong> : à caractère promotionnel, informatif ou didactique</li><li><strong>Storytelling</strong> : inspirer les publics ambassadeurs pour mieux faire comprendre l'ADN et les objectifs de nos clients</li></ul></div></div><div class="col-lg-4 rv d2"><div class="offer-col">
+  <div class="ico"><i class="bi bi-broadcast" aria-hidden="true"></i></div><h3>Influence & relations publiques</h3><ul class="offer-list"><li><strong>Diffusion et analyse d'impact des messages</strong> : campagnes médias et mobilisation de relais presse</li><li><strong>Animation des réseaux sociaux</strong></li><li><strong>Relation influenceurs et leaders d'opinion</strong></li><li><strong>Revue de presse et analyse de la performance</strong></li><li><strong>Plans de communication</strong> : coordination et déploiement, internes et externes, média et hors média</li></ul></div></div></div>
+  </div>
+</section>
 
-        <!-- ============ LA CUISINE ============ -->
-        <section class="section cuisine" id="la-carte">
-            <div class="container cuisine-grid">
-                <figure class="cuisine-media reveal">
-                    <img src="assets/images/section/menu4.jpg" alt="Assiette gastronomique dressée au restaurant Le Cercle" loading="lazy" decoding="async">
-                </figure>
-                <div class="cuisine-text">
-                    <p class="surtitle reveal">La Cuisine</p>
-                    <h2 class="title reveal">L'émotion commence<br>dans l'assiette.</h2>
-                    <p class="text reveal">Des classiques français réinterprétés, des influences venues d'ailleurs
-                        et des produits choisis avec exigence.</p>
-                    <p class="text reveal">Une cuisine précise, créative et sincère.</p>
-                    <a href="[MENU_URL]" class="link-arrow reveal">Découvrir la carte</a>
-                </div>
-            </div>
-        </section>
+<section class="section" id="references">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
+      <div><span class="kicker rv">Collaborations</span><h2 class="h-section rv d1 mb-0">Ce que nous avons <em>accompli ensemble</em></h2></div>
+      <a href="references.html" class="link-arrow rv d2">Les 21 références <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <ul class="client-row big rv"><li><img width="206" height="160" src="assets/img/clients/ministere-commerce-ci.webp" alt="Ministère en charge du Commerce" loading="lazy" decoding="async"></li><li><img width="110" height="160" src="assets/img/clients/douanes-ivoiriennes.webp" alt="Douanes ivoiriennes" loading="lazy" decoding="async"></li><li><img width="360" height="133" src="assets/img/clients/ministere-commerce-exterieur-rdc.webp" alt="Ministère du Commerce extérieur" loading="lazy" decoding="async"></li><li><img width="360" height="84" src="assets/img/clients/dgda-rdc.webp" alt="Direction générale des Douanes et Accises" loading="lazy" decoding="async"></li><li><img width="107" height="160" src="assets/img/clients/occ-rdc.webp" alt="Office congolais de contrôle" loading="lazy" decoding="async"></li><li><img width="157" height="72" src="assets/img/clients/dge.webp" alt="Direction générale de l'Énergie" loading="lazy" decoding="async"></li><li><img width="179" height="160" src="assets/img/clients/explorez-la-rdc.webp" alt="Explorez la RDC, cœur de l'Afrique" loading="lazy" decoding="async"></li><li><img width="238" height="160" src="assets/img/clients/congo-land-of-opportunities.webp" alt="Congo, Land of Opportunities" loading="lazy" decoding="async"></li><li><img width="289" height="160" src="assets/img/clients/cooperation-allemande.webp" alt="Coopération allemande" loading="lazy" decoding="async"></li><li><img width="333" height="119" src="assets/img/clients/expertise-france.webp" alt="Expertise France (groupe AFD)" loading="lazy" decoding="async"></li><li><img width="360" height="131" src="assets/img/clients/water-energy-food.webp" alt="Water and Energy for Food" loading="lazy" decoding="async"></li><li><img width="131" height="160" src="assets/img/clients/snpc-congo.webp" alt="SNPC" loading="lazy" decoding="async"></li></ul>
+  </div>
+</section>
 
-        <!-- ============ SIGNATURE DU CHEF ============ -->
-        <section class="section chef">
-            <div class="container chef-grid">
-                <div class="chef-text">
-                    <p class="surtitle reveal">La Signature</p>
-                    <h2 class="title reveal">Derrière chaque assiette,<br>une intention.</h2>
-                    <p class="text reveal">Créer l'équilibre.<br>Révéler le produit.<br>Surprendre sans jamais en faire trop.</p>
-                    <a href="#la-carte" class="link-arrow reveal">Découvrir notre cuisine</a>
-                </div>
-                <figure class="chef-media reveal">
-                    <!-- [PHOTO_CHEF] : emplacement réservé au portrait du Chef -->
-                    <img src="assets/images/section/chef1.jpg" alt="Le Chef du restaurant Le Cercle en cuisine" loading="lazy" decoding="async">
-                </figure>
-            </div>
-        </section>
+<section class="section bg-creme-2" id="analyses">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
+      <div><span class="kicker rv">Analyses</span><h2 class="h-section rv d1 mb-0">Nos <em>décryptages</em> et tribunes</h2></div>
+      <a href="analyses.html" class="link-arrow rv d2">Toutes les analyses <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4"><div class="col-md-4 rv d0"><a href="article.html" class="post">
+  <div class="thumb ph-img"><img src="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 768px) 33vw, 100vw" alt="Groupe réuni autour d'une table" loading="lazy" decoding="async"></div>
+  <span class="cat">Politiques publiques</span><h3>Réformes publiques : on ne communique pas une décision, on la fait comprendre</h3><time datetime="2026-11">7 min de lecture</time></a></div><div class="col-md-4 rv d1"><a href="article.html" class="post">
+  <div class="thumb ph-img"><img src="https://images.unsplash.com/photo-1509099342178-e323b1717dba?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1509099342178-e323b1717dba?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1509099342178-e323b1717dba?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1509099342178-e323b1717dba?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 768px) 33vw, 100vw" alt="Agricultrice au travail dans un champ" loading="lazy" decoding="async"></div>
+  <span class="cat">RSE</span><h3>RSE en Afrique de l'Ouest : sortir du chèque, entrer dans la preuve</h3><time datetime="2026-11">5 min de lecture</time></a></div><div class="col-md-4 rv d2"><a href="article.html" class="post">
+  <div class="thumb ph-img"><img src="https://images.unsplash.com/photo-1573164574230-db1d5e960238?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1573164574230-db1d5e960238?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1573164574230-db1d5e960238?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1573164574230-db1d5e960238?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 768px) 33vw, 100vw" alt="Veille sur smartphone et ordinateur" loading="lazy" decoding="async"></div>
+  <span class="cat">Communication de crise</span><h3>Crise : les 72 premières heures se préparent bien avant la crise</h3><time datetime="2026-11">6 min de lecture</time></a></div></div>
+  </div>
+</section>
 
-        <!-- ============ L'EXPÉRIENCE ============ -->
-        <section class="section experience" id="experience">
-            <div class="experience-media" aria-hidden="true">
-                <img src="assets/images/slider/img_slider_3.jpg" alt="" loading="lazy" decoding="async">
-                <div class="experience-overlay"></div>
-            </div>
-            <div class="container experience-content">
-                <p class="surtitle light reveal">L'Expérience</p>
-                <h2 class="title light reveal">Ici, le temps<br>change de rythme.</h2>
-                <p class="text light reveal">Une lumière douce.<br>Une table soigneusement dressée.<br>
-                    Un verre servi.<br>Une assiette qui arrive.</p>
-                <p class="experience-statement reveal">Et le reste peut attendre.</p>
-            </div>
-        </section>
+<section class="cta-gold">
+  <div class="container position-relative text-center">
+    <h2 class="rv">Rayonnez en Afrique francophone et au-delà.</h2>
+    <p class="fs-5 mb-4 rv d1">Parlons de votre image, de votre vision et de vos objectifs.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3 cta-actions rv d2">
+      <button class="btn btn-brun" data-bs-toggle="modal" data-bs-target="#contactModal">Parlons de votre projet <i class="bi bi-arrow-right ms-1"></i></button>
+      <a class="btn btn-wa" href="mailto:info@bomoko-africa.com"><i class="bi bi-envelope me-1" aria-hidden="true"></i> info@bomoko-africa.com</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="container">
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-4">
+        <a class="logo" href="index.html"><img src="assets/img/logo/bomoko-logo-blanc.svg" alt="BOMOKO" width="160" height="33"></a>
+        <p class="mt-3">Agence de communication multiculturelle à vocation panafricaine, basée à Abidjan.</p>
+        
+      </div>
+      <div class="col-6 col-lg-2"><h2 class="f-title">Navigation</h2><ul><li><a href="agence.html">L'agence</a></li><li><a href="expertises.html">Expertises</a></li><li><a href="references.html">Références</a></li><li><a href="equipe.html">Équipe</a></li><li><a href="analyses.html">Analyses</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="col-6 col-lg-3"><h2 class="f-title">Contact</h2>
+        <ul class="f-contact">
+          <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Immeuble Longchamp, Plateau<br>Abidjan, Côte d'Ivoire</span></li>
+          <li><i class="bi bi-telephone" aria-hidden="true"></i><a href="tel:+225XXXXXXXXXX">+225 XX XX XX XX XX</a></li>
+          <li><i class="bi bi-whatsapp" aria-hidden="true"></i><a href="https://wa.me/225XXXXXXXXXX">WhatsApp</a></li>
+          <li><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:info@bomoko-africa.com">info@bomoko-africa.com</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3"><h2 class="f-title">Newsletter</h2><p class="small">Nos analyses et l'actualité de l'agence, une fois par mois.</p>
+        <form class="nl"><label for="nl-mail" class="visually-hidden">Votre e-mail</label><input id="nl-mail" type="email" placeholder="Votre e-mail" required><button class="btn btn-or px-3" aria-label="S'inscrire"><i class="bi bi-arrow-right"></i></button></form>
+        
+      </div>
+    </div>
+    <div class="f-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>© <span id="year"></span> BOMOKO. Tous droits réservés.</span>
+      <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Politique de confidentialité</a> · <a href="plan-du-site.html">Plan du site</a></span>
+    </div>
+  </div>
+</footer>
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><div class="row g-0">
+    <div class="col-md-5 modal-side d-none d-md-block">
+      <span class="kicker">Contact</span><h2 class="h3 mt-2 mb-4" id="contactTitle">Parlons de votre projet</h2>
+      <ul class="list-unstyled">
+        <li><i class="bi bi-sliders"></i>Accompagnement ponctuel ou continu</li>
+        <li><i class="bi bi-shield-check"></i>Échanges strictement confidentiels</li>
+        <li><i class="bi bi-whatsapp"></i><a class="text-white" href="https://wa.me/225XXXXXXXXXX">Préférez WhatsApp ?</a></li>
+        <li><i class="bi bi-calendar-check"></i><a class="text-white" href="contact.html#rdv">Réserver un rendez-vous</a></li>
+      </ul>
+    </div>
+    <div class="col-md-7 p-4 p-lg-5 position-relative">
+      <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      <form class="q-form" id="mForm" novalidate>
+  <div class="step-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+  <fieldset class="form-step on" data-step="1">
+    <legend class="form-label fs-6 mb-3">1 · Vous êtes…</legend>
+    <div class="row g-2">
+      <div class="col-6"><label class="choice"><input type="radio" name="m-structure" value="institution" required>Institution publique</label></div>
+      <div class="col-6"><label class="choice"><input type="radio" name="m-structure" value="bailleur">Bailleur / ONG</label></div>
+      <div class="col-6"><label class="choice"><input type="radio" name="m-structure" value="entreprise">Entreprise</label></div>
+      <div class="col-6"><label class="choice"><input type="radio" name="m-structure" value="decideur">Décideur / personnalité</label></div>
+    </div>
+    <label class="form-label mt-4" for="m-exp">Expertise recherchée</label>
+    <select class="form-select" id="m-exp"><option>Création de sens</option><option>Communication à impact</option><option>Conception de contenus</option><option>Communication de crise</option><option>Je ne sais pas encore</option></select>
+  </fieldset>
+  <fieldset class="form-step" data-step="2">
+    <legend class="form-label fs-6 mb-3">2 · Votre projet</legend>
+    <div class="row g-3"><div class="col-sm-6"><label class="form-label" for="m-budget">Budget indicatif</label>
+    <select class="form-select" id="m-budget"><option>À définir</option><option>&lt; 5 M FCFA</option><option>5 – 20 M FCFA</option><option>20 – 50 M FCFA</option><option>&gt; 50 M FCFA</option></select></div>
+    <div class="col-sm-6"><label class="form-label" for="m-delai">Échéance</label>
+    <select class="form-select" id="m-delai"><option>Urgent (moins d'un mois)</option><option>1 à 3 mois</option><option>Plus de 3 mois</option></select></div>
+    <div class="col-12"><label class="form-label" for="m-msg">Décrivez votre besoin *</label>
+    <textarea class="form-control" id="m-msg" rows="3" required></textarea><div class="invalid-feedback">Quelques mots suffisent.</div></div></div>
+  </fieldset>
+  <fieldset class="form-step" data-step="3">
+    <legend class="form-label fs-6 mb-3">3 · Vos coordonnées</legend>
+    <div class="row g-3">
+      <div class="col-sm-6"><label class="form-label" for="m-nom">Nom *</label><input class="form-control" id="m-nom" autocomplete="name" required></div>
+      <div class="col-sm-6"><label class="form-label" for="m-org">Structure</label><input class="form-control" id="m-org" autocomplete="organization"></div>
+      <div class="col-sm-6"><label class="form-label" for="m-mail">E-mail *</label><input type="email" class="form-control" id="m-mail" autocomplete="email" required></div>
+      <div class="col-sm-6"><label class="form-label" for="m-tel">Téléphone / WhatsApp</label><input type="tel" class="form-control" id="m-tel" autocomplete="tel"></div>
+      <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="m-rgpd" required><label class="form-check-label small" for="m-rgpd">J'accepte d'être recontacté·e (voir la <a href="confidentialite.html">politique de confidentialité</a>).</label></div></div>
+    </div>
+  </fieldset>
+  <div class="form-step" data-step="4"><div class="text-center py-4"><i class="bi bi-check-circle-fill fs-1" style="color:var(--or)"></i><h3 class="h4 mt-3">Merci, message reçu.</h3><p class="text-muted mb-0">Un membre de l'équipe revient vers vous très vite.</p></div></div>
+  <div class="d-flex justify-content-between mt-4 q-nav">
+    <button type="button" class="btn btn-link text-decoration-none px-0 q-prev" style="visibility:hidden;color:var(--gris)"><i class="bi bi-arrow-left"></i> Retour</button>
+    <button type="button" class="btn btn-brun q-next">Continuer <i class="bi bi-arrow-right ms-1"></i></button>
+  </div>
+</form>
+    </div>
+  </div></div></div>
+</div>
 
-        <!-- ============ NOS ESPACES ============ -->
-        <section class="section espaces" id="espaces">
-            <div class="container">
-                <div class="section-head">
-                    <p class="surtitle reveal">Nos Espaces</p>
-                    <h2 class="title reveal">À chaque moment,<br>son atmosphère.</h2>
-                    <p class="text reveal">À l'intérieur ou au jardin, autour de la piscine ou dans une atmosphère
-                        plus intime, Le Cercle se découvre différemment au fil de vos envies.</p>
-                </div>
-
-                <div class="espaces-grid">
-                    <a href="#galerie" class="espace reveal">
-                        <figure>
-                            <img src="assets/images/section/res01.jpg" alt="La salle du restaurant Le Cercle" loading="lazy" decoding="async">
-                        </figure>
-                        <div class="espace-caption">
-                            <h3>La Salle</h3>
-                            <p>Élégante &amp; intimiste.</p>
-                        </div>
-                    </a>
-                    <a href="#galerie" class="espace reveal">
-                        <figure>
-                            <img src="assets/images/section/res02.jpg" alt="Le jardin du restaurant Le Cercle" loading="lazy" decoding="async">
-                        </figure>
-                        <div class="espace-caption">
-                            <h3>Le Jardin</h3>
-                            <p>Respirer. Partager. Profiter.</p>
-                        </div>
-                    </a>
-                    <a href="#galerie" class="espace reveal">
-                        <figure>
-                            <img src="assets/images/section/res03.jpg" alt="La piscine du restaurant Le Cercle" loading="lazy" decoding="async">
-                        </figure>
-                        <div class="espace-caption">
-                            <h3>La Piscine</h3>
-                            <p>Une autre façon de vivre Le Cercle.</p>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="section-foot reveal">
-                    <a href="#galerie" class="link-arrow">Explorer les espaces</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ VOS MOMENTS ============ -->
-        <section class="section moments">
-            <div class="container moments-inner">
-                <p class="surtitle reveal">Vos Moments</p>
-                <h2 class="title reveal">Il y a toujours une raison<br>de se retrouver.</h2>
-                <p class="text reveal">Un déjeuner d'affaires.<br>Un dîner à deux.<br>Une célébration.<br>
-                    Ou simplement l'envie de bien manger.</p>
-                <p class="moments-statement reveal">Le Cercle s'occupe du reste.</p>
-                <a href="[RESERVATION_URL]" class="link-arrow reveal">Organiser votre moment</a>
-            </div>
-        </section>
-
-        <!-- ============ GALERIE ============ -->
-        <section class="section galerie" id="galerie">
-            <div class="container">
-                <div class="section-head">
-                    <p class="surtitle reveal">Instants du Cercle</p>
-                    <h2 class="title reveal">Quelques images.<br>Une seule envie : y être.</h2>
-                </div>
-            </div>
-            <div class="galerie-grid">
-                <figure class="g-item g-large reveal"><img src="assets/images/slider/img_slider_2.jpg" alt="Ambiance du restaurant Le Cercle" loading="lazy" decoding="async"></figure>
-                <figure class="g-item g-tall reveal"><img src="assets/images/section/gallery-5.jpg" alt="Détail gastronomique" loading="lazy" decoding="async"></figure>
-                <figure class="g-item reveal"><img src="assets/images/section/gallery-1.jpg" alt="Assiette signature" loading="lazy" decoding="async"></figure>
-                <figure class="g-item g-tall reveal"><img src="assets/images/section/gallery-9.jpg" alt="Service en salle" loading="lazy" decoding="async"></figure>
-                <figure class="g-item reveal"><img src="assets/images/section/gallery-13.jpg" alt="Détail de table" loading="lazy" decoding="async"></figure>
-                <figure class="g-item g-large reveal"><img src="assets/images/section/video.jpg" alt="Le restaurant Le Cercle en soirée" loading="lazy" decoding="async"></figure>
-            </div>
-            <div class="container section-foot reveal">
-                <a href="[GALERIE_URL]" class="link-arrow">Découvrir la galerie</a>
-            </div>
-        </section>
-
-        <!-- ============ MENU DU RESTAURANT ============ -->
-        <section class="section menu" id="menu">
-            <div class="container">
-                <div class="section-head reveal">
-                    <p class="surtitle light">Notre Carte</p>
-                    <h2 class="title">Menu du Restaurant</h2>
-                    <p class="text">Une sélection de plats signatures qui racontent notre histoire culinaire.</p>
-                </div>
-
-                <div class="menu-grid">
-                    <div class="menu-category reveal">
-                        <h3 class="menu-category-title">Entrées</h3>
-                        <div class="menu-items">
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Tartare de Saumon</h4>
-                                    <span class="menu-item-price">12 500 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Saumon frais, aneth, citron vert, câpres</p>
-                            </div>
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Foie Gras Maison</h4>
-                                    <span class="menu-item-price">18 000 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Chutney de figues, toast brioché</p>
-                            </div>
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Salade César</h4>
-                                    <span class="menu-item-price">10 500 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Poulet grillé, parmesan, croûtons, sauce maison</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="menu-category reveal">
-                        <h3 class="menu-category-title">Plats Principaux</h3>
-                        <div class="menu-items">
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Filet de Bœuf Rossini</h4>
-                                    <span class="menu-item-price">25 000 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Foie gras poêlé, sauce truffe, pommes grenailles</p>
-                            </div>
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Dos de Cabillaud</h4>
-                                    <span class="menu-item-price">22 000 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Risotto crémeux, légumes de saison, beurre blanc</p>
-                            </div>
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Magret de Canard</h4>
-                                    <span class="menu-item-price">19 500 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Sauce au miel, purée de patate douce, légumes rôtis</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="menu-category reveal">
-                        <h3 class="menu-category-title">Desserts</h3>
-                        <div class="menu-items">
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Fondant au Chocolat</h4>
-                                    <span class="menu-item-price">8 500 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Cœur coulant, glace vanille, coulis de fruits rouges</p>
-                            </div>
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Tarte Tatin</h4>
-                                    <span class="menu-item-price">7 500 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Pommes caramélisées, crème fraîche</p>
-                            </div>
-                            <div class="menu-item">
-                                <div class="menu-item-header">
-                                    <h4 class="menu-item-name">Crème Brûlée</h4>
-                                    <span class="menu-item-price">6 500 FCFA</span>
-                                </div>
-                                <p class="menu-item-desc">Vanille de Madagascar, cassonade caramélisée</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="section-foot reveal">
-                    <a href="#" class="link-arrow">Voir la carte complète</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ RÉSERVATION / CONTACT ============ -->
-        <section class="section reservation" id="contact">
-            <div class="reservation-media" aria-hidden="true">
-                <img src="assets/images/section/booking.jpg" alt="" loading="lazy" decoding="async">
-                <div class="reservation-overlay"></div>
-            </div>
-            <div class="container reservation-content">
-                <p class="surtitle light reveal">Votre table vous attend</p>
-                <h2 class="title light reveal">Et si votre prochain<br>souvenir commençait ici&nbsp;?</h2>
-                <p class="text light reveal">Déjeuner, dîner ou occasion particulière, laissez Le Cercle
-                    donner une autre saveur à votre moment.</p>
-                <div class="reservation-cta reveal">
-                    <a href="[RESERVATION_URL]" class="btn btn-gold">Réserver une table</a>
-                    <a href="mailto:[EMAIL]" class="btn btn-ghost">Nous contacter</a>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- ============ FOOTER ============ -->
-    <footer class="site-footer">
-        <div class="container footer-grid">
-            <div class="footer-brand">
-                <span class="brand-script">Le Cercle</span>
-                <p>Restaurant Bistronomique</p>
-                <p class="footer-address">Deux Plateaux Vallons<br>Abidjan, Côte d'Ivoire</p>
-            </div>
-            <nav class="footer-nav" aria-label="Navigation pied de page">
-                <ul>
-                    <li><a href="#le-cercle">Le Cercle</a></li>
-                    <li><a href="#la-carte">La Carte</a></li>
-                    <li><a href="#menu">Menu</a></li>
-                    <li><a href="#experience">Expérience</a></li>
-                    <li><a href="#espaces">Nos Espaces</a></li>
-                    <li><a href="#galerie">Galerie</a></li>
-                    <li><a href="[RESERVATION_URL]">Réservation</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </nav>
-            <div class="footer-social">
-                <p class="footer-label">Suivez-nous</p>
-                <ul>
-                    <li><a href="[INSTAGRAM_URL]">Instagram</a></li>
-                    <li><a href="[FACEBOOK_URL]">Facebook</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="container footer-bottom">
-            <p>© 2026 Le Cercle. Tous droits réservés. Developpé par BOMOKO COMMUNICATION</p>
-            <ul>
-                <li><a href="[MENTIONS_LEGALES_URL]">Mentions légales</a></li>
-                <li><a href="[CONFIDENTIALITE_URL]">Politique de confidentialité</a></li>
-            </ul>
-        </div>
-    </footer>
-
-    <script src="js/main.js" defer></script>
+<a class="wa-float" id="waFloat" href="https://wa.me/225XXXXXXXXXX" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp"><i class="bi bi-whatsapp"></i><span class="tip">Une question ? Écrivez-nous</span></a>
+<button id="toTop" aria-label="Retour en haut de page"><i class="bi bi-arrow-up"></i></button>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="assets/js/bomoko.min.js" defer></script>
 </body>
-
 </html>

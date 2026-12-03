@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /_generateur/
+
+Sitemap: https://bomoko-africa.com/sitemap.xml
