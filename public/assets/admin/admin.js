@@ -1,0 +1,162 @@
+/* Tableau de bord BOMOKO : compteurs, confirmations, éditeur, analyse SEO en direct, tri. */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const csrf = $('meta[name="csrf-token"]')?.content;
+
+  /* Confirmation avant suppression */
+  $$('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+
+  /* Compteurs de caractères (min-max) */
+  const counters = () => $$('[data-counter]').forEach(el => {
+    const [min, max] = el.dataset.counter.split('-').map(Number);
+    const out = $(`.counter[data-for="${el.id}"]`);
+    const upd = () => {
+      const n = (el.value || el.placeholder || '').length, own = el.value.length;
+      if (!out) return;
+      out.textContent = own ? `${n} caractères (idéal : ${min} à ${max})` : `Vide : ${el.placeholder ? 'valeur par défaut utilisée (' + n + ' car.)' : 'à compléter'}`;
+      out.className = 'form-text counter ' + (n >= min && n <= max ? 'ok' : 'ko');
+    };
+    el.addEventListener('input', upd); upd();
+  });
+  counters();
+
+  /* Aperçu des images avant envoi */
+  $$('input[type=file][data-preview]').forEach(inp => inp.addEventListener('change', () => {
+    const img = $(inp.dataset.preview); const f = inp.files[0];
+    if (img && f) { img.src = URL.createObjectURL(f); img.classList.remove('d-none'); }
+  }));
+
+  /* Adresse (slug) générée depuis le titre tant qu'elle n'a pas été modifiée à la main */
+  const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '-').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  const title = $('#f-title'), slug = $('#f-slug');
+  if (title && slug) {
+    let touched = !!slug.value;
+    slug.addEventListener('input', () => { touched = true; slug.value = slugify(slug.value); });
+    title.addEventListener('input', () => { if (!touched) slug.placeholder = slugify(title.value); });
+  }
+
+  /* ---------------------------------------------------------- Éditeur de texte */
+  const wrap = $('.editor-wrap');
+  if (wrap) {
+    const ed = $('.editor', wrap), src = $('.html-src', wrap), hidden = $('#f-content');
+    ed.innerHTML = hidden.value.trim() || '<p><br></p>';
+    const sync = () => { if (!src.classList.contains('d-none')) ed.innerHTML = src.value; hidden.value = ed.innerHTML.trim(); };
+    const exec = (c, v = null) => { ed.focus(); document.execCommand(c, false, v); sync(); ed.dispatchEvent(new Event('input')); };
+    let lastRange = null;
+    const keep = () => { const s = getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) lastRange = s.getRangeAt(0).cloneRange(); };
+    document.addEventListener('selectionchange', keep);
+    /* Insère un bloc (image, vidéo, encadré) après le paragraphe courant, jamais à l'intérieur */
+    const insertBlock = html => {
+      let node = lastRange ? lastRange.startContainer : null;
+      while (node && node.parentNode !== ed) node = node.parentNode;
+      const t = document.createElement('template'); t.innerHTML = html.trim() + '<p><br></p>';
+      const after = t.content.lastChild;
+      if (node && node.parentNode === ed) ed.insertBefore(t.content, node.nextSibling); else ed.appendChild(t.content);
+      const r = document.createRange(); r.setStart(after, 0); r.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      sync(); ed.dispatchEvent(new Event('input'));
+    };
+    document.execCommand('defaultParagraphSeparator', false, 'p');
+    $$('[data-cmd]', wrap).forEach(b => b.addEventListener('click', e => {
+      e.preventDefault();
+      const c = b.dataset.cmd;
+      if (c === 'h2' || c === 'h3' || c === 'p' || c === 'blockquote') return exec('formatBlock', c.toUpperCase());
+      if (c === 'link') { const u = prompt('Adresse du lien (https://… ou /analyses/…)'); if (u) exec('createLink', u); return; }
+      if (c === 'callout') {
+        const t = getSelection().toString() || 'À retenir : …';
+        return insertBlock(`<div class="callout"><strong>${t.replace(/</g, '&lt;')}</strong></div>`);
+      }
+      if (c === 'video') {
+        const u = prompt('Lien YouTube ou Vimeo'); if (!u) return;
+        const yt = u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/), vm = u.match(/vimeo\.com\/(\d+)/);
+        const em = yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}` : vm ? `https://player.vimeo.com/video/${vm[1]}` : null;
+        if (em) insertBlock(`<iframe src="${em}"></iframe>`); else alert('Lien non reconnu.');
+        return;
+      }
+      if (c === 'image') return $('#editorImage').click();
+      if (c === 'html') {
+        const show = src.classList.contains('d-none');
+        if (show) { src.value = ed.innerHTML; } else { ed.innerHTML = src.value; }
+        src.classList.toggle('d-none', !show); ed.classList.toggle('d-none', show); b.classList.toggle('on', show); sync(); return;
+      }
+      exec(c);
+    }));
+    $('#editorImage')?.addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const fd = new FormData(); fd.append('file', f);
+      const r = await fetch(wrap.dataset.upload, {method: 'POST', body: fd, headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'}});
+      const j = await r.json();
+      if (!r.ok) return alert(j.message || 'Téléversement impossible.');
+      const alt = prompt("Texte alternatif de l'image (décrivez-la en quelques mots, utile au référencement)") || '';
+      const esc = alt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+      insertBlock(`<figure><img src="${j.url}" alt="${esc}" loading="lazy">${esc ? `<figcaption>${esc}</figcaption>` : ''}</figure>`);
+      e.target.value = '';
+    });
+    ed.addEventListener('input', sync);
+    src.addEventListener('input', () => { hidden.value = src.value; hidden.dispatchEvent(new Event('input')); });
+    ed.addEventListener('paste', e => { // coller en texte propre (évite les styles de Word)
+      const html = e.clipboardData.getData('text/html');
+      if (!html) return;
+      e.preventDefault();
+      const d = document.createElement('div'); d.innerHTML = html;
+      d.querySelectorAll('*').forEach(n => { [...n.attributes].forEach(a => { if (!['href', 'src', 'alt'].includes(a.name)) n.removeAttribute(a.name); }); });
+      d.querySelectorAll('style,script,meta,link,o\\:p').forEach(n => n.remove());
+      document.execCommand('insertHTML', false, d.innerHTML.replace(/<\/?(span|font)[^>]*>/g, ''));
+    });
+    wrap.closest('form').addEventListener('submit', sync);
+  }
+
+  /* ---------------------------------------------------------- Analyse SEO en direct */
+  const seoBox = $('#seoLive');
+  if (seoBox) {
+    const form = seoBox.closest('form') || document.forms[0];
+    const val = n => form.querySelector(`[name="${n}"]`)?.value || '';
+    const site = seoBox.dataset.site;
+    let timer;
+    const serp = () => {
+      const t = val('seo_title') || val('title') || 'Titre de l’analyse';
+      const d = val('seo_description') || val('excerpt') || ($('#f-content')?.value || '').replace(/<[^>]+>/g, ' ').trim().slice(0, 158);
+      $('#serpT').textContent = (t + seoBox.dataset.suffix).slice(0, 70);
+      $('#serpD').textContent = d.slice(0, 160) || 'Ajoutez une méta-description.';
+      $('#serpU').textContent = site + '/analyses/' + (val('slug') || slugify(val('title')) || '…');
+    };
+    const run = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        serp();
+        const fd = new FormData();
+        ['title', 'slug', 'excerpt', 'seo_title', 'seo_description', 'focus_keyword', 'cover_alt'].forEach(n => fd.append(n, val(n)));
+        fd.append('content', $('#f-content')?.value || '');
+        fd.append('has_cover', seoBox.dataset.cover || (form.querySelector('[name=cover]')?.files.length ? 1 : 0) || (val('cover_image_url') ? 1 : 0));
+        const r = await fetch(seoBox.dataset.url, {method: 'POST', body: fd, headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'}});
+        if (!r.ok) return;
+        const j = await r.json();
+        const c = j.score >= 80 ? 'success' : j.score >= 50 ? 'warning' : 'danger';
+        $('#seoScore').className = 'score score-' + c; $('#seoScore').textContent = j.score;
+        $('#seoWords').textContent = j.words + ' mots · ' + Math.max(1, Math.ceil(j.words / 220)) + ' min de lecture';
+        const ic = {good: 'check-circle-fill', warn: 'exclamation-circle-fill', bad: 'x-circle-fill'};
+        $('#seoChecks').innerHTML = j.checks.map(x => `<li class="${x.level}"><i class="bi bi-${ic[x.level]}"></i><span>${x.msg}</span></li>`).join('');
+      }, 500);
+    };
+    form.addEventListener('input', run); form.addEventListener('change', run); run();
+  }
+
+  /* ---------------------------------------------------------- Tri par glisser-déposer */
+  const sortable = $('tbody[data-sortable]');
+  if (sortable) {
+    let drag = null;
+    $$('tr', sortable).forEach(tr => {
+      tr.draggable = true;
+      tr.addEventListener('dragstart', () => { drag = tr; tr.classList.add('dragging'); });
+      tr.addEventListener('dragend', () => {
+        tr.classList.remove('dragging');
+        fetch(sortable.dataset.sortable, {method: 'POST', headers: {'X-CSRF-TOKEN': csrf, 'Content-Type': 'application/json', 'Accept': 'application/json'},
+          body: JSON.stringify({ids: $$('tr', sortable).map(r => +r.dataset.id)})});
+      });
+      tr.addEventListener('dragover', e => {
+        e.preventDefault(); if (!drag || drag === tr) return;
+        const after = e.clientY > tr.getBoundingClientRect().top + tr.offsetHeight / 2;
+        tr.parentNode.insertBefore(drag, after ? tr.nextSibling : tr);
+      });
+    });
+  }
+})();

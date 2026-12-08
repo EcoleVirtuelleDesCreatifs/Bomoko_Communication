@@ -1,0 +1,27 @@
+@extends('admin.layout')
+@section('title', 'Demandes de contact')
+@section('actions')<a href="{{ route('admin.messages.export') }}" class="btn btn-sm btn-light"><i class="bi bi-download me-1"></i>Exporter (CSV)</a>@endsection
+@section('content')
+@php $S = \App\Models\ContactMessage::STATUSES; @endphp
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ route('admin.messages.index') }}" class="btn btn-sm {{ !request('statut') ? 'btn-brun' : 'btn-light' }}">Toutes</a>
+  @foreach($S as $k => $l)<a href="?statut={{ $k }}" class="btn btn-sm {{ request('statut') === $k ? 'btn-brun' : 'btn-light' }}">{{ $l }} <span class="opacity-75">{{ $counts[$k] ?? 0 }}</span></a>@endforeach
+  <form class="ms-auto"><input class="form-control form-control-sm" name="q" value="{{ request('q') }}" placeholder="Rechercher…"></form>
+</div>
+<div class="table-a"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Date</th><th>Contact</th><th>Profil</th><th>Besoin</th><th>Budget</th><th>Statut</th></tr></thead>
+  <tbody>
+  @forelse($messages as $m)
+    <tr onclick="location='{{ route('admin.messages.show', $m) }}'" style="cursor:pointer" class="{{ $m->status === 'new' ? 'fw-semibold' : '' }}">
+      <td class="small text-nowrap">{{ $m->created_at->format('d/m/Y H:i') }}</td>
+      <td>{{ $m->name }}<div class="small text-muted fw-normal">{{ $m->email }}</div></td>
+      <td class="small">{{ $m->organization }}<div class="text-muted fw-normal">{{ $m->structureLabel() }}</div></td>
+      <td class="small fw-normal">{{ $m->expertise }}<div class="text-muted">{{ \Illuminate\Support\Str::limit($m->message, 70) }}</div></td>
+      <td class="small text-nowrap fw-normal">{{ $m->budget }}</td>
+      <td><span class="st st-{{ $m->status }}">{{ $m->statusLabel() }}</span></td>
+    </tr>
+  @empty <tr><td colspan="6" class="empty"><i class="bi bi-inbox"></i>Aucune demande.</td></tr>
+  @endforelse
+  </tbody></table></div></div>
+<div class="mt-3">{{ $messages->links() }}</div>
+@endsection

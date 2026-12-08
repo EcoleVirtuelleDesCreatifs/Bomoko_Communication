@@ -1,57 +1,100 @@
-# Maquette BOMOKO v5 — bomoko-africa.com
+# Site BOMOKO Communication — Laravel 12
 
-Maquette HTML/CSS Bootstrap 5.3 conforme à l'audit du 27 novembre 2026 (arborescence p.11, zoning p.12, charte p.13, socle technique p.14), corrigée après l'audit de maquette du 30 novembre 2026, puis alignée (v5) sur la plaquette commerciale 2025 et la charte graphique d'octobre 2022.
-Pour la voir : ouvrir `index.html`. Pour la tester comme en ligne (polices comprises), la servir depuis un serveur web, par exemple `python3 -m http.server` dans ce dossier.
+Site public de l'agence BOMOKO (bomoko-africa.com) et son tableau de bord, construits à partir de la maquette v5 (conservée dans `_maquette-v5/`).
 
-## Optimisations v5.1 (3 décembre 2026)
-- Largeur et hauteur réelles ajoutées automatiquement à toutes les images locales (logos clients, visuels) : plus de décalage de mise en page au chargement (CLS). Le calcul est fait par `build.py`.
-- Visuels de la plaquette allégés : `oeuvre-sculptures.webp` 158 → 76 Ko, `oeuvre-portrait.webp` 127 → 97 Ko (soit −39 % sur les deux).
-- Connexion anticipée (`preconnect`) au CDN de Bootstrap, en plus de celle vers Unsplash.
-- `sitemap.xml` : date de mise à jour (`lastmod`) sur chaque page, recalculée à chaque génération.
-- `.htaccess` : fichiers internes (`.md`, `.py`, `.zip`) et listage des dossiers bloqués, types MIME des polices, compression du JSON-LD et du XML, cache des polices WOFF2 et des icônes.
+- **Site public** : 15 pages de la maquette, rendu identique, contenus dynamiques (analyses, références, équipe, coordonnées).
+- **Tableau de bord** : `/admin` — analyses, rubriques, références, secteurs, équipe, demandes de contact, newsletter, SEO, redirections, paramètres, utilisateurs, statistiques.
+- **SEO intégré** : balises complètes, données structurées, sitemap XML, robots.txt, flux RSS, redirections 301, journal des 404, analyse SEO en direct dans l'éditeur, audit global.
 
-## Pages (15)
-| Rubrique | Fichiers |
+---
+
+## 1. Installation en local
+
+Prérequis : PHP 8.2 ou plus (extensions `pdo_sqlite` ou `pdo_mysql`, `gd`, `mbstring`, `intl`, `fileinfo`), Composer.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite          # ou configurer MySQL dans .env
+php artisan migrate --seed              # crée les tables, les contenus de départ et le compte administrateur
+php artisan serve                       # http://127.0.0.1:8000  —  tableau de bord : /admin
+```
+
+Le mot de passe administrateur est celui de `ADMIN_PASSWORD` dans `.env` ; s'il est vide, un mot de passe est généré et affiché par `db:seed`. **Changez-le dès la première connexion** (menu en haut à droite › Mon profil).
+
+Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, Bootstrap Icons et les polices sont hébergés dans `public/`.
+
+## 2. Mise en ligne (LWS ou tout hébergement Apache + PHP 8.2)
+
+1. Créer une base MySQL/MariaDB et renseigner dans `.env` :
+   ```
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://bomoko-africa.com
+   DB_CONNECTION=mysql
+   DB_HOST=…  DB_DATABASE=…  DB_USERNAME=…  DB_PASSWORD=…
+   MAIL_MAILER=smtp   (+ MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD de la boîte info@bomoko-africa.com)
+   ```
+2. Envoyer les fichiers (avec le dossier `vendor/` produit par `composer install --no-dev --optimize-autoloader` si l'hébergement n'a pas d'accès SSH).
+3. **Racine du domaine** : la faire pointer sur le dossier `public/` (recommandé). Si ce n'est pas possible, le fichier `.htaccess` à la racine redirige tout vers `public/` et bloque l'accès aux fichiers sensibles.
+4. Droits d'écriture sur `storage/`, `bootstrap/cache/` et `public/uploads/`.
+5. Puis, en SSH :
+   ```bash
+   php artisan migrate --seed --force
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+6. En production uniquement, `robots.txt` autorise l'indexation (hors production, il la bloque pour éviter d'indexer une préproduction).
+
+## 3. Tableau de bord — ce que l'équipe peut faire
+
+| Rubrique | Fonctions |
 |---|---|
-| Accueil | `index.html` |
-| L'agence | `agence.html` |
-| Expertises | `expertises.html`, `expertise-creation-de-sens.html`, `expertise-communication-a-impact.html`, `expertise-production-de-contenu.html` |
-| Références | `references.html` (21 références de la plaquette, filtrables par secteur) |
-| Équipe | `equipe.html` |
-| Analyses | `analyses.html`, `article.html` |
-| Contact | `contact.html` |
-| Légal | `mentions-legales.html`, `confidentialite.html`, `plan-du-site.html`, `404.html` |
+| Tableau de bord | Pages vues, visiteurs, demandes, abonnés, graphique 30 jours, santé SEO, dernières demandes, pages et sources principales |
+| Statistiques | 7 j / 30 j / 90 j / 12 mois : pages, sites d'origine, campagnes `utm_source`, appareils, analyses les plus lues (sans cookie) |
+| Analyses | Éditeur visuel (intertitres, listes, citations, encadrés, images, vidéos YouTube/Vimeo, code HTML), brouillon / publication / programmation, mise à la une, couverture convertie en WebP, duplication, **score SEO en direct** et aperçu Google |
+| Rubriques | Pages de rubrique indexables avec titre et description SEO propres |
+| Références / Secteurs | Logos (WebP), secteur, pays, affichage dans les bandeaux, ordre par glisser-déposer |
+| Équipe | Portraits, fonctions, parcours, LinkedIn |
+| Demandes | Formulaire en 3 étapes du site : statut (nouveau, en cours, traité…), notes internes, réponse e-mail / WhatsApp, export CSV, notification par e-mail |
+| Newsletter | Inscriptions du site, import, export CSV avec lien de désinscription individuel |
+| SEO des pages | Titre, description, mot-clé, image de partage, priorité sitemap, noindex pour chaque page fixe |
+| Audit SEO | Socle technique, doublons, score et corrections pour chaque page et analyse |
+| Erreurs 404 | Adresses introuvables les plus demandées, création de redirection en un clic |
+| Redirections | 301/302 pour reprendre les anciennes adresses de bomoko-africa.com (administrateurs) |
+| Paramètres | Coordonnées, WhatsApp, réseaux sociaux, prise de rendez-vous, kit média PDF, Google Analytics 4, Search Console, Bing, mentions légales (administrateurs) |
+| Utilisateurs | Rôles **Administrateur** et **Rédacteur** |
 
-## Fichiers techniques
-- `assets/css/bomoko.css` (lisible) et `bomoko.min.css` (utilisé par les pages) — la charte est dans le bloc `:root`
-- `assets/js/bomoko.js` (lisible) et `bomoko.min.js` (utilisé par les pages)
-- `assets/fonts/` — Montserrat et Source Sans 3 hébergées sur le site (licence OFL jointe)
-- `assets/img/logo/` — logo et sigle officiels vectorisés depuis la charte (versions brun/or et blanc/or)
-- `assets/img/trame-*.png` — trame ADN + cauri de la charte
-- `assets/img/clients/` — les 21 logos de la plaquette (WebP)
-- `assets/img/visuels/` — visuels de la plaquette (WebP)
-- `assets/img/` — favicon (sigle), icône mobile, image de partage 1200 × 630
-- `robots.txt`, `sitemap.xml`, `.htaccess` (HTTPS, en-têtes de sécurité, cache, compression, page 404)
-- `_generateur/` — scripts Python qui produisent toutes les pages (à ne pas mettre en ligne)
+## 4. Référencement intégré
 
-## Modifier les coordonnées, réseaux et liens
-Tout est centralisé dans `_generateur/layout.py`, bloc `CONFIG` : téléphone, WhatsApp, e-mails, adresse, LinkedIn, Facebook, X, kit média, lien de prise de rendez-vous.
-Un réseau ou un fichier laissé à `None` n'est pas affiché. Puis lancer `python3 build.py` dans `_generateur/`.
+- `<title>`, méta-description, canonique, `robots`, `hreflang`, Open Graph, Twitter Card sur toutes les pages.
+- JSON-LD : `Organization` + `ProfessionalService` (adresse, coordonnées GPS, zone desservie, réseaux), `WebSite` + recherche interne, `BreadcrumbList`, `Service` (3 expertises), `BlogPosting` (analyses), `ItemList` (références), `CollectionPage`, `ContactPage`.
+- `/sitemap.xml` (avec images), `/robots.txt`, `/feed` (RSS) : générés automatiquement et mis à jour à chaque publication.
+- Adresses propres (`/expertises/creation-de-sens`, `/analyses/…`) ; les anciennes adresses `.html` de la maquette sont redirigées en 301.
+- Sommaire automatique et ancres sur les intertitres, temps de lecture, articles liés, partage LinkedIn / WhatsApp / X / Facebook.
+- Performance : polices et librairies hébergées, images WebP aux dimensions fixées, chargement différé, cache navigateur et compression (`public/.htaccess`).
+- Google Analytics 4 chargé uniquement après consentement (bandeau cookies) ; statistiques internes sans cookie.
 
-## Sources des contenus
-- Textes : plaquette commerciale BOMOKO 2025 (mission, vision, 3 piliers, offre, valeur ajoutée, références) ; les tribunes de la rubrique Analyses ont été rédigées pour le site.
-- Charte : couleurs #3A2218 et #C49D29, logo, sigle, trame, usage des crochets.
-- Polices : la charte prévoit Bizmo Bold (titres) et Aktiv Grotesk (textes), en versions d'essai. Leur licence web doit être achetée ; d'ici là, Montserrat et Source Sans 3 (libres) sont utilisées. Il suffit de déposer les fichiers web de Bizmo et Aktiv Grotesk et de déclarer leurs @font-face : la feuille de style les utilise en priorité.
-- Photos des carrousels : Unsplash (libres de droits), provisoires.
-- Visuels de la plaquette : œuvres d'art reproduites dans la plaquette ; vérifier les droits d'auteur et ajouter les crédits avant publication.
+**À faire après la mise en ligne** : renseigner le téléphone, WhatsApp et les réseaux (Paramètres) ; vérifier le domaine dans Google Search Console et y soumettre `https://bomoko-africa.com/sitemap.xml` ; créer la fiche Google Business Profile avec exactement le même nom, adresse et téléphone ; créer les redirections des anciennes URL ; publier deux analyses par mois sur les mots-clés visés.
 
-## À fournir avant mise en ligne
-- Téléphone et numéro WhatsApp (le modèle de carte de visite de la charte ne donne pas le numéro)
-- Comptes LinkedIn, Facebook, X et Instagram (icônes présentes sur la plaquette, adresses inconnues)
-- Noms, portraits et parcours de l'équipe ; mentions légales (forme juridique, RCCM, NCC, hébergeur)
-- Études de cas détaillées, avec l'accord des clients
-- Photos de l'équipe et des missions
-- Bootstrap et Bootstrap Icons hébergés sur le site (encore chargés depuis cdn.jsdelivr.net)
-- Envoi des formulaires (contact, newsletter), outil de prise de rendez-vous, Google Analytics 4 + Search Console
-- Version anglaise (le bouton EN est désactivé en attendant)
-- Validation juridique des pages légales (loi ivoirienne n° 2013-450, ARTCI)
+## 5. Organisation du code
+
+```
+app/Http/Controllers/Site     pages publiques, analyses, contact/newsletter, SEO (sitemap, robots, RSS)
+app/Http/Controllers/Admin    tableau de bord
+app/Http/Middleware           redirections 301, statistiques de visite, en-têtes de sécurité, accès administrateur
+app/Support/Seo               SeoMeta (balises + JSON-LD), SeoAnalyzer (score SEO)
+app/Support/ImageUploader.php redimensionnement et conversion WebP des images
+resources/views/pages         pages publiques (Blade, rendu de la maquette v5)
+resources/views/admin         vues du tableau de bord
+public/assets                 CSS, JS, polices, logos et visuels de la charte
+database/seeders              contenus de départ (plaquette 2025, 21 références, 6 analyses)
+```
+
+## 6. Points à compléter (repris de la maquette)
+
+- Téléphone, WhatsApp, réseaux sociaux, mentions légales (RCCM, NCC, hébergeur) : **Paramètres**.
+- Noms, portraits et parcours de l'équipe : **Équipe**.
+- Photos de l'agence à la place des photos Unsplash provisoires (couvertures d'analyses : champ « Image de couverture »).
+- Licence web des polices Bizmo / Aktiv Grotesk (Montserrat et Source Sans 3 en attendant).
+- Version anglaise (bouton EN désactivé).

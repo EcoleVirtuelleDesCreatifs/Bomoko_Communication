@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+
+class Setting extends Model
+{
+    protected $primaryKey = 'key';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    protected $fillable = ['key', 'value'];
+
+    /** Valeurs par défaut (reprises de la maquette v5). */
+    public const DEFAULTS = [
+        'site_name' => 'BOMOKO',
+        'site_tagline' => 'Agence de communication à Abidjan',
+        'site_description' => "Agence de communication multiculturelle à vocation panafricaine basée à Abidjan.",
+        'phone_display' => '+225 XX XX XX XX XX',
+        'phone_tel' => '+225XXXXXXXXXX',
+        'whatsapp' => '225XXXXXXXXXX',
+        'email' => 'info@bomoko-africa.com',
+        'email_presse' => 'info@bomoko-africa.com',
+        'email_rh' => 'info@bomoko-africa.com',
+        'notify_email' => 'info@bomoko-africa.com',
+        'address' => 'Immeuble Longchamp, Plateau',
+        'city' => "Abidjan, Côte d'Ivoire",
+        'opening_hours' => 'Lun – Ven · 8 h – 18 h',
+        'geo_lat' => '5.3245',
+        'geo_lng' => '-4.0185',
+        'linkedin' => '', 'facebook' => '', 'x' => '', 'instagram' => '', 'youtube' => '',
+        'booking_url' => '',
+        'kit_media' => '',
+        'ga4_id' => '',
+        'gsc_verification' => '',
+        'bing_verification' => '',
+        'default_og_image' => 'assets/img/og-bomoko.jpg',
+        'title_suffix' => '| BOMOKO',
+        'legal_form' => '', 'capital' => '', 'rccm' => '', 'ncc' => '',
+        'publication_director' => '', 'host_info' => '',
+        'head_scripts' => '',
+    ];
+
+    public static function all_cached(): array
+    {
+        return Cache::rememberForever('settings.all', function () {
+            $db = [];
+            try {
+                if (Schema::hasTable('settings')) {
+                    $db = static::query()->pluck('value', 'key')->toArray();
+                }
+            } catch (\Throwable) {
+            }
+            return array_merge(self::DEFAULTS, array_filter($db, fn ($v) => $v !== null));
+        });
+    }
+
+    public static function get(string $key, $default = null)
+    {
+        $all = static::all_cached();
+        $v = $all[$key] ?? null;
+        return ($v === null || $v === '') ? $default : $v;
+    }
+
+    public static function put(array $values): void
+    {
+        foreach ($values as $k => $v) {
+            static::updateOrCreate(['key' => $k], ['value' => $v]);
+        }
+        Cache::forget('settings.all');
+    }
+}

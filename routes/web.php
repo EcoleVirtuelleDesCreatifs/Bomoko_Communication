@@ -1,0 +1,90 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Site\ArticleController;
+use App\Http\Controllers\Site\ContactController;
+use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\SeoController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Site public
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [PageController::class, 'home'])->name('home');
+foreach (['agence', 'expertises', 'references', 'equipe', 'contact', 'mentions-legales', 'confidentialite', 'plan-du-site'] as $page) {
+    Route::get('/' . $page, [PageController::class, 'show'])->defaults('key', $page)->name($page);
+}
+Route::get('/expertises/{slug}', [PageController::class, 'expertise'])
+    ->whereIn('slug', array_keys(PageController::EXPERTISES))->name('expertises.show');
+
+Route::get('/analyses', [ArticleController::class, 'index'])->name('analyses.index');
+Route::get('/analyses/rubrique/{category:slug}', [ArticleController::class, 'index'])->name('analyses.category');
+Route::get('/analyses/{article:slug}', [ArticleController::class, 'show'])->name('analyses.show');
+
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
+Route::post('/newsletter', [ContactController::class, 'subscribe'])->middleware('throttle:6,1')->name('newsletter.subscribe');
+Route::get('/newsletter/desinscription/{token}', [ContactController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/feed', [SeoController::class, 'feed'])->name('feed');
+
+/*
+|--------------------------------------------------------------------------
+| Tableau de bord (/admin)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('/connexion', [Admin\AuthController::class, 'showLogin'])->name('login');
+        Route::post('/connexion', [Admin\AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
+    });
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/deconnexion', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/statistiques', [Admin\DashboardController::class, 'stats'])->name('stats');
+
+        Route::get('/profil', [Admin\ProfileController::class, 'edit'])->name('profile');
+        Route::put('/profil', [Admin\ProfileController::class, 'update'])->name('profile.update');
+
+        Route::resource('articles', Admin\ArticleController::class)->except('show');
+        Route::post('articles/{article}/dupliquer', [Admin\ArticleController::class, 'duplicate'])->name('articles.duplicate');
+        Route::post('articles/analyse-seo', [Admin\ArticleController::class, 'analyze'])->name('articles.analyze');
+        Route::post('medias/televerser', [Admin\MediaController::class, 'upload'])->name('media.upload');
+
+        Route::resource('categories', Admin\CategoryController::class)->except('show');
+        Route::resource('clients', Admin\ClientController::class)->except('show');
+        Route::post('clients/ordre', [Admin\ClientController::class, 'reorder'])->name('clients.reorder');
+        Route::resource('secteurs', Admin\SectorController::class)->except('show')->parameters(['secteurs' => 'sector']);
+        Route::resource('equipe', Admin\TeamController::class)->except('show')->parameters(['equipe' => 'member']);
+
+        Route::get('messages', [Admin\MessageController::class, 'index'])->name('messages.index');
+        Route::get('messages/export', [Admin\MessageController::class, 'export'])->name('messages.export');
+        Route::get('messages/{message}', [Admin\MessageController::class, 'show'])->name('messages.show');
+        Route::put('messages/{message}', [Admin\MessageController::class, 'update'])->name('messages.update');
+        Route::delete('messages/{message}', [Admin\MessageController::class, 'destroy'])->name('messages.destroy');
+
+        Route::get('newsletter', [Admin\NewsletterController::class, 'index'])->name('newsletter.index');
+        Route::get('newsletter/export', [Admin\NewsletterController::class, 'export'])->name('newsletter.export');
+        Route::post('newsletter', [Admin\NewsletterController::class, 'store'])->name('newsletter.store');
+        Route::delete('newsletter/{subscriber}', [Admin\NewsletterController::class, 'destroy'])->name('newsletter.destroy');
+
+        Route::get('seo', [Admin\SeoController::class, 'index'])->name('seo.index');
+        Route::get('seo/pages/{seoPage}', [Admin\SeoController::class, 'edit'])->name('seo.edit');
+        Route::put('seo/pages/{seoPage}', [Admin\SeoController::class, 'update'])->name('seo.update');
+        Route::get('seo/audit', [Admin\SeoController::class, 'audit'])->name('seo.audit');
+        Route::get('seo/erreurs-404', [Admin\SeoController::class, 'notFound'])->name('seo.404');
+        Route::delete('seo/erreurs-404/{log}', [Admin\SeoController::class, 'destroyNotFound'])->name('seo.404.destroy');
+        Route::post('seo/vider-cache', [Admin\SeoController::class, 'clearCache'])->name('seo.cache');
+
+        Route::middleware('admin')->group(function () {
+            Route::resource('redirections', Admin\RedirectController::class)->except('show')->parameters(['redirections' => 'redirect']);
+            Route::get('parametres', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+            Route::put('parametres', [Admin\SettingController::class, 'update'])->name('settings.update');
+            Route::resource('utilisateurs', Admin\UserController::class)->except('show')->parameters(['utilisateurs' => 'user']);
+        });
+    });
+});
