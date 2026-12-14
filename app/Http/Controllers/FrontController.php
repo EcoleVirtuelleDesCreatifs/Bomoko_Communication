@@ -193,15 +193,23 @@ class FrontController extends Controller
         return redirect()->route('article.show', $a->slug, 301);
     }
 
-    public function article(string $slug)
+    public function article(Request $request, string $slug)
     {
         $a = Article::published()->with(['rubrique', 'region'])->where('slug', $slug)->first();
         if (! $a) {
             return $this->redirectArticle($slug);
         }
-        Article::withoutTimestamps(fn () => $a->increment('views'));
-        DB::table('article_daily_views')->insertOrIgnore(['day' => now()->toDateString(), 'views' => 0]);
-        DB::table('article_daily_views')->where('day', now()->toDateString())->increment('views');
+        // une lecture compte une fois par visiteur et par jour (empreinte IP + agent, jamais stockée en clair)
+        $day = now()->toDateString();
+        $fp = hash('sha256', $request->ip().'|'.($request->userAgent() ?? '').'|'.$a->id);
+        $firstView = (bool) DB::table('article_view_fingerprints')->insertOrIgnore([
+            'article_id' => $a->id, 'day' => $day, 'fp' => $fp, 'created_at' => now(),
+        ]);
+        if ($firstView) {
+            Article::withoutTimestamps(fn () => $a->increment('views'));
+            DB::table('article_daily_views')->insertOrIgnore(['day' => $day, 'views' => 0]);
+            DB::table('article_daily_views')->where('day', $day)->increment('views');
+        }
         $article = $a->toPublicArray();
         $sameRub = $this->pub()->where('rubrique_slug', $a->rubrique_slug)->limit(50)
             ->get(['id', 'slug', 'rubrique_slug', 'region_slug', 'country', 'title', 'chapo',

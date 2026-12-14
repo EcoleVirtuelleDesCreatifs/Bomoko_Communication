@@ -206,6 +206,8 @@ class EditorialServicesTest extends TestCase
         $this->assertSame(1, array_sum(array_column($state['publicationStats'], 'count')));
         $this->assertSame('u'.$user->id, $state['publicationStats'][0]['member']);
         $this->get('/article/'.$article->slug)->assertOk();
+        $this->get('/article/'.$article->slug)->assertOk();
+        $this->assertSame(1, $article->fresh()->views);
         $this->assertDatabaseHas('article_daily_views', ['day' => now()->toDateString(), 'views' => 1]);
     }
 
