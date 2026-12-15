@@ -2169,6 +2169,19 @@
                 "id": "i0082"
               },
               {
+                "n": "Chambolle-Musigny — Christophe Chevaux",
+                "d": "",
+                "o": [
+                  [
+                    "Bouteille",
+                    100000
+                  ]
+                ],
+                "t": [],
+                "x": false,
+                "id": "i0087"
+              },
+              {
                 "n": "Aloxe-Corton — Les Boutières",
                 "d": "",
                 "o": [
@@ -2219,19 +2232,6 @@
                 "t": [],
                 "x": false,
                 "id": "i0086"
-              },
-              {
-                "n": "Chambolle-Musigny — Faiveley, 2022",
-                "d": "",
-                "o": [
-                  [
-                    "Bouteille",
-                    120000
-                  ]
-                ],
-                "t": [],
-                "x": false,
-                "id": "i0087"
               },
               {
                 "n": "Clos Vougeot — Louis Latour",
