@@ -22,7 +22,7 @@
         ],
         'servesCuisine' => ['Française', 'Bistronomie'],
         'priceRange' => '$$$',
-        'image' => asset('assets/images/cercle/salle-hero.jpg'),
+        'image' => asset('assets/images/cercle/salle-panorama.jpg'),
         'acceptsReservations' => route('reservation'),
         'hasMenu' => route('menu'),
         'openingHoursSpecification' => [
@@ -58,7 +58,6 @@
 @php
     $reservationUrl = config('site.reservation_url') ?: route('reservation');
     $menuUrl = url('/carte/');
-    $galleryUrl = config('site.gallery_url') ?: route('gallery');
     $contactEmail = config('site.contact_email');
     $contactUrl = $contactEmail ? 'mailto:'.$contactEmail : $reservationUrl;
     $phone = config('site.phone');
@@ -71,14 +70,14 @@
 @endphp
 
 @push('preload')
-<x-preload-image src="cercle/salle-hero.jpg" sizes="100vw" />
+<x-preload-image src="cercle/salle-panorama.jpg" sizes="100vw" />
 @endpush
 
 @section('content')
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
         <div class="hero-media">
-            <x-picture src="cercle/salle-hero.jpg" alt="Salle du restaurant Le Cercle, ambiance feutrée" loading="eager" fetchpriority="high" sizes="100vw" />
+            <x-picture src="cercle/salle-panorama.jpg" alt="Salle du restaurant Le Cercle, ambiance feutrée" loading="eager" fetchpriority="high" sizes="100vw" />
             <div class="hero-overlay"></div>
         </div>
         <div class="hero-content">
@@ -172,12 +171,13 @@
                     Le Cercle se vit différemment selon l'heure et l'envie.</p>
             </div>
 
-            <div class="espaces-grid">
+            <div class="espaces-grid espaces-grid-5">
                 @foreach ([
-                    ['cercle/salle.jpg', 'La salle Bistrot', 'Le cœur de la maison. Un cadre élégant et feutré, pour savourer toute la carte.', 'La salle Bistrot du restaurant Le Cercle'],
-                    ['cercle/pergola.jpg', 'Le Pavillon', 'Notre lieu d\'exception, face au jardin. Tapas, planches à partager et dîners qui comptent : l\'intimité en plus, la magie en héritage.', 'Le Pavillon du restaurant Le Cercle'],
-                    ['cercle/table-piscine.jpg', 'Au bord de la piscine', 'Un écrin de détente, pour prolonger l\'après-midi ou ouvrir la soirée, les pieds presque dans l\'eau.', 'La piscine du restaurant Le Cercle'],
-                    ['cercle/jardin-verre.jpg', 'La scène en plein air', 'À la nuit tombée, la musique prend le relais. Des artistes choisis avec exigence se produisent en live, pour des soirées où l\'on dîne, l\'on écoute et l\'on se retrouve.', 'La scène en plein air du restaurant Le Cercle'],
+                    ['cercle/salle-intime.jpg', 'La salle Bistrot', 'Le cœur de la maison. Un cadre élégant et feutré, pour savourer toute la carte.', 'La salle Bistrot du restaurant Le Cercle'],
+                    ['cercle/pavillon-nuit.jpg', 'Le Pavillon', 'Notre lieu d\'exception, face au jardin. Tapas, planches à partager et dîners qui comptent : l\'intimité en plus, la magie en héritage.', 'Le Pavillon du restaurant Le Cercle, pergola illuminée à la tombée de la nuit'],
+                    ['cercle/piscine-jour.jpg', 'Au bord de la piscine', 'Un écrin de détente, pour prolonger l\'après-midi ou ouvrir la soirée, les pieds presque dans l\'eau.', 'La piscine du restaurant Le Cercle'],
+                    ['cercle/piscine-nuit.jpg', 'La scène en plein air', 'À la nuit tombée, la musique prend le relais. Des artistes choisis avec exigence se produisent en live, pour des soirées où l\'on dîne, l\'on écoute et l\'on se retrouve.', 'La scène en plein air du restaurant Le Cercle, face à la piscine éclairée'],
+                    ['cercle/salon-cigares.jpg', 'Le salon cigares', 'Boiseries, fauteuils de cuir et lumière basse. Une cave à cigares à portée de main, et l\'art de prendre le temps.', 'Le salon cigares du restaurant Le Cercle, boiseries et fauteuils de cuir'],
                 ] as [$image, $name, $description, $alt])
                     <a href="#galerie" class="espace reveal">
                         <figure>
@@ -205,17 +205,64 @@
                 <h2 class="title reveal">Un avant-goût.<br>Une seule envie : y être.</h2>
             </div>
         </div>
+        @php
+            $gallerySizes = [
+                'big' => '(max-width: 1024px) 100vw, 50vw',
+                'tall' => '(max-width: 1024px) 50vw, 25vw',
+            ];
+            $galleryHighlights = [
+                ['cercle/salle-panorama.jpg', 'big', 'La salle Bistrot, tables nappées et bouquets de roses'],
+                ['cercle/pavillon-nuit.jpg', 'tall', 'Le Pavillon sous sa pergola illuminée'],
+                ['cercle/tartare-betterave.jpg', 'tall', 'Tartare de betterave'],
+                ['cercle/cave-cigares.jpg', 'tall', 'La cave à cigares et ses casiers éclairés'],
+                ['cercle/piscine-jour.jpg', 'tall', 'La piscine et les fauteuils du jardin'],
+                ['cercle/piscine-nuit.jpg', 'big', 'La scène et la piscine à la nuit tombée'],
+                ['cercle/flambe.jpg', 'big', 'Flambage en cuisine'],
+                ['cercle/table-bougie-roses.jpg', 'tall', 'Table dressée, bougie et roses rouges'],
+                ['cercle/cigare-chocolat.jpg', 'tall', 'Cigare au chocolat de Côte d’Ivoire'],
+            ];
+            $galleryMore = [
+                ['cercle/salon-cigares.jpg', 'big', 'Le salon cigares, boiseries et fauteuils de cuir'],
+                ['cercle/salon-cigares-fauteuil.jpg', 'tall', 'Fauteuil de cuir au salon cigares'],
+                ['cercle/salon-cigares-boiseries.jpg', 'tall', 'Les boiseries du salon cigares'],
+                ['cercle/piscine-vue-haut.jpg', 'tall', 'La piscine et la scène vues d’en haut, de nuit'],
+                ['cercle/jardin-soir.jpg', 'tall', 'Les fauteuils du jardin en soirée'],
+                ['cercle/salle-intime.jpg', 'tall', 'Une table de la salle Bistrot entre les feuillages'],
+                ['cercle/chef-dressage.jpg', 'tall', 'Le chef au dressage'],
+                ['cercle/jardin-sculpture.jpg', 'tall', 'La sculpture du jardin'],
+                ['cercle/table-piscine.jpg', 'tall', 'Assiette et verre de vin en terrasse'],
+                ['cercle/table-partage.jpg', 'big', 'Un plat partagé à table'],
+                ['cercle/table-baie-vitree.jpg', 'tall', 'Table dressée devant la baie vitrée'],
+                ['cercle/pergola.jpg', 'tall', 'Assiette de tapas sous les palmes'],
+                ['cercle/jardin-claustra.jpg', 'tall', 'Le coin salon du jardin'],
+                ['cercle/salle-clair-obscur.jpg', 'tall', 'La salle Bistrot en clair-obscur'],
+                ['cercle/jardin-cocons.jpg', 'tall', 'Fauteuils cocons au bord de l’eau'],
+                ['cercle/verres-vin.jpg', 'tall', 'Accord mets et vins'],
+                ['cercle/jardin-feuillage.jpg', 'tall', 'Table du jardin au cœur du feuillage'],
+                ['cercle/coin-bar.jpg', 'tall', 'Les tables hautes du coin bar'],
+            ];
+        @endphp
         <div class="galerie-grid">
-            <figure class="g-item g-large reveal"><x-picture src="cercle/table-partage.jpg" alt="Grande table partagée au restaurant Le Cercle" sizes="(max-width: 900px) 100vw, 66vw" /></figure>
-            <figure class="g-item g-tall reveal"><x-picture src="cercle/tartare-betterave.jpg" alt="Tartare de betterave" sizes="(max-width: 900px) 50vw, 33vw" /></figure>
-            <figure class="g-item reveal"><x-picture src="cercle/cigare-chocolat.jpg" alt="Cigare au chocolat de Côte d’Ivoire" sizes="(max-width: 900px) 50vw, 33vw" /></figure>
-            <figure class="g-item g-tall reveal"><x-picture src="cercle/chef-dressage.jpg" alt="Le chef au dressage" sizes="(max-width: 900px) 50vw, 33vw" /></figure>
-            <figure class="g-item reveal"><x-picture src="cercle/verres-vin.jpg" alt="Accord mets et vins" sizes="(max-width: 900px) 50vw, 33vw" /></figure>
-            <figure class="g-item g-large reveal"><x-picture src="cercle/flambe.jpg" alt="Flambage en cuisine" sizes="(max-width: 900px) 100vw, 66vw" /></figure>
+            @foreach ($galleryHighlights as [$image, $format, $alt])
+                <figure class="g-item g-{{ $format }} reveal"><x-picture :src="$image" :alt="$alt" :sizes="$gallerySizes[$format]" /></figure>
+            @endforeach
         </div>
-        <div class="container section-foot reveal">
-            <a href="{{ $galleryUrl }}" class="link-arrow">Découvrir la galerie</a>
-        </div>
+        <details class="galerie-more">
+            <summary class="link-arrow">
+                <span class="galerie-more-open">Voir toute la galerie</span>
+                <span class="galerie-more-close">Réduire la galerie</span>
+            </summary>
+            <div class="galerie-grid">
+                @foreach ($galleryMore as [$image, $format, $alt])
+                    <figure class="g-item g-{{ $format }} reveal"><x-picture :src="$image" :alt="$alt" :sizes="$gallerySizes[$format]" /></figure>
+                @endforeach
+            </div>
+        </details>
+        @if (config('site.gallery_url'))
+            <div class="container section-foot reveal">
+                <a href="{{ config('site.gallery_url') }}" class="link-arrow">Découvrir la galerie</a>
+            </div>
+        @endif
     </section>
 
     <!-- ============ INTRODUCTION — LE CERCLE ============ -->
@@ -230,7 +277,7 @@
                 <a href="#notre-histoire" class="link-arrow reveal">Notre histoire</a>
             </div>
             <figure class="intro-media reveal">
-                <x-picture src="cercle/table-jardin.jpg" alt="Table dressée dans le jardin du restaurant Le Cercle" sizes="(max-width: 900px) 100vw, 50vw" />
+                <x-picture src="cercle/jardin-sculpture.jpg" alt="Sculpture et fauteuil dans le jardin du restaurant Le Cercle" sizes="(max-width: 900px) 100vw, 50vw" />
             </figure>
         </div>
     </section>
@@ -276,7 +323,7 @@
     <!-- ============ L'EXPÉRIENCE ============ -->
     <section class="section experience" id="experience">
         <div class="experience-media" aria-hidden="true">
-            <x-picture src="cercle/jardin-verre.jpg" alt="Verre de vin dans le jardin du restaurant Le Cercle" sizes="100vw" />
+            <x-picture src="cercle/piscine-nuit.jpg" alt="Scène et piscine du restaurant Le Cercle, de nuit" sizes="100vw" />
             <div class="experience-overlay"></div>
         </div>
         <div class="container experience-content">
@@ -377,7 +424,7 @@
     <!-- ============ RÉSERVATION ============ -->
     <section class="section reservation" id="reservation">
         <div class="reservation-media" aria-hidden="true">
-            <x-picture src="cercle/degustation.jpg" alt="Table dressée au restaurant Le Cercle" sizes="100vw" />
+            <x-picture src="cercle/table-roses-large.jpg" alt="Table dressée et bouquet de roses au restaurant Le Cercle" sizes="100vw" />
             <div class="reservation-overlay"></div>
         </div>
         <div class="container reservation-content">

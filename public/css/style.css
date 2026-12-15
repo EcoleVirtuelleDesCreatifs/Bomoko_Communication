@@ -308,9 +308,13 @@ figure { margin: 0; }
     position: absolute;
     inset: 0;
     background: linear-gradient(to bottom,
-        rgba(43, 33, 24, 0.45) 0%,
-        rgba(43, 33, 24, 0.35) 50%,
+        rgba(43, 33, 24, 0.58) 0%,
+        rgba(43, 33, 24, 0.46) 50%,
         rgba(43, 33, 24, 0.6) 100%);
+}
+
+@media (max-width: 860px) {
+    #hero .hero-media img { object-position: 84% center; }
 }
 
 .hero-content {
@@ -541,6 +545,7 @@ figure { margin: 0; }
     content: '';
     position: absolute;
     inset: 0;
+    border-radius: 12px;
     background: linear-gradient(to top,
         rgba(43, 33, 24, 0.72) 0%,
         rgba(43, 33, 24, 0.1) 55%,
@@ -639,6 +644,18 @@ figure { margin: 0; }
 
 .g-large { grid-column: span 2; }
 .g-tall { grid-row: span 2; }
+.g-big { grid-column: span 2; grid-row: span 2; }
+
+.galerie-more { display: flex; flex-direction: column; text-align: center; }
+.galerie-more > summary {
+    list-style: none;
+    cursor: pointer;
+    justify-content: center;
+    margin: clamp(32px, 4vw, 48px) auto;
+}
+.galerie-more > summary::-webkit-details-marker { display: none; }
+.galerie-more:not([open]) .galerie-more-close,
+.galerie-more[open] .galerie-more-open { display: none; }
 
 /* ============ MENU ============ */
 .menu {
@@ -925,7 +942,7 @@ figure { margin: 0; }
     .espaces-grid-5 .espace, .espaces-grid-5 .espace:nth-child(n+4) { grid-column: span 1; }
     .espaces-grid-5 .espace:last-child { grid-column: span 2; }
     .espaces-grid-5 .espace figure { aspect-ratio: 4 / 3; }
-    .galerie-grid { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 220px; }
+    .galerie-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 220px; }
 }
 
 @media (max-width: 860px) {
@@ -980,7 +997,7 @@ figure { margin: 0; }
 
     .galerie-grid {
         grid-template-columns: repeat(2, 1fr);
-        grid-auto-rows: 200px;
+        grid-auto-rows: clamp(124px, 34vw, 200px);
     }
 
     .menu-grid, .signature-grid { grid-template-columns: 1fr; }
@@ -994,8 +1011,7 @@ figure { margin: 0; }
 }
 
 @media (max-width: 480px) {
-    .galerie-grid { grid-template-columns: 1fr; grid-auto-rows: 260px; }
-    .g-large, .g-tall { grid-column: auto; grid-row: auto; }
+    .galerie-grid { gap: 10px; }
     .brand-script { font-size: 30px; }
     .brand-logo { height: 50px; max-width: 120px; }
 }

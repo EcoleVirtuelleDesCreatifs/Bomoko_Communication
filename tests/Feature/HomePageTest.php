@@ -20,7 +20,7 @@ class HomePageTest extends TestCase
             ->assertSee('Le Pavillon', false)
             ->assertSee('id="notre-histoire"', false)
             ->assertSee('Bienvenue dans le Cercle.', false)
-            ->assertSeeInOrder(['La salle Bistrot', 'Le Pavillon', 'Au bord de la piscine', 'La scène en plein air'], false)
+            ->assertSeeInOrder(['La salle Bistrot', 'Le Pavillon', 'Au bord de la piscine', 'La scène en plein air', 'Le salon cigares'], false)
             ->assertSee('id="la-carte"', false)
             ->assertSee('id="contact"', false)
             ->assertSee('id="reservation"', false)
@@ -53,6 +53,23 @@ class HomePageTest extends TestCase
         $this->assertLessThan($galerie, $laCarte);
         $this->assertLessThan($leCercle, $galerie);
         $this->assertLessThan($contact, $leCercle);
+    }
+
+    public function test_gallery_shows_optimized_photos_without_missing_files(): void
+    {
+        $content = $this->get(route('home'))->getContent();
+
+        $this->assertSame(27, substr_count($content, 'class="g-item'));
+        $this->assertStringContainsString('Voir toute la galerie', $content);
+
+        preg_match_all('#assets/images/optimized/cercle/[\w-]+\.(?:webp|jpg)#', $content, $matches);
+        $this->assertNotEmpty($matches[0]);
+
+        foreach (array_unique($matches[0]) as $path) {
+            $this->assertFileExists(public_path($path));
+        }
+
+        $this->assertDoesNotMatchRegularExpression('#assets/images/cercle/[\w-]+\.jpg"[^>]*loading="lazy"#', $content);
     }
 
     public function test_reservation_route_displays_booking_form(): void
