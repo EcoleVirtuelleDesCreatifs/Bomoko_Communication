@@ -46,7 +46,7 @@
 <section class="section pb-3"><div class="container">
   <div class="pillars rv"><a href="{{ route('expertises.show', 'creation-de-sens') }}"><i class="bi bi-fingerprint" aria-hidden="true"></i><strong>Identité</strong><span>Création de sens</span></a><a href="{{ route('expertises.show', 'communication-a-impact') }}"><i class="bi bi-megaphone" aria-hidden="true"></i><strong>Image</strong><span>Communication à impact</span></a><a href="{{ route('expertises.show', 'production-de-contenu') }}"><i class="bi bi-pen" aria-hidden="true"></i><strong>Influence</strong><span>Production de contenu</span></a></div>
   <div class="exp-row"><div class="row g-4 g-lg-5 align-items-center">
-  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img src="{{ asset('assets/img/bomoko-visuel-2-988.webp') }}" srcset="{{ asset('assets/img/bomoko-visuel-2-600.webp') }} 600w, {{ asset('assets/img/bomoko-visuel-2-988.webp') }} 988w" sizes="(min-width: 992px) 50vw, 100vw" alt="Portrait sérigraphié rouge sur fond ocre" loading="lazy" decoding="async"></div></div>
+  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img width="1586" height="992" src="{{ asset('assets/img/visuels/pilier-identite-1000.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-identite-600.webp') }} 600w, {{ asset('assets/img/visuels/pilier-identite-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-identite-1586.webp') }} 1586w" sizes="(min-width: 992px) 42vw, 100vw" alt="Deux professionnels échangent autour d'une maquette d'architecture, vue sur la lagune" loading="lazy" decoding="async"></div></div>
   <div class="col-lg-7 rv d1">
     <span class="pilier"><span class="big-n" aria-hidden="true">01</span>Identité</span>
     <h2 class="h3 mt-2">Création de sens</h2>
@@ -55,7 +55,7 @@
     <a class="btn btn-brun" href="{{ route('expertises.show', 'creation-de-sens') }}">Découvrir l'expertise <i class="bi bi-arrow-right ms-1"></i></a>
   </div>
 </div></div><div class="exp-row"><div class="row g-4 g-lg-5 align-items-center">
-  <div class="col-lg-5 order-lg-2 rv"><div class="ph-img ratio-43 tint"><img src="{{ asset('assets/img/bomoko-visuel-1-988.webp') }}" srcset="{{ asset('assets/img/bomoko-visuel-1-600.webp') }} 600w, {{ asset('assets/img/bomoko-visuel-1-988.webp') }} 988w" sizes="(min-width: 992px) 50vw, 100vw" alt="Portrait peint aux motifs colorés, lunettes reflétant des scènes de rue" loading="lazy" decoding="async"></div></div>
+  <div class="col-lg-5 order-lg-2 rv"><div class="ph-img ratio-43 tint"><img width="1586" height="992" src="{{ asset('assets/img/visuels/pilier-image-1000.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-image-600.webp') }} 600w, {{ asset('assets/img/visuels/pilier-image-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-image-1586.webp') }} 1586w" sizes="(min-width: 992px) 42vw, 100vw" alt="Oratrice à la tribune face à un public attentif" loading="lazy" decoding="async"></div></div>
   <div class="col-lg-7 rv d1">
     <span class="pilier"><span class="big-n" aria-hidden="true">02</span>Image</span>
     <h2 class="h3 mt-2">Communication à impact</h2>
@@ -64,7 +64,7 @@
     <a class="btn btn-brun" href="{{ route('expertises.show', 'communication-a-impact') }}">Découvrir l'expertise <i class="bi bi-arrow-right ms-1"></i></a>
   </div>
 </div></div><div class="exp-row"><div class="row g-4 g-lg-5 align-items-center">
-  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img src="{{ asset('assets/img/bomoko-visuel-1-988.webp') }}" srcset="{{ asset('assets/img/bomoko-visuel-1-600.webp') }} 600w, {{ asset('assets/img/bomoko-visuel-1-988.webp') }} 988w" sizes="(min-width: 992px) 50vw, 100vw" alt="Portrait peint aux motifs colorés, lunettes reflétant des scènes de rue" loading="lazy" decoding="async"></div></div>
+  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img width="1586" height="992" src="{{ asset('assets/img/visuels/pilier-influence-1000.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-influence-600.webp') }} 600w, {{ asset('assets/img/visuels/pilier-influence-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-influence-1586.webp') }} 1586w" sizes="(min-width: 992px) 42vw, 100vw" alt="Animateur souriant au micro dans un studio de podcast" loading="lazy" decoding="async"></div></div>
   <div class="col-lg-7 rv d1">
     <span class="pilier"><span class="big-n" aria-hidden="true">03</span>Influence</span>
     <h2 class="h3 mt-2">Production de contenu</h2>
