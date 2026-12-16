@@ -5,7 +5,7 @@
   
   <div id="hs14" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 4">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1648770664367-54d43741edf1-1400.webp') }}" srcset="{{ asset('assets/img/photos/1648770664367-54d43741edf1-800.webp') }} 800w, {{ asset('assets/img/photos/1648770664367-54d43741edf1-1400.webp') }} 1400w, {{ asset('assets/img/photos/1648770664367-54d43741edf1-2000.webp') }} 2000w" sizes="100vw" alt="La ville vue depuis la lagune" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-agence-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-agence-1672.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-agence-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-agence-1672.webp') }} 1672w" sizes="max(100vw, 178vh)" style="object-position:75% 50%" alt="Portrait de femme de profil, la lagune et les tours d'Abidjan en surimpression" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Agence de communication · Abidjan</span>
     <h1 class="anim a2">Structurer votre image. <span class="gold">Promouvoir votre vision.</span></h1>
@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 4">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1644174547761-de211415598e-1400.webp') }}" srcset="{{ asset('assets/img/photos/1644174547761-de211415598e-800.webp') }} 800w, {{ asset('assets/img/photos/1644174547761-de211415598e-1400.webp') }} 1400w, {{ asset('assets/img/photos/1644174547761-de211415598e-2000.webp') }} 2000w" sizes="100vw" alt="Groupe réuni autour d'une table" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-identite-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-identite-1672.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-identite-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-identite-1672.webp') }} 1672w" sizes="max(100vw, 178vh)" style="object-position:75% 50%" alt="Restauratrice au travail sur une sculpture africaine en bois" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Identité · Création de sens</span>
     <h2 class="hs-title anim a2">Donner du <span class="gold">sens</span> à vos engagements.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 4">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }}" srcset="{{ asset('assets/img/photos/1554446422-d05db23719d2-800.webp') }} 800w, {{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }} 1400w, {{ asset('assets/img/photos/1554446422-d05db23719d2-2000.webp') }} 2000w" sizes="100vw" alt="Microphone prêt pour une prise de parole" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-image-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-image-1672.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-image-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-image-1672.webp') }} 1672w" sizes="max(100vw, 178vh)" style="object-position:75% 50%" alt="Orateur souriant à la tribune devant un public" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Image · Communication à impact</span>
     <h2 class="hs-title anim a2">Une image qui inspire <span class="gold">confiance</span>.</h2>
@@ -32,7 +32,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="4 sur 4">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }}" srcset="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-800.webp') }} 800w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }} 1400w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-2000.webp') }} 2000w" sizes="100vw" alt="Tournage vidéo en studio" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-influence-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-influence-1672.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-influence-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-influence-1672.webp') }} 1672w" sizes="max(100vw, 178vh)" style="object-position:75% 50%" alt="Tournage d'une danseuse sur un toit d'Abidjan au crépuscule" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Influence · Production de contenu</span>
     <h2 class="hs-title anim a2">Démontrer et proposer pour <span class="gold">convaincre</span>.</h2>
