@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
 use App\Support\SiteAssets;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
 class DiagnoseSite extends Command
@@ -31,8 +33,14 @@ class DiagnoseSite extends Command
         $this->line('CSS courante : '.SiteAssets::url('afriquinfos.css'));
         $this->line('CSS SHA256 : '.hash_file('sha256', public_path('assets/css/afriquinfos.css')));
         $this->line('Transport e-mail : '.config('mail.default'));
-        foreach (['admin_audit_events', 'debate_votes', 'article_daily_views', 'newsletter_campaigns', 'newsletter_deliveries'] as $table) {
+        foreach (['admin_audit_events', 'debate_votes', 'article_daily_views', 'newsletter_campaigns', 'newsletter_deliveries', 'flash_metrics', 'article_view_fingerprints'] as $table) {
             $this->line($table.' : '.(Schema::hasTable($table) ? 'présente' : 'MANQUANTE'));
+        }
+        // mot de passe des comptes de démo, public dans le dépôt
+        foreach (User::where('email', 'like', '%@afriquinfos.com')->where('status', 'actif')->get() as $user) {
+            if (Hash::check('afriquinfos', $user->password)) {
+                $this->error('Mot de passe de démonstration encore actif : '.$user->email.' ('.$user->role.')');
+            }
         }
         Artisan::call('inertia:check-ssr');
         $this->line(trim(Artisan::output()));

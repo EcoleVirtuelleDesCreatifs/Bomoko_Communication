@@ -44,18 +44,19 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 // Anciennes pages de la maquette : redirections 301 vers les URLs canoniques
 Route::get('/article.html', function () {
     $id = request('id');
-    return redirect()->to($id ? '/article/'.rawurlencode($id) : '/', 301);
+    return redirect()->to(is_string($id) && $id !== '' ? '/article/'.rawurlencode($id) : '/', 301);
 });
 Route::get('/rubrique.html', function () {
     $r = request('r');
-    return redirect()->to($r ? '/rubrique/'.rawurlencode($r) : '/', 301);
+    return redirect()->to(is_string($r) && $r !== '' ? '/rubrique/'.rawurlencode($r) : '/', 301);
 });
 Route::get('/afriques.html', fn () => redirect('/afriques', 301));
 Route::get('/portraits.html', fn () => redirect('/portraits', 301));
 Route::get('/agendas.html', fn () => redirect('/agendas', 301));
 Route::get('/contact.html', fn () => redirect('/contact', 301));
 Route::get('/recherche.html', function () {
-    return redirect()->to('/recherche'.(request('q') ? '?q='.rawurlencode(request('q')) : ''), 301);
+    $q = request('q');
+    return redirect()->to('/recherche'.(is_string($q) && $q !== '' ? '?q='.rawurlencode($q) : ''), 301);
 });
 Route::get('/communique.html', fn () => redirect('/', 301));
 Route::get('/index.html', fn () => redirect('/', 301));

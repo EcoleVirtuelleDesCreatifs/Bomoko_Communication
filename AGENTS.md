@@ -19,7 +19,7 @@ npm run ssr                         # serveur SSR (obligatoire en prod pour le S
 npm run dev:all                     # dev : serve + vite + ssr ensemble
 ```
 
-Compte admin de démo : `awa.kone@afriquinfos.com` / `afriquinfos` → `/admin`
+Compte admin de démo (local uniquement, le seeder est refusé en production) : `awa.kone@afriquinfos.com` / `afriquinfos` → `/admin`. `site:diagnose` signale ces mots de passe s’ils sont encore actifs.
 
 ## Architecture
 

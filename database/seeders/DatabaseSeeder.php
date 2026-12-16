@@ -17,12 +17,17 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // comptes de démo à mot de passe public : jamais en production
+        if (app()->isProduction()) {
+            throw new \RuntimeException('Le seeder de démonstration est interdit en production.');
+        }
+
         $data = json_decode(file_get_contents(__DIR__.'/aq-data.json'), true);
 
         $i = 0;
         foreach ($data['rubriques'] as $slug => $r) {
-            Rubrique::create([
-                'slug' => $slug,
+            // certaines rubriques sont déjà créées par les migrations
+            Rubrique::updateOrCreate(['slug' => $slug], [
                 'label' => $r['label'],
                 'tagline' => $r['tagline'],
                 'in_menu' => $slug !== 'portraits',
@@ -32,7 +37,7 @@ class DatabaseSeeder extends Seeder
 
         $i = 0;
         foreach ($data['regions'] as $slug => $label) {
-            Region::create(['slug' => $slug, 'label' => $label, 'sort' => $i++]);
+            Region::updateOrCreate(['slug' => $slug], ['label' => $label, 'sort' => $i++]);
         }
 
         foreach ($data['articles'] as $a) {

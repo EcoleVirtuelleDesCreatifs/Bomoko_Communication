@@ -1,0 +1,15 @@
+# Le site doit être servi depuis public/. Si la racine du projet est exposée
+# (cas de XAMPP), ces règles empêchent de télécharger secrets, code et journaux.
+Options -Indexes
+
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js)$ - [F,L]
+    RewriteRule \.(md|sql|log)$ - [F,L,NC]
+</IfModule>

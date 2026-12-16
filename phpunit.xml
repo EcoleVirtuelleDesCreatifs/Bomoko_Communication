@@ -26,6 +26,9 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <!-- jamais d'appel réel à l'API Google Analytics depuis les tests -->
+        <env name="GA4_PROPERTY_ID" value="" force="true"/>
+        <env name="GA4_CREDENTIALS_PATH" value="" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

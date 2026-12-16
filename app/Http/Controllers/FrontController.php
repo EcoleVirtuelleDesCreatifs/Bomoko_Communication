@@ -7,8 +7,10 @@ use App\Models\Debate;
 use App\Models\Event;
 use App\Models\Region;
 use App\Models\Rubrique;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class FrontController extends Controller
@@ -25,6 +27,32 @@ class FrontController extends Controller
                 'author_name', 'published_at', 'read_time', 'tags', 'ph', 'img',
                 'image_path', 'icon', 'views', 'is_une', 'status'])
             ->map->toPublicArray()->values();
+    }
+
+    private function mostRead(int $limit = 5)
+    {
+        // reorder : pub() trie déjà par date, un second orderBy ne classerait pas par lectures
+        return $this->list($this->pub()->reorder('views', 'desc')->orderByDesc('published_at'), $limit);
+    }
+
+    private function recordView(Request $request, Article $article): void
+    {
+        // une lecture compte une fois par visiteur et par jour (empreinte IP + agent, jamais stockée en clair)
+        $day = now()->toDateString();
+        $fp = hash('sha256', $request->ip().'|'.($request->userAgent() ?? '').'|'.$article->id);
+        try {
+            $firstView = (bool) DB::table('article_view_fingerprints')->insertOrIgnore([
+                'article_id' => $article->id, 'day' => $day, 'fp' => $fp, 'created_at' => now(),
+            ]);
+            if ($firstView) {
+                Article::withoutTimestamps(fn () => $article->increment('views'));
+                DB::table('article_daily_views')->insertOrIgnore(['day' => $day, 'views' => 0]);
+                DB::table('article_daily_views')->where('day', $day)->increment('views');
+            }
+        } catch (QueryException $e) {
+            // la mesure d'audience ne doit jamais empêcher la lecture de l'article
+            report($e);
+        }
     }
 
     private function meta(array $meta = []): array
@@ -75,7 +103,8 @@ class FrontController extends Controller
                     'text' => $f['text'] ?? $a?->title ?? '',
                     'url' => $a && in_array($a->status, ['publie', 'programme'], true)
                         && (! $a->published_at || $a->published_at->lte(now())) ? route('article.show', $a->slug)
-                        : (! $a && ! empty($f['url']) && filter_var($f['url'], FILTER_VALIDATE_URL) ? $f['url'] : null),
+                        : (! $a && Str::isUrl($f['url'] ?? null, ['http', 'https']) ? $f['url'] : null),
+                    'external' => ! $a,
                 ];
             })
             ->filter(fn ($f) => $f['text'] !== '')
@@ -118,7 +147,7 @@ class FrontController extends Controller
             return redirect()->route('portraits', status: 301);
         }
         $articles = $this->list($this->pub()->where('rubrique_slug', $slug));
-        $top = $this->list($this->pub()->orderByDesc('views'));
+        $top = $this->mostRead();
 
         return Inertia::render('Rubrique', [
             'mode' => 'rubrique',
@@ -146,7 +175,7 @@ class FrontController extends Controller
                 'title' => $reg->label,
                 'tagline' => 'Toute l’actualité de la région, toutes rubriques confondues',
                 'articles' => $articles,
-                'top' => $this->list($this->pub()->orderByDesc('views')),
+                'top' => $this->mostRead(),
             ])->withViewData($this->meta([
                 'title' => $reg->label.' — Afriquinfos',
                 'description' => 'Toute l’actualité '.$reg->label.' : politique, économie, société, culture et sports de la région.',
@@ -160,7 +189,7 @@ class FrontController extends Controller
             'title' => 'Les Afriques',
             'tagline' => 'Toutes les Afriques, sans détour',
             'articles' => $this->list($this->pub()->whereNotNull('region_slug')),
-            'top' => $this->list($this->pub()->orderByDesc('views')),
+            'top' => $this->mostRead(),
         ])->withViewData($this->meta([
             'title' => 'Les Afriques — Afriquinfos',
             'description' => 'L’actualité des six régions du continent : Afrique australe, centrale, de l’Est, du Nord, de l’Ouest et océan Indien.',
@@ -199,17 +228,7 @@ class FrontController extends Controller
         if (! $a) {
             return $this->redirectArticle($slug);
         }
-        // une lecture compte une fois par visiteur et par jour (empreinte IP + agent, jamais stockée en clair)
-        $day = now()->toDateString();
-        $fp = hash('sha256', $request->ip().'|'.($request->userAgent() ?? '').'|'.$a->id);
-        $firstView = (bool) DB::table('article_view_fingerprints')->insertOrIgnore([
-            'article_id' => $a->id, 'day' => $day, 'fp' => $fp, 'created_at' => now(),
-        ]);
-        if ($firstView) {
-            Article::withoutTimestamps(fn () => $a->increment('views'));
-            DB::table('article_daily_views')->insertOrIgnore(['day' => $day, 'views' => 0]);
-            DB::table('article_daily_views')->where('day', $day)->increment('views');
-        }
+        $this->recordView($request, $a);
         $article = $a->toPublicArray();
         $sameRub = $this->pub()->where('rubrique_slug', $a->rubrique_slug)->limit(50)
             ->get(['id', 'slug', 'rubrique_slug', 'region_slug', 'country', 'title', 'chapo',
@@ -234,7 +253,7 @@ class FrontController extends Controller
                 'author' => $c->author, 'text' => $c->text, 'reply' => $c->reply,
                 'date' => $c->created_at?->toIso8601String(),
             ])->values(),
-            'top' => $this->list($this->pub()->orderByDesc('views'))->take(5),
+            'top' => $this->mostRead(),
         ])->withViewData($this->meta([
             'title' => $a->title.' — Afriquinfos',
             'description' => $a->meta_desc ?: $a->chapo,
@@ -291,7 +310,8 @@ class FrontController extends Controller
 
     public function recherche(Request $request)
     {
-        $q = trim((string) $request->query('q', ''));
+        $q = $request->query('q');
+        $q = is_string($q) ? trim($q) : '';
         $query = $this->pub();
         if ($q !== '') {
             $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
@@ -332,7 +352,7 @@ class FrontController extends Controller
     public function contact(Request $request)
     {
         return Inertia::render('Contact', [
-            'sujet' => $request->query('sujet', ''),
+            'sujet' => is_string($request->query('sujet')) ? $request->query('sujet') : '',
         ])->withViewData($this->meta([
             'title' => 'Contact — Afriquinfos',
             'description' => 'Contactez la rédaction ou la régie publicitaire d’Afriquinfos.',

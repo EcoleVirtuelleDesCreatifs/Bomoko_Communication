@@ -11,6 +11,9 @@ const duration = computed(() => Math.max(20, n.value * 12) + 's');
 const idx = ref(0);
 const cur = computed(() => props.items[idx.value] ?? {});
 
+// Link (Inertia) ne peut pas ouvrir un autre site : lien classique pour les flashs externes
+const linkAttrs = (f) => (f.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+
 function xsrf() {
   return decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
 }
@@ -41,7 +44,7 @@ onUnmounted(() => clearInterval(timer));
       <div class="aq-flash__track" :style="{ animationDuration: duration, animationPlayState: paused || reduceMotion ? 'paused' : 'running' }">
         <template v-for="rep in 2" :key="rep">
           <template v-for="(f, i) in items" :key="rep + '-' + i">
-            <Link v-if="f.url" class="aq-flash__item" :href="f.url" :aria-hidden="rep === 2" @click="track('clk', f.id)">{{ fr(f.text) }}</Link>
+            <component :is="f.external ? 'a' : Link" v-if="f.url" class="aq-flash__item" :href="f.url" v-bind="linkAttrs(f)" :aria-hidden="rep === 2" @click="track('clk', f.id)">{{ fr(f.text) }}</component>
             <span v-else class="aq-flash__item" :aria-hidden="rep === 2">{{ fr(f.text) }}</span>
           </template>
         </template>
@@ -57,7 +60,7 @@ onUnmounted(() => clearInterval(timer));
 
   <div class="aq-flash__rotator" role="group" aria-label="Flashs en cours" @click="paused = !paused">
     <transition name="aqflash" mode="out-in">
-      <Link v-if="cur.url" :key="idx" class="aq-flash__ritem" :href="cur.url" @click="track('clk', cur.id)">{{ fr(cur.text) }}</Link>
+      <component :is="cur.external ? 'a' : Link" v-if="cur.url" :key="idx" class="aq-flash__ritem" :href="cur.url" v-bind="linkAttrs(cur)" @click="track('clk', cur.id)">{{ fr(cur.text) }}</component>
       <span v-else :key="idx" class="aq-flash__ritem">{{ fr(cur.text) }}</span>
     </transition>
     <div class="aq-flash__dots" v-if="n > 1">

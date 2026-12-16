@@ -87,11 +87,12 @@ class AuthController extends Controller
             'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
         ]);
 
-        $user->update([
+        // email_verified_at n'est pas assignable en masse : update() l'ignorerait silencieusement
+        $user->forceFill([
             'password' => $request->password,
             'status' => 'actif',
             'email_verified_at' => now(),
-        ]);
+        ])->save();
 
         Auth::login($user);
         $request->session()->regenerate();

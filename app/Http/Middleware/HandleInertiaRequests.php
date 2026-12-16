@@ -7,6 +7,7 @@ use App\Models\Rubrique;
 use App\Support\Advertising;
 use App\Support\SiteAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -65,7 +66,7 @@ class HandleInertiaRequests extends Middleware
                 'slot' => $a['slot'] ?? '',
                 'advertiser' => $a['advertiser'] ?? '',
                 'name' => $a['name'] ?? '',
-                'url' => $a['url'] ?? '',
+                'url' => Str::isUrl($a['url'] ?? null, ['http', 'https']) ? $a['url'] : '',
                 'visual' => $a['visual'] ?? '',
             ])->values()->all();
     }

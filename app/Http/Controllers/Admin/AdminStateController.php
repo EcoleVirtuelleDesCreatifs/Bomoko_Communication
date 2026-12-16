@@ -67,7 +67,8 @@ class AdminStateController extends Controller
 
     public function articles(Request $request)
     {
-        $q = trim((string) $request->query('q', ''));
+        $q = $request->query('q');
+        $q = is_string($q) ? trim($q) : '';
         $rows = $this->visibleArticles()->orderByDesc('published_at');
         if (mb_strlen($q) >= 2) {
             $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
@@ -116,7 +117,8 @@ class AdminStateController extends Controller
         ], fn ($v) => $v !== null);
     }
 
-    private function state(): array
+    /** $remote=false : aucune requête réseau vers Google Analytics, seules les données en cache sont lues. */
+    private function state(bool $remote = true): array
     {
         $blob = DB::table('admin_data')->pluck('value', 'key')
             ->map(fn ($v) => json_decode($v, true))->all();
@@ -268,16 +270,16 @@ class AdminStateController extends Controller
         $state['publicationStats'] = $stats->publications($editor ? null : $me);
         $state['weekdayStats'] = $stats->weekdayProduction($editor ? null : $me);
         $state['dashboardStats'] = $stats->dashboard($editor ? null : $me);
-        $state['gaStats'] = $editor ? app(GoogleAnalytics::class)->summary() : [];
+        $state['gaStats'] = $editor && $remote ? app(GoogleAnalytics::class)->summary() : [];
+        $geoData = app(GoogleAnalytics::class)->geo($remote);
         $state['readerStats'] = [];
         $state['readerGeo'] = [];
         if (! $editor) {
             $own = Article::published();
             $this->ownArticles($own, $me);
             $state['readerStats'] = ['readers' => (int) $own->sum('views'), 'articles' => (int) $own->clone()->count()];
-            $state['readerGeo'] = app(GoogleAnalytics::class)->geo();
+            $state['readerGeo'] = $geoData;
         }
-        $geoData = app(GoogleAnalytics::class)->geo();
         $cityRows = collect($geoData['articleCities'] ?? []);
         $countryRows = collect($geoData['articleCountries'] ?? []);
         $publishedQuery = Article::published()->whereBetween('published_at', [now()->startOfDay(), now()->endOfDay()]);
@@ -435,12 +437,13 @@ class AdminStateController extends Controller
             'mediaBase.*' => 'nullable|array', 'mediaDeleted' => 'sometimes|array', 'mediaDeleted.*' => 'required|string|max:255|distinct',
         ]);
         $this->warnings = [];
+        $this->invitations = [];
         $saved = [];
         try {
             DB::transaction(function () use ($s, $request, $methods, $keys, &$saved) {
                 DB::table('admin_data')->insertOrIgnore(['key' => '_sync_lock', 'value' => '{}', 'updated_at' => now()]);
                 DB::table('admin_data')->where('key', '_sync_lock')->lockForUpdate()->first();
-                $current = $this->state();
+                $current = $this->state(remote: false);
                 $mediaDelta = ($s['mediaSync'] ?? null) === 'delta';
                 if ($mediaDelta) {
                     $storedMedias = DB::table('admin_data')->where('key', 'medias')->value('value');
@@ -503,7 +506,8 @@ class AdminStateController extends Controller
 
             return response()->json(['ok' => false, 'error' => 'Sauvegarde annulée. Consultez le journal serveur.'], 500);
         }
-        $state = $this->state();
+        $this->sendInvitations();
+        $state = $this->state(remote: false);
 
         return response()->json(['ok' => true, 'articles' => $saved, 'revisions' => $state['revisions'],
             'resources' => array_intersect_key($state, array_diff_key($s, ['articles' => true, 'revisions' => true, 'protocol' => true])),
@@ -519,6 +523,23 @@ class AdminStateController extends Controller
     }
 
     private array $warnings = [];
+
+    /** @var array<int, array{User, string}> */
+    private array $invitations = [];
+
+    /** Après la transaction : un SMTP lent ne bloque pas les autres sauvegardes, une annulation n'envoie rien. */
+    private function sendInvitations(): void
+    {
+        foreach ($this->invitations as [$user, $label]) {
+            try {
+                Mail::to($user->email)->send(new TeamInvitation($user));
+            } catch (\Throwable $e) {
+                report($e);
+                $this->warnings[] = 'Invitation '.$label.' à '.$user->email.' : '.$e->getMessage();
+            }
+        }
+        $this->invitations = [];
+    }
 
     private function syncRubriques(array $items): void
     {
@@ -865,37 +886,27 @@ class AdminStateController extends Controller
                     }
                 }
                 if (! empty($u['resend']) && $row->status === 'invite') {
-                    try {
-                        Mail::to($row->email)->send(new TeamInvitation($row));
-                    } catch (\Throwable $e) {
-                        report($e);
-                        $this->warnings[] = 'Invitation non renvoyée à '.$row->email.' : '.$e->getMessage();
-                    }
+                    $this->invitations[] = [$row, 'non renvoyée'];
                 }
                 $kept[] = (int) $m[1];
             } elseif (! empty($data['email'])) {
+                // jamais d'updateOrCreate : il écraserait le mot de passe et le rôle du compte existant
+                if (User::where('email', $data['email'])->exists()) {
+                    $this->warnings[] = 'L’adresse '.$data['email'].' est déjà utilisée par un autre compte.';
+
+                    continue;
+                }
                 try {
-                    $row = User::updateOrCreate(
-                        ['email' => $data['email']],
-                        $data + ['password' => Hash::make(Str::random(24))]
-                    );
+                    $row = User::create($data + ['password' => Hash::make(Str::random(24))]);
                 } catch (\Throwable $e) {
                     report($e);
                     $this->warnings[] = 'Création du compte '.$data['email'].' impossible : '.$e->getMessage();
 
                     continue;
                 }
-                if ($row->wasRecentlyCreated) {
-                    try {
-                        Mail::to($row->email)
-                            ->send(new TeamInvitation($row));
-                    } catch (\Throwable $e) {
-                        report($e);
-                        $this->warnings[] = 'Invitation non envoyée à '.$row->email.' : '.$e->getMessage();
-                    }
-                    if (in_array(config('mail.default'), ['log', 'array'], true)) {
-                        $this->warnings[] = 'Le mailer est « '.config('mail.default').' » : configurez MAIL_MAILER=smtp dans le .env pour envoyer de vrais e-mails.';
-                    }
+                $this->invitations[] = [$row, 'non envoyée'];
+                if (in_array(config('mail.default'), ['log', 'array'], true)) {
+                    $this->warnings[] = 'Le mailer est « '.config('mail.default').' » : configurez MAIL_MAILER=smtp dans le .env pour envoyer de vrais e-mails.';
                 }
                 $kept[] = $row->id;
             }

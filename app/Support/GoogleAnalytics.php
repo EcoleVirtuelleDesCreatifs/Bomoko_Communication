@@ -15,6 +15,9 @@ use Throwable;
 
 class GoogleAnalytics
 {
+    /** Échec rapide : sans cette limite, une API injoignable bloque l'administration plus d'une minute. */
+    private const CALL_OPTIONS = ['retrySettings' => ['retriesEnabled' => false, 'noRetriesRpcTimeoutMillis' => 8000]];
+
     public function summary(?string $start = null, ?string $end = null): array
     {
         $start = $start ?: '30daysAgo';
@@ -49,7 +52,7 @@ class GoogleAnalytics
         return $result;
     }
 
-    public function geo(): array
+    public function geo(bool $remote = true): array
     {
         $property = config('services.google_analytics.property_id');
         $credentials = config('services.google_analytics.credentials_path');
@@ -65,6 +68,9 @@ class GoogleAnalytics
         $cached = Cache::get('ga4-geo');
         if (is_array($cached)) {
             return $cached;
+        }
+        if (! $remote) {
+            return ['configured' => true];
         }
         try {
             $client = new BetaAnalyticsDataClient(['credentials' => $credentials]);
@@ -102,7 +108,7 @@ class GoogleAnalytics
                 new Metric(['name' => 'engagedSessions']),
                 new Metric(['name' => 'engagementRate']),
                 new Metric(['name' => 'newUsers']),
-            ]));
+            ]), self::CALL_OPTIONS);
 
         $row = $totals->getRows()[0] ?? null;
         $m = $row ? $row->getMetricValues() : [];
@@ -115,7 +121,7 @@ class GoogleAnalytics
                 new Metric(['name' => 'sessions']),
                 new Metric(['name' => 'screenPageViews']),
                 new Metric(['name' => 'activeUsers']),
-            ]));
+            ]), self::CALL_OPTIONS);
 
         $dailyRows = [];
         foreach ($daily->getRows() as $r) {
@@ -161,7 +167,7 @@ class GoogleAnalytics
             ->setDimensions(array_map(fn ($n) => new Dimension(['name' => $n]), $dimNames))
             ->setMetrics(array_map(fn ($n) => new Metric(['name' => $n]), $metricNames))
             ->setOrderBys([new OrderBy(['metric' => new MetricOrderBy(['metric_name' => $orderMetric]), 'desc' => true])])
-            ->setLimit($limit));
+            ->setLimit($limit), self::CALL_OPTIONS);
 
         $rows = [];
         foreach ($report->getRows() as $r) {
@@ -179,7 +185,7 @@ class GoogleAnalytics
         try {
             $report = $client->runRealtimeReport((new RunRealtimeReportRequest)
                 ->setProperty($property)
-                ->setMetrics([new Metric(['name' => 'activeUsers'])]));
+                ->setMetrics([new Metric(['name' => 'activeUsers'])]), self::CALL_OPTIONS);
 
             return (int) ($report->getRows()[0]->getMetricValues()[0]->getValue() ?? 0);
         } catch (Throwable) {

@@ -1143,6 +1143,7 @@ const _sfc_main$6 = {
     const duration = computed(() => Math.max(20, n.value * 12) + "s");
     const idx = ref(0);
     const cur = computed(() => props.items[idx.value] ?? {});
+    const linkAttrs = (f) => f.external ? { target: "_blank", rel: "noopener noreferrer" } : {};
     function xsrf() {
       return decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || "");
     }
@@ -1167,18 +1168,19 @@ const _sfc_main$6 = {
     onUnmounted(() => clearInterval(timer));
     return (_ctx, _push, _parent, _attrs) => {
       if (n.value) {
-        _push(`<div${ssrRenderAttrs(mergeProps({ class: "aq-flashbar" }, _attrs))} data-v-6ac1c2d7><div class="container-xl" data-v-6ac1c2d7><div class="aq-flash" role="region" aria-label="Flash info" data-v-6ac1c2d7><div class="aq-flash__label" data-v-6ac1c2d7><span class="aq-flash__dot" aria-hidden="true" data-v-6ac1c2d7></span><span data-v-6ac1c2d7><small data-v-6ac1c2d7>En direct</small><strong data-v-6ac1c2d7>Flash info</strong></span></div><div class="aq-flash__viewport aq-flash__ticker" data-v-6ac1c2d7><div class="aq-flash__track" style="${ssrRenderStyle({ animationDuration: duration.value, animationPlayState: paused.value || unref(reduceMotion) ? "paused" : "running" })}" data-v-6ac1c2d7><!--[-->`);
+        _push(`<div${ssrRenderAttrs(mergeProps({ class: "aq-flashbar" }, _attrs))} data-v-04a6ce52><div class="container-xl" data-v-04a6ce52><div class="aq-flash" role="region" aria-label="Flash info" data-v-04a6ce52><div class="aq-flash__label" data-v-04a6ce52><span class="aq-flash__dot" aria-hidden="true" data-v-04a6ce52></span><span data-v-04a6ce52><small data-v-04a6ce52>En direct</small><strong data-v-04a6ce52>Flash info</strong></span></div><div class="aq-flash__viewport aq-flash__ticker" data-v-04a6ce52><div class="aq-flash__track" style="${ssrRenderStyle({ animationDuration: duration.value, animationPlayState: paused.value || unref(reduceMotion) ? "paused" : "running" })}" data-v-04a6ce52><!--[-->`);
         ssrRenderList(2, (rep) => {
           _push(`<!--[--><!--[-->`);
           ssrRenderList(__props.items, (f, i) => {
             _push(`<!--[-->`);
             if (f.url) {
-              _push(ssrRenderComponent(unref(Link), {
+              ssrRenderVNode(_push, createVNode(resolveDynamicComponent(f.external ? "a" : unref(Link)), mergeProps({
                 class: "aq-flash__item",
-                href: f.url,
+                href: f.url
+              }, { ref_for: true }, linkAttrs(f), {
                 "aria-hidden": rep === 2,
                 onClick: ($event) => track("clk", f.id)
-              }, {
+              }), {
                 default: withCtx((_, _push2, _parent2, _scopeId) => {
                   if (_push2) {
                     _push2(`${ssrInterpolate(unref(fr)(f.text))}`);
@@ -1189,9 +1191,9 @@ const _sfc_main$6 = {
                   }
                 }),
                 _: 2
-              }, _parent));
+              }), _parent);
             } else {
-              _push(`<span class="aq-flash__item"${ssrRenderAttr("aria-hidden", rep === 2)} data-v-6ac1c2d7>${ssrInterpolate(unref(fr)(f.text))}</span>`);
+              _push(`<span class="aq-flash__item"${ssrRenderAttr("aria-hidden", rep === 2)} data-v-04a6ce52>${ssrInterpolate(unref(fr)(f.text))}</span>`);
             }
             _push(`<!--]-->`);
           });
@@ -1199,18 +1201,19 @@ const _sfc_main$6 = {
         });
         _push(`<!--]--></div></div>`);
         if (n.value > 1) {
-          _push(`<div class="aq-flash__nav" data-v-6ac1c2d7><button class="aq-flash__pause" type="button"${ssrRenderAttr("aria-label", paused.value ? "Reprendre le défilement" : "Mettre le défilement en pause")}${ssrRenderAttr("aria-pressed", paused.value)} data-v-6ac1c2d7><i class="${ssrRenderClass([paused.value ? "bi-play-fill" : "bi-pause-fill", "bi"])}" aria-hidden="true" data-v-6ac1c2d7></i></button></div>`);
+          _push(`<div class="aq-flash__nav" data-v-04a6ce52><button class="aq-flash__pause" type="button"${ssrRenderAttr("aria-label", paused.value ? "Reprendre le défilement" : "Mettre le défilement en pause")}${ssrRenderAttr("aria-pressed", paused.value)} data-v-04a6ce52><i class="${ssrRenderClass([paused.value ? "bi-play-fill" : "bi-pause-fill", "bi"])}" aria-hidden="true" data-v-04a6ce52></i></button></div>`);
         } else {
           _push(`<!---->`);
         }
-        _push(`</div><div class="aq-flash__rotator" role="group" aria-label="Flashs en cours" data-v-6ac1c2d7>`);
+        _push(`</div><div class="aq-flash__rotator" role="group" aria-label="Flashs en cours" data-v-04a6ce52>`);
         if (cur.value.url) {
-          _push(ssrRenderComponent(unref(Link), {
+          ssrRenderVNode(_push, createVNode(resolveDynamicComponent(cur.value.external ? "a" : unref(Link)), mergeProps({
             key: idx.value,
             class: "aq-flash__ritem",
-            href: cur.value.url,
+            href: cur.value.url
+          }, linkAttrs(cur.value), {
             onClick: ($event) => track("clk", cur.value.id)
-          }, {
+          }), {
             default: withCtx((_, _push2, _parent2, _scopeId) => {
               if (_push2) {
                 _push2(`${ssrInterpolate(unref(fr)(cur.value.text))}`);
@@ -1221,14 +1224,14 @@ const _sfc_main$6 = {
               }
             }),
             _: 1
-          }, _parent));
+          }), _parent);
         } else {
-          _push(`<span class="aq-flash__ritem" data-v-6ac1c2d7>${ssrInterpolate(unref(fr)(cur.value.text))}</span>`);
+          _push(`<span class="aq-flash__ritem" data-v-04a6ce52>${ssrInterpolate(unref(fr)(cur.value.text))}</span>`);
         }
         if (n.value > 1) {
-          _push(`<div class="aq-flash__dots" data-v-6ac1c2d7><!--[-->`);
+          _push(`<div class="aq-flash__dots" data-v-04a6ce52><!--[-->`);
           ssrRenderList(__props.items, (f, i) => {
-            _push(`<button type="button" class="${ssrRenderClass({ on: i === idx.value })}"${ssrRenderAttr("aria-label", "Flash " + (i + 1) + " sur " + n.value)}${ssrRenderAttr("aria-pressed", i === idx.value)} data-v-6ac1c2d7></button>`);
+            _push(`<button type="button" class="${ssrRenderClass({ on: i === idx.value })}"${ssrRenderAttr("aria-label", "Flash " + (i + 1) + " sur " + n.value)}${ssrRenderAttr("aria-pressed", i === idx.value)} data-v-04a6ce52></button>`);
           });
           _push(`<!--]--></div>`);
         } else {
@@ -1247,7 +1250,7 @@ _sfc_main$6.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/FlashBar.vue");
   return _sfc_setup$6 ? _sfc_setup$6(props, ctx) : void 0;
 };
-const FlashBar = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["__scopeId", "data-v-6ac1c2d7"]]);
+const FlashBar = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["__scopeId", "data-v-04a6ce52"]]);
 const _sfc_main$5 = {
   __name: "Home",
   __ssrInlineRender: true,
