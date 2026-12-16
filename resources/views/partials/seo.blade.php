@@ -11,6 +11,9 @@
 <meta property="og:description" content="{{ $seo->description }}">
 <meta property="og:url" content="{{ $seo->canonicalUrl() }}">
 <meta property="og:image" content="{{ $seo->imageUrl() }}">
+@if(str_ends_with($seo->imageUrl(), '.jpg') && (str_contains($seo->imageUrl(), '/assets/img/og/') || str_ends_with($seo->imageUrl(), '-og.jpg')))<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+@endif
 <meta property="og:image:alt" content="{{ $seo->title }}">
 @if($seo->type === 'article')
 @if($seo->publishedTime)<meta property="article:published_time" content="{{ $seo->publishedTime }}">@endif

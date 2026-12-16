@@ -23,7 +23,7 @@ if (!function_exists('photo_local')) {
         if (str_starts_with($path, 'unsplash:')) {
             [$base, $widths] = ['assets/img/photos/' . basename(substr($path, 9)), [800, 1400, 2000]];
         } elseif (preg_match('#^(assets/img/photos/[a-z0-9-]+)-1280\.webp$#', $path, $m)) {
-            [$base, $widths] = [$m[1], [640, 1280]];
+            [$base, $widths] = [$m[1], is_file(public_path($m[1] . '-800.webp')) ? [640, 800, 1280] : [640, 1280]];
         } else {
             return null;
         }

@@ -23,6 +23,8 @@ class HandleRedirects
         '/analyses.html' => '/analyses', '/article.html' => '/analyses',
         '/contact.html' => '/contact', '/mentions-legales.html' => '/mentions-legales',
         '/confidentialite.html' => '/confidentialite', '/plan-du-site.html' => '/plan-du-site',
+        // Ancien site WordPress (adresses encore connues de Google)
+        '/notre-credo' => '/agence', '/nos-solutions' => '/expertises', '/accueil' => '/',
     ];
 
     public function handle(Request $request, Closure $next)

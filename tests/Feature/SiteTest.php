@@ -58,4 +58,13 @@ class SiteTest extends TestCase
         $this->actingAs($editor)->get('/admin/articles')->assertOk();
         $this->actingAs($editor)->get('/admin/parametres')->assertForbidden();
     }
+
+    public function test_optimisations_seo(): void
+    {
+        $this->get('/notre-credo')->assertStatus(301)->assertRedirect('/agence');
+        $this->get('/nos-solutions')->assertStatus(301)->assertRedirect('/expertises');
+        $this->get('/agence')->assertOk()->assertSee('assets/img/og/agence.jpg', false);
+        // Les chiffres clés sont présents dans le HTML, sans JavaScript
+        $this->get('/')->assertOk()->assertSee('data-to="20">20<', false);
+    }
 }

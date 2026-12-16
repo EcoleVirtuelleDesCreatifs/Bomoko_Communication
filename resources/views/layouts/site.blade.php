@@ -13,12 +13,13 @@
 <link rel="icon" href="{{ asset('assets/img/favicon.svg') }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ asset('assets/img/apple-touch-icon.png') }}">
 <link rel="alternate" type="application/rss+xml" title="Analyses BOMOKO" href="{{ route('feed') }}">
-<link rel="preload" href="{{ asset('assets/fonts/montserrat-var.woff') }}" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="{{ asset('assets/fonts/sourcesans3-var.woff') }}" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="{{ asset('assets/fonts/montserrat-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('assets/fonts/sourcesans3-var.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
 <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
 <link href="{{ asset('assets/css/bomoko.min.css') }}?v={{ filemtime(public_path('assets/css/bomoko.min.css')) }}" rel="stylesheet">
 <link href="{{ asset('assets/css/bomoko-app.css') }}?v={{ filemtime(public_path('assets/css/bomoko-app.css')) }}" rel="stylesheet">
+<noscript><style>.rv,.hs .anim{opacity:1!important;transform:none!important}</style></noscript>
 @stack('head')
 {!! setting('head_scripts') !!}
 </head>

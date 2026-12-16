@@ -47,7 +47,7 @@
   <div class="container"><div class="row g-4 g-lg-5 align-items-center">
     <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="720" height="1161" src="{{ asset('assets/img/visuels/oeuvre-sculptures.webp') }}" alt="Sculptures en bois" loading="lazy" decoding="async"></div></figure></div>
     <div class="col-lg-7">
-      <span class="ghost-word" aria-hidden="true">Équipe</span>
+      <span class="ghost-word" aria-hidden="true" data-w="Équipe"></span>
       <span class="kicker rv">Notre valeur ajoutée</span>
       <h2 class="h-section rv d1">Pluridisciplinaire, technique, <em>engagée</em>.</h2>
       <p class="sub rv d2">Une équipe multiculturelle, des expériences professionnelles sur différents continents, et une passion commune : écrire des stratégies puissantes, précises et engagées.</p>

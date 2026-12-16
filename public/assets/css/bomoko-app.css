@@ -28,3 +28,7 @@
 .prose ol{padding-left:1.4rem;margin-bottom:1.4rem}
 .prose a{color:var(--brun);text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:3px}
 .prose hr{margin:2.5rem auto;width:80px;border-top:2px solid var(--or);opacity:1}
+/* Icônes du site public : police allégée. Toute autre icône Bootstrap reste utilisable (police complète chargée à la demande). */
+@font-face{font-family:bootstrap-icons;font-display:block;src:url(../fonts/bomoko-icones.woff2) format("woff2");unicode-range:U+f12b,U+f12f,U+f130,U+f138,U+f148,U+f194,U+f1c5,U+f1cc,U+f1d6,U+f1dd,U+f1e2,U+f26a,U+f26b,U+f272,U+f2d1,U+f2ee,U+f30a,U+f32f,U+f344,U+f356,U+f3cc,U+f3e6,U+f3e8,U+f3ef,U+f417,U+f437,U+f470,U+f472,U+f484,U+f4a3,U+f4b1,U+f4c3,U+f4c8,U+f4d0,U+f4d3,U+f4d6,U+f4e1,U+f4e7,U+f4f4,U+f52a,U+f52f,U+f530,U+f538,U+f56b,U+f5c1,U+f5e2,U+f618,U+f62b,U+f62e,U+f62f,U+f671,U+f673,U+f6c0,U+f6fe,U+f70d,U+f776,U+f87d,U+f885,U+f8db}
+/* Mots et chiffres purement décoratifs : hors du contenu lu par Google et les lecteurs d'écran */
+.ghost-word[data-w]::before,.big-n[data-w]::before{content:attr(data-w)}

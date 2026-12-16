@@ -81,7 +81,7 @@
 <section class="section figures on-dark trame-dark" aria-label="Références en chiffres">
   <div class="container position-relative">
     <div class="row g-4">
-      <div class="col-6 col-lg-3 rv"><div class="fig"><div class="fig-n"><span class="count" data-to="{{ $clients->count() }}">0</span></div><div class="fig-l">organisations accompagnées</div></div></div>
+      <div class="col-6 col-lg-3 rv"><div class="fig"><div class="fig-n"><span class="count" data-to="{{ $clients->count() }}">{{ $clients->count() }}</span></div><div class="fig-l">organisations accompagnées</div></div></div>
       <div class="col-6 col-lg-3 rv d1"><div class="fig"><div class="fig-n">{{ $countries->count() }}+</div><div class="fig-l">pays d'Afrique : {{ $countries->implode(', ') }}</div></div></div>
       <div class="col-6 col-lg-3 rv d2"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'public')?->clients_count ?? 0 }}</div><div class="fig-l">institutions publiques et administrations</div></div></div>
       <div class="col-6 col-lg-3 rv d3"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'cooperation')?->clients_count ?? 0 }}</div><div class="fig-l">partenaires de la coopération internationale</div></div></div>

@@ -6,8 +6,8 @@
    Pour modifier la charte : bloc :root ci-dessous.
    ============================================================ */
 /* Polices hébergées sur le site (sous-ensembles latins, variables) */
-@font-face{font-family:'Montserrat';src:url(../fonts/montserrat-var.woff) format('woff');font-weight:600 700;font-display:swap}
-@font-face{font-family:'Source Sans 3';src:url(../fonts/sourcesans3-var.woff) format('woff');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Montserrat';src:url(../fonts/montserrat-var.woff2) format('woff2'),url(../fonts/montserrat-var.woff) format('woff');font-weight:600 700;font-display:swap}
+@font-face{font-family:'Source Sans 3';src:url(../fonts/sourcesans3-var.woff2) format('woff2'),url(../fonts/sourcesans3-var.woff) format('woff');font-weight:400 600;font-display:swap}
 /* ==========================================================
    CHARTE — « Notre ADN brun / or, plus lisible » (audit p.13)
    ========================================================== */

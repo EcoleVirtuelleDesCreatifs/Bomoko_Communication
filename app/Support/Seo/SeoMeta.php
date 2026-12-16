@@ -36,6 +36,9 @@ class SeoMeta
     public static function page(string $key, string $title, string $description): self
     {
         $s = self::make($title, $description);
+        if (is_file(public_path("assets/img/og/{$key}.jpg"))) {
+            $s->image = asset("assets/img/og/{$key}.jpg");   // visuel de partage propre à la page (1200 × 630)
+        }
         if ($p = SeoPage::for($key)) {
             $s->title = $p->title ?: $title;
             $s->description = $p->description ?: $description;

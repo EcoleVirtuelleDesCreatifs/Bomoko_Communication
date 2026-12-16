@@ -107,3 +107,10 @@ database/seeders              contenus de départ (plaquette 2025, 21 référenc
 - Photos de l'agence à la place des photos Unsplash provisoires (couvertures d'analyses : champ « Image de couverture »).
 - Licence web des polices Bizmo / Aktiv Grotesk (Montserrat et Source Sans 3 en attendant).
 - Version anglaise (bouton EN désactivé).
+
+## Optimisations (décembre 2026)
+
+- `public/robots.txt` est un fichier réel : il remplace celui de l'hébergeur et déclare le sitemap. Sur une préproduction, remplacez-le par `Disallow: /`.
+- Visuels de partage (LinkedIn, WhatsApp, Facebook) : `public/assets/img/og/{page}.jpg` (1200 × 630). Une image choisie dans SEO › Pages reste prioritaire.
+- Icônes : `bomoko-icones.woff2` contient les icônes utilisées sur le site public ; toute autre icône Bootstrap fonctionne, la police complète est alors chargée.
+- Anciennes adresses WordPress (`/notre-credo`, `/nos-solutions`) redirigées en 301.

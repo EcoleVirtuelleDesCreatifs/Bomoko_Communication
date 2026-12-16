@@ -112,8 +112,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const interval = +el.dataset.bsInterval || 7000;
     if (!window.bootstrap || items.length < 2) return;
     const car = bootstrap.Carousel.getOrCreateInstance(el, {interval: reduce ? false : interval, pause: false, ride: reduce ? false : 'carousel', touch: true, keyboard: true});
-    let anim = null, paused = reduce;
+    let anim = null, paused = reduce, ready = false;
+    /* Économie de données : seule la photo de la diapositive suivante est chargée à l'avance */
+    const warm = i => { const im = items[(i + items.length) % items.length].querySelector('img[loading="lazy"]'); if (im) im.loading = 'eager'; };
+    hs.querySelector('.hs-controls')?.addEventListener('pointerenter', () => items.forEach((_, i) => warm(i)), {once: true});
+    addEventListener('load', () => setTimeout(() => { ready = true; warm(1); }, 800));
     const run = i => {
+      if (ready) { warm(i); warm(i + 1); }
       bars.forEach((b, k) => { b.classList.toggle('active', k === i); b.classList.toggle('done', k < i); b.setAttribute('aria-current', k === i); const f = b.querySelector('.fill'); f.getAnimations().forEach(a => a.cancel()); f.style.width = k < i ? '100%' : '0'; });
       if (count) count.textContent = String(i + 1).padStart(2, '0');
       const fill = bars[i]?.querySelector('.fill');
@@ -144,9 +149,6 @@ document.addEventListener('DOMContentLoaded', () => {
     /* image déjà en échec avant le chargement du script (les images différées ne sont pas concernées) */
     if (img.loading !== 'lazy' && img.complete && img.naturalWidth === 0) drop(img);
   });
-
-  /* Précharger les photos des diapos suivantes une fois la page chargée */
-  addEventListener('load', () => setTimeout(() => $$('.hs-media img[loading="lazy"]').forEach(i => i.loading = 'eager'), 800));
 
   /* Newsletter */
   $$('.nl').forEach(f => f.addEventListener('submit', e => {
