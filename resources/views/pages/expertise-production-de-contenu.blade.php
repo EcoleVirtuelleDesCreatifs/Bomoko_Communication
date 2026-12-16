@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('expertises') }}">Expertises</a></li><li aria-current="page">Production de contenu</li></ol></nav></div></div>
   <div id="hs5" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }}" srcset="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-800.webp') }} 800w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }} 1400w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-2000.webp') }} 2000w" sizes="100vw" alt="Tournage vidéo en studio" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/pilier-influence-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/pilier-influence-1586.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-influence-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-influence-1586.webp') }} 1586w" sizes="max(100vw, 1200px)" style="object-position:50% 10%" alt="Animateur souriant au micro dans un studio de podcast" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Pilier 03 · Influence</span>
     <h1 class="anim a2"><span class="gold">Production de contenu</span></h1>

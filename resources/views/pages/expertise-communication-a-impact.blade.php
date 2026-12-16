@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('expertises') }}">Expertises</a></li><li aria-current="page">Communication à impact</li></ol></nav></div></div>
   <div id="hs4" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }}" srcset="{{ asset('assets/img/photos/1554446422-d05db23719d2-800.webp') }} 800w, {{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }} 1400w, {{ asset('assets/img/photos/1554446422-d05db23719d2-2000.webp') }} 2000w" sizes="100vw" alt="Microphone prêt pour une prise de parole" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/pilier-image-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/pilier-image-1586.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-image-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-image-1586.webp') }} 1586w" sizes="max(100vw, 1200px)" style="object-position:50% 10%" alt="Oratrice à la tribune face à un public attentif" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Pilier 02 · Image</span>
     <h1 class="anim a2"><span class="gold">Communication à impact</span></h1>

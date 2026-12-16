@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('expertises') }}">Expertises</a></li><li aria-current="page">Création de sens</li></ol></nav></div></div>
   <div id="hs3" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1644174547761-de211415598e-1400.webp') }}" srcset="{{ asset('assets/img/photos/1644174547761-de211415598e-800.webp') }} 800w, {{ asset('assets/img/photos/1644174547761-de211415598e-1400.webp') }} 1400w, {{ asset('assets/img/photos/1644174547761-de211415598e-2000.webp') }} 2000w" sizes="100vw" alt="Groupe réuni autour d'une table" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/pilier-identite-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/pilier-identite-1586.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-identite-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-identite-1586.webp') }} 1586w" sizes="max(100vw, 1200px)" style="object-position:50% 25%" alt="Deux professionnels échangent autour d'une maquette d'architecture, vue sur la lagune" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Pilier 01 · Identité</span>
     <h1 class="anim a2"><span class="gold">Création de sens</span></h1>

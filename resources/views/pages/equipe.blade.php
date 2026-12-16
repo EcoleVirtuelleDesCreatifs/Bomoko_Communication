@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1573164574572-cb89e39749b4-1400.webp') }}" srcset="{{ asset('assets/img/photos/1573164574572-cb89e39749b4-800.webp') }} 800w, {{ asset('assets/img/photos/1573164574572-cb89e39749b4-1400.webp') }} 1400w, {{ asset('assets/img/photos/1573164574572-cb89e39749b4-2000.webp') }} 2000w" sizes="100vw" alt="Réunion de travail autour d'une table" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1552709586-d1aefe5d04b4-1400.webp') }}" srcset="{{ asset('assets/img/photos/1552709586-d1aefe5d04b4-800.webp') }} 800w, {{ asset('assets/img/photos/1552709586-d1aefe5d04b4-1400.webp') }} 1400w, {{ asset('assets/img/photos/1552709586-d1aefe5d04b4-2000.webp') }} 2000w" sizes="100vw" alt="Rue animée d'une ville d'Afrique de l'Ouest" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Conseil</span>
     <h2 class="hs-title anim a2">Des expériences sur <span class="gold">plusieurs continents</span>.</h2>

@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1644174547761-de211415598e-1400.webp') }}" srcset="{{ asset('assets/img/photos/1644174547761-de211415598e-800.webp') }} 800w, {{ asset('assets/img/photos/1644174547761-de211415598e-1400.webp') }} 1400w, {{ asset('assets/img/photos/1644174547761-de211415598e-2000.webp') }} 2000w" sizes="100vw" alt="Groupe réuni autour d'une table" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }}" srcset="{{ asset('assets/img/photos/1776039325163-f45315a484f3-800.webp') }} 800w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }} 1400w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-2000.webp') }} 2000w" sizes="100vw" alt="Table ronde avec des intervenants" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Institutions publiques</span>
     <h2 class="hs-title anim a2">Ministères, douanes, <span class="gold">administrations</span>.</h2>
