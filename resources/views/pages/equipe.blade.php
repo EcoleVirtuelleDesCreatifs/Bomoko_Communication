@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Équipe</li></ol></nav></div></div>
   <div id="hs7" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1573164574397-dd250bc8a598-1400.webp') }}" srcset="{{ asset('assets/img/photos/1573164574397-dd250bc8a598-800.webp') }} 800w, {{ asset('assets/img/photos/1573164574397-dd250bc8a598-1400.webp') }} 1400w, {{ asset('assets/img/photos/1573164574397-dd250bc8a598-2000.webp') }} 2000w" sizes="100vw" alt="Trois professionnelles en réunion" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-equipe-multiculturelle-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-equipe-multiculturelle-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-equipe-multiculturelle-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-equipe-multiculturelle-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Trois collègues complices marchent en discutant dans une cour arborée" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Équipe</span>
     <h1 class="anim a2">Une équipe <span class="gold">multiculturelle</span>, une passion commune.</h1>
@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1552709586-d1aefe5d04b4-1400.webp') }}" srcset="{{ asset('assets/img/photos/1552709586-d1aefe5d04b4-800.webp') }} 800w, {{ asset('assets/img/photos/1552709586-d1aefe5d04b4-1400.webp') }} 1400w, {{ asset('assets/img/photos/1552709586-d1aefe5d04b4-2000.webp') }} 2000w" sizes="100vw" alt="Rue animée d'une ville d'Afrique de l'Ouest" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-equipe-continents-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-equipe-continents-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-equipe-continents-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-equipe-continents-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:100% 50%" alt="Consultante en visioconférence avec deux interlocuteurs, face à la lagune d'Abidjan" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Conseil</span>
     <h2 class="hs-title anim a2">Des expériences sur <span class="gold">plusieurs continents</span>.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1761666520005-3ffcf13e74c8-1400.webp') }}" srcset="{{ asset('assets/img/photos/1761666520005-3ffcf13e74c8-800.webp') }} 800w, {{ asset('assets/img/photos/1761666520005-3ffcf13e74c8-1400.webp') }} 1400w, {{ asset('assets/img/photos/1761666520005-3ffcf13e74c8-2000.webp') }} 2000w" sizes="100vw" alt="Groupe assis en cercle" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-equipe-sur-mesure-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-equipe-sur-mesure-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-equipe-sur-mesure-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-equipe-sur-mesure-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Créatrice présentant un vêtement tissé à un homme qui prend des notes" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Sur mesure</span>
     <h2 class="hs-title anim a2">Des narratifs <span class="gold">adaptés</span> à chaque client.</h2>
