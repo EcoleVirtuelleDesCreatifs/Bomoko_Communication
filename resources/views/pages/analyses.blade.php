@@ -30,6 +30,7 @@
     </div>
     @if($q)<p class="text-muted mb-4">{{ $articles->total() }} résultat(s) pour « {{ $q }} » · <a href="{{ url()->current() }}">effacer</a></p>@endif
     @if($category?->description)<p class="sub mb-4">{{ $category->description }}</p>@endif
+    <h2 class="visually-hidden">{{ $category ? 'Analyses : ' . $category->name : 'Toutes les analyses' }}</h2>
     <div class="row g-4">
       @forelse($articles as $a)
         <div class="col-md-6 col-lg-4 rv d{{ $loop->index % 3 }}">@include('partials.post-card', ['a' => $a, 'excerpt' => true])</div>

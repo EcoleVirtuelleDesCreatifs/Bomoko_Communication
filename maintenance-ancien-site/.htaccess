@@ -1,0 +1,25 @@
+# BOMOKO : ancien site en maintenance.
+# Toutes les adresses affichent maintenance.html avec le code 503 (indisponibilité temporaire) :
+# Google comprend que le site revient et ne retire pas les pages de ses résultats.
+ErrorDocument 503 /maintenance.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Pour continuer à voir l'ancien site, retirez le # et mettez votre adresse IP :
+    # RewriteCond %{REMOTE_ADDR} !^123\.45\.67\.89$
+
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    # Renouvellement du certificat HTTPS et vérification Google
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteCond %{REQUEST_URI} !^/google[a-z0-9]+\.html$
+    RewriteRule ^ - [R=503,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Google est invité à revenir dans un jour
+    Header always set Retry-After "86400"
+    Header always set Cache-Control "no-store"
+</IfModule>

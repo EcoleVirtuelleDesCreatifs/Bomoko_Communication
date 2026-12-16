@@ -15,11 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(\App\Http\Middleware\HandleRedirects::class);
-        $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\TrackPageView::class]);
-        $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->web(append: [\App\Http\Middleware\TrackPageView::class]);
+        $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class, 'active' => \App\Http\Middleware\EnsureActive::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
-        $middleware->trustProxies(at: '*');
+        // Serveurs mandataires de confiance : voir AppServiceProvider (TRUSTED_PROXIES)
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Journal des pages introuvables (SEO › Erreurs 404) pour créer les bonnes redirections

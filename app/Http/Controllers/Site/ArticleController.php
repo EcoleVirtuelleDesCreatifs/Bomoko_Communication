@@ -75,7 +75,7 @@ class ArticleController extends Controller
         $seo = SeoMeta::make($article->metaTitle(), $article->metaDescription());
         $seo->type = 'article';
         $seo->canonical = $article->canonical_url ?: $article->url();
-        $seo->image = $article->cover_image ? media_url($article->cover_image, 1200) : null;
+        $seo->image = $article->cover_image ? media_share_url($article->cover_image) : null;
         $seo->noindex = $article->noindex || !$article->isLive();
         $seo->publishedTime = $article->published_at?->toAtomString();
         $seo->modifiedTime = $article->updated_at?->toAtomString();

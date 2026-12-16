@@ -27,4 +27,6 @@ Thumbs.db
 /public/uploads/
 /composer.local.json
 /composer.local.lock
-/composer.lock
+/maintenance-ancien-site.zip
+# Rapport interne : le dépôt est public
+/DIAGNOSTIC-SEO-SECURITE.md

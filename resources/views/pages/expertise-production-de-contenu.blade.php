@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('expertises') }}">Expertises</a></li><li aria-current="page">Production de contenu</li></ol></nav></div></div>
   <div id="hs5" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Tournage vidéo en studio" fetchpriority="high" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }}" srcset="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-800.webp') }} 800w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }} 1400w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-2000.webp') }} 2000w" sizes="100vw" alt="Tournage vidéo en studio" fetchpriority="high" decoding="sync"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Pilier 03 · Influence</span>
     <h1 class="anim a2"><span class="gold">Production de contenu</span></h1>
@@ -14,7 +14,7 @@
     <div class="anim a4"><div class="hs-meta"><div><small>Pilier</small><span>Influence</span></div><div><small>Pour qui</small><span>Institutions, bailleurs et ONG, entreprises, dirigeants</span></div><div><small>Format</small><span>Ponctuel ou continu</span></div></div></div>
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1573164574308-edcb95e8b261?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1573164574308-edcb95e8b261?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1573164574308-edcb95e8b261?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1573164574308-edcb95e8b261?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Professionnelle rédigeant sur ordinateur" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1573164574308-edcb95e8b261-1400.webp') }}" srcset="{{ asset('assets/img/photos/1573164574308-edcb95e8b261-800.webp') }} 800w, {{ asset('assets/img/photos/1573164574308-edcb95e8b261-1400.webp') }} 1400w, {{ asset('assets/img/photos/1573164574308-edcb95e8b261-2000.webp') }} 2000w" sizes="100vw" alt="Professionnelle rédigeant sur ordinateur" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Influence</span>
     <h2 class="hs-title anim a2">Démontrer et proposer pour <span class="gold">convaincre</span>.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1612548403247-aa2873e9422d?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1612548403247-aa2873e9422d?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1612548403247-aa2873e9422d?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1612548403247-aa2873e9422d?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Caméra professionnelle sur trépied" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1612548403247-aa2873e9422d-1400.webp') }}" srcset="{{ asset('assets/img/photos/1612548403247-aa2873e9422d-800.webp') }} 800w, {{ asset('assets/img/photos/1612548403247-aa2873e9422d-1400.webp') }} 1400w, {{ asset('assets/img/photos/1612548403247-aa2873e9422d-2000.webp') }} 2000w" sizes="100vw" alt="Caméra professionnelle sur trépied" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Médias et hors médias</span>
     <h2 class="hs-title anim a2">Être présent là où sont <span class="gold">vos publics</span>.</h2>
@@ -38,7 +38,6 @@
   <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Pilier 03 · Influence</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Influence</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Médias et hors médias</span></button></div>
   <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
 </div></div>
-  <span class="hs-credit">Photos d'illustration : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
 </header>
 @endsection
 
@@ -78,9 +77,6 @@
   <div class="ico"><i class="bi bi-broadcast" aria-hidden="true"></i></div><h3>Influence & relations publiques</h3><ul class="offer-list"><li><strong>Diffusion et analyse d'impact des messages</strong> : campagnes médias et mobilisation de relais presse</li><li><strong>Animation des réseaux sociaux</strong></li><li><strong>Relation influenceurs et leaders d'opinion</strong></li><li><strong>Revue de presse et analyse de la performance</strong></li><li><strong>Plans de communication</strong> : coordination et déploiement, internes et externes, média et hors média</li></ul></div></div></div>
   </div>
 </section>
-<section class="section-sm bg-white"><div class="container">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><h2 class="h4 mb-0">Ils nous ont fait confiance</h2><a class="link-arrow" href="{{ route('references') }}">Nos {{ $clientCount }} références <i class="bi bi-arrow-right"></i></a></div>
-  <ul class="client-row">@foreach($homeClients->take(10) as $c)<li><img @if($c->logo_width) width="{{ $c->logo_width }}" height="{{ $c->logo_height }}" @endif src="{{ $c->logoUrl() }}" alt="{{ $c->name }}" loading="lazy" decoding="async"></li>@endforeach</ul></div></section>
 <section class="section">
   <div class="container">
     <span class="kicker rv">Nos autres piliers</span>
@@ -94,6 +90,6 @@
 <section class="pb-5 pt-2"><div class="container"><div class="end-cta rv">
   <div><h2>Un projet, une réforme, une prise de parole à préparer ?</h2><p class="text-muted mb-0 mt-2">Ponctuel ou continu, un accompagnement adapté à vos objectifs.</p></div>
   <div class="d-flex flex-wrap gap-2"><button class="btn btn-brun" data-bs-toggle="modal" data-bs-target="#contactModal">Parlons de votre projet <i class="bi bi-arrow-right ms-1"></i></button>
-  <a class="btn btn-or" href="{{ whatsapp_url() }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i> WhatsApp</a></div>
+  @if(has_whatsapp())<a class="btn btn-or" href="{{ whatsapp_url() }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i> WhatsApp</a>@endif</div>
 </div></div></section>
 @endsection

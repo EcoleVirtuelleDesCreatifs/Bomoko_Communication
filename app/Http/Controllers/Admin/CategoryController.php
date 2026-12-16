@@ -54,7 +54,7 @@ class CategoryController extends Controller
             'seo_description' => 'nullable|string|max:320',
             'position' => 'nullable|integer|min:0',
         ], [], ['name' => 'nom']);
-        $data['slug'] = $data['slug'] ?: Str::slug($data['name']);
+        $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['name']);
         $data['position'] = $data['position'] ?? 0;
         return $data;
     }

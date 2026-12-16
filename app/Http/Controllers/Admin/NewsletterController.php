@@ -46,7 +46,7 @@ class NewsletterController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['E-mail', 'Inscription', 'Source', 'Lien de désinscription'], ';');
             foreach ($rows as $s) {
-                fputcsv($out, [$s->email, $s->created_at->format('d/m/Y'), $s->source, route('newsletter.unsubscribe', $s->token)], ';');
+                fputcsv($out, csv_safe([$s->email, $s->created_at->format('d/m/Y'), $s->source, route('newsletter.unsubscribe', $s->token)]), ';');
             }
             fclose($out);
         }, 'newsletter-bomoko-' . date('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

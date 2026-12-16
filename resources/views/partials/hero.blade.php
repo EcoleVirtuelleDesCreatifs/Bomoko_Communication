@@ -18,7 +18,7 @@
       <div class="carousel-item{{ $i === 0 ? ' active' : '' }}" role="group" aria-roledescription="diapositive" aria-label="{{ $i + 1 }} sur {{ $n }}">
         <div class="hs-media">
           @if(!empty($s['img']))
-          <img src="{{ media_url($s['img'], 1400) }}" @if($ss = media_srcset($s['img'], [800, 1400, 2000])) srcset="{{ $ss }}" sizes="100vw" @endif alt="{{ $s['alt'] ?? '' }}" {!! $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' !!} decoding="async">
+          <img src="{{ media_url($s['img'], 1400) }}" @if($ss = media_srcset($s['img'], [800, 1400, 2000])) srcset="{{ $ss }}" sizes="100vw" @endif alt="{{ $s['alt'] ?? '' }}" {!! $i === 0 ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"' !!}>
           @endif
         </div>
         <div class="container hs-caption"><div class="inner">
@@ -39,6 +39,5 @@
   </div></div>
   @endif
   @if(collect($slides)->contains(fn ($s) => str_starts_with($s['img'] ?? '', 'unsplash:')))
-  <span class="hs-credit">Photos d'illustration : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
   @endif
 </header>

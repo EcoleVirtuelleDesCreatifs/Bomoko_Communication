@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">L'agence</li></ol></nav></div></div>
   <div id="hs1" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1599474462637-eeedfe72b12f?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1599474462637-eeedfe72b12f?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1599474462637-eeedfe72b12f?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1599474462637-eeedfe72b12f?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Immeubles d'affaires en plein jour" fetchpriority="high" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1599474462637-eeedfe72b12f-1400.webp') }}" srcset="{{ asset('assets/img/photos/1599474462637-eeedfe72b12f-800.webp') }} 800w, {{ asset('assets/img/photos/1599474462637-eeedfe72b12f-1400.webp') }} 1400w, {{ asset('assets/img/photos/1599474462637-eeedfe72b12f-2000.webp') }} 2000w" sizes="100vw" alt="Immeubles d'affaires en plein jour" fetchpriority="high" decoding="sync"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">L'agence</span>
     <h1 class="anim a2">Une agence multiculturelle à vocation <span class="gold">panafricaine</span>.</h1>
@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1573164574397-dd250bc8a598?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1573164574397-dd250bc8a598?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1573164574397-dd250bc8a598?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1573164574397-dd250bc8a598?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Trois professionnelles en réunion" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1573164574397-dd250bc8a598-1400.webp') }}" srcset="{{ asset('assets/img/photos/1573164574397-dd250bc8a598-800.webp') }} 800w, {{ asset('assets/img/photos/1573164574397-dd250bc8a598-1400.webp') }} 1400w, {{ asset('assets/img/photos/1573164574397-dd250bc8a598-2000.webp') }} 2000w" sizes="100vw" alt="Trois professionnelles en réunion" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Multiculturelle</span>
     <h2 class="hs-title anim a2">Une équipe forgée sur <span class="gold">plusieurs continents</span>.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1552709586-d1aefe5d04b4?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1552709586-d1aefe5d04b4?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1552709586-d1aefe5d04b4?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1552709586-d1aefe5d04b4?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Rue animée d'une ville d'Afrique de l'Ouest" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1552709586-d1aefe5d04b4-1400.webp') }}" srcset="{{ asset('assets/img/photos/1552709586-d1aefe5d04b4-800.webp') }} 800w, {{ asset('assets/img/photos/1552709586-d1aefe5d04b4-1400.webp') }} 1400w, {{ asset('assets/img/photos/1552709586-d1aefe5d04b4-2000.webp') }} 2000w" sizes="100vw" alt="Rue animée d'une ville d'Afrique de l'Ouest" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Notre vision</span>
     <h2 class="hs-title anim a2">Il ne s'agit plus de déclarer, mais de <span class='gold'>démontrer</span>.</h2>
@@ -38,7 +38,6 @@
   <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">L'agence</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Multiculturelle</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Notre vision</span></button></div>
   <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
 </div></div>
-  <span class="hs-credit">Photos d'illustration : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
 </header>
 @endsection
 
@@ -50,7 +49,7 @@
 
 <section class="section" id="mission">
   <div class="container"><div class="row g-4 g-lg-5 align-items-center">
-    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="558" height="899" src="{{ asset('assets/img/visuels/oeuvre-portrait.webp') }}" alt="Œuvre : portrait coloré aux lunettes, visuel de la plaquette BOMOKO" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="558" height="899" src="{{ asset('assets/img/visuels/oeuvre-portrait.webp') }}" alt="Œuvre : portrait coloré aux lunettes" loading="lazy" decoding="async"></div></figure></div>
     <div class="col-lg-7">
       <span class="ghost-word" aria-hidden="true">Mission</span>
       <span class="kicker rv">Notre mission</span>
@@ -67,7 +66,7 @@
       <span class="kicker rv">Notre vision</span>
       <h2 class="h-section text-white rv d1">Accompagner un <em>changement de paradigme</em></h2>
       <p class="rv d2" style="color:rgba(255,255,255,.8)">En plus de dix ans d'expériences professionnelles variées sur le continent, nous avons assisté au renforcement des exigences, des attentes et des savoir-faire dans les secteurs public et privé. Les stratégies de communication doivent accompagner ce changement de paradigme.</p>
-      <figure class="art-frame mt-4 d-none d-lg-block rv d3"><div class="ph-img ratio-45"><img width="297" height="479" src="{{ asset('assets/img/visuels/oeuvre-jaune.webp') }}" alt="Œuvre sur fond jaune, visuel de la plaquette BOMOKO" loading="lazy" decoding="async"></div></figure>
+      <figure class="art-frame mt-4 d-none d-lg-block rv d3"><div class="ph-img ratio-45"><img width="297" height="479" src="{{ asset('assets/img/visuels/oeuvre-jaune.webp') }}" alt="Œuvre sur fond jaune" loading="lazy" decoding="async"></div></figure>
     </div>
     <div class="col-lg-8"><ol class="vision-list"><li class="rv d0"><span class="vnum">01</span><div><h3>Du sens et de la transparence</h3><p>Consommateurs, citoyens et société civile cherchent des références qui correspondent à leurs valeurs. La responsabilité sociale, environnementale et décisionnelle n'est plus un simple levier de communication : c'est la base d'un ancrage durable.</p></div></li><li class="rv d1"><span class="vnum">02</span><div><h3>Créer du lien</h3><p>À l'ère de l'interaction, communiquer dépasse les produits et services. Il faut converser avec ses publics et faire corps avec les sujets qui les intéressent, dans un climat de confiance.</p></div></li><li class="rv d2"><span class="vnum">03</span><div><h3>Démontrer plutôt que déclarer</h3><p>Au-delà d'une approche normative ou descriptive, la communication doit devenir inclusive, pédagogique et démonstrative. Il ne s'agit plus de déclarer, mais de démontrer et de proposer pour convaincre.</p></div></li><li class="rv d3"><span class="vnum">04</span><div><h3>Du sur-mesure</h3><p>L'identité et l'image d'une personne physique ou morale exigent une approche taillée sur mesure, qui prend en compte toutes les parties prenantes, leur dimension technique et la culture des contextes concernés.</p></div></li><li class="rv d3"><span class="vnum">05</span><div><h3>Des outils modernes</h3><p>Les outils organisationnels et technologiques de communication et de participation sont un puissant levier, dans un environnement exigeant où le temps d'attention est restreint.</p></div></li></ol></div>
   </div></div>
@@ -123,11 +122,9 @@
     </div>
   </div></div>
 </section>
-<section class="section-sm bg-white"><div class="container">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><h2 class="h4 mb-0">Ils nous ont fait confiance</h2><a class="link-arrow" href="{{ route('references') }}">Nos {{ $clientCount }} références <i class="bi bi-arrow-right"></i></a></div>
-  <ul class="client-row">@foreach($homeClients->take(12) as $c)<li><img @if($c->logo_width) width="{{ $c->logo_width }}" height="{{ $c->logo_height }}" @endif src="{{ $c->logoUrl() }}" alt="{{ $c->name }}" loading="lazy" decoding="async"></li>@endforeach</ul></div></section><section class="pb-5 pt-2"><div class="container"><div class="end-cta rv">
+<section class="pb-5 pt-2"><div class="container"><div class="end-cta rv">
   <div><h2>Envie de travailler avec une équipe qui connaît vos réalités ?</h2><p class="text-muted mb-0 mt-2">Ponctuel ou continu, un accompagnement adapté à vos objectifs.</p></div>
   <div class="d-flex flex-wrap gap-2"><button class="btn btn-brun" data-bs-toggle="modal" data-bs-target="#contactModal">Parlons de votre projet <i class="bi bi-arrow-right ms-1"></i></button>
-  <a class="btn btn-or" href="{{ whatsapp_url() }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i> WhatsApp</a></div>
+  @if(has_whatsapp())<a class="btn btn-or" href="{{ whatsapp_url() }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i> WhatsApp</a>@endif</div>
 </div></div></section>
 @endsection

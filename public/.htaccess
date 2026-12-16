@@ -6,6 +6,11 @@
 
     RewriteEngine On
 
+    # Aucun script exécutable dans les dossiers de téléversement, ni fichier caché ou de sauvegarde
+    RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|svg|html?)$ - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule \.(sql|bak|old|log|zip|tar|gz|ini|sh|env)$ - [F,L,NC]
+
     # HTTPS obligatoire (désactivé automatiquement en local)
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
@@ -25,6 +30,7 @@
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
@@ -35,25 +41,21 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Aucun script exécutable dans les dossiers de téléversement
-<IfModule mod_rewrite.c>
-    RewriteRule ^uploads/.*\.(php|phtml|phar|pl|py|cgi|sh)$ - [F,L,NC]
-</IfModule>
-
 AddType font/woff .woff
 AddType font/woff2 .woff2
 AddType image/webp .webp
 
 <IfModule mod_headers.c>
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
-  Header always set X-Content-Type-Options "nosniff"
+  Header set X-Content-Type-Options "nosniff"
+  Header unset X-Powered-By
+  Header always unset X-Powered-By
   <FilesMatch "\.(css|js|woff2?|svg|png|jpe?g|webp|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml application/rss+xml application/ld+json text/xml text/plain
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/x-javascript text/javascript image/svg+xml application/xml application/rss+xml application/ld+json text/xml text/plain
 </IfModule>
 
 <IfModule mod_expires.c>
@@ -61,6 +63,8 @@ AddType image/webp .webp
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/x-javascript "access plus 1 year"
   ExpiresByType font/woff "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType image/jpeg "access plus 6 months"

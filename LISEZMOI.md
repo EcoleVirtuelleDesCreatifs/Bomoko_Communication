@@ -68,7 +68,7 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 ## 4. Référencement intégré
 
 - `<title>`, méta-description, canonique, `robots`, `hreflang`, Open Graph, Twitter Card sur toutes les pages.
-- JSON-LD : `Organization` + `ProfessionalService` (adresse, coordonnées GPS, zone desservie, réseaux), `WebSite` + recherche interne, `BreadcrumbList`, `Service` (3 expertises), `BlogPosting` (analyses), `ItemList` (références), `CollectionPage`, `ContactPage`.
+- JSON-LD : `Organization` + `ProfessionalService` (adresse, coordonnées GPS, zone desservie, réseaux), `WebSite` + recherche interne, `BreadcrumbList`, `Service` (3 expertises), `BlogPosting` (analyses), `CollectionPage`, `ContactPage`.
 - `/sitemap.xml` (avec images), `/robots.txt`, `/feed` (RSS) : générés automatiquement et mis à jour à chaque publication.
 - Adresses propres (`/expertises/creation-de-sens`, `/analyses/…`) ; les anciennes adresses `.html` de la maquette sont redirigées en 301.
 - Sommaire automatique et ancres sur les intertitres, temps de lecture, articles liés, partage LinkedIn / WhatsApp / X / Facebook.
@@ -76,6 +76,15 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 - Google Analytics 4 chargé uniquement après consentement (bandeau cookies) ; statistiques internes sans cookie.
 
 **À faire après la mise en ligne** : renseigner le téléphone, WhatsApp et les réseaux (Paramètres) ; vérifier le domaine dans Google Search Console et y soumettre `https://bomoko-africa.com/sitemap.xml` ; créer la fiche Google Business Profile avec exactement le même nom, adresse et téléphone ; créer les redirections des anciennes URL ; publier deux analyses par mois sur les mots-clés visés.
+
+## 4 bis. Sécurité
+
+- En-têtes sur toutes les réponses : Content-Security-Policy, HSTS (en HTTPS), anti-iframe, nosniff, Referrer-Policy.
+- Connexion : 5 échecs par compte et par IP (15 min), 30 par compte (1 h) ; un compte désactivé ou dont le mot de passe change est déconnecté partout.
+- Articles nettoyés par liste blanche (`app/Support/HtmlCleaner.php`), images réencodées, exports CSV protégés contre les formules.
+- `APP_URL` doit être l'adresse officielle en https : elle fixe les adresses canoniques et le sitemap.
+- `TRUSTED_PROXIES` : à renseigner seulement derrière Cloudflare ou un répartiteur.
+- Mises à jour : `composer audit` puis `composer update`, au moins une fois par mois.
 
 ## 5. Organisation du code
 

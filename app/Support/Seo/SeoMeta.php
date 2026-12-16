@@ -41,7 +41,7 @@ class SeoMeta
             $s->description = $p->description ?: $description;
             $s->noindex = (bool) $p->noindex;
             if ($p->og_image) {
-                $s->image = media_url($p->og_image, 1200);
+                $s->image = media_share_url($p->og_image);
             }
         }
         return $s;
@@ -98,6 +98,7 @@ class SeoMeta
                 'addressCountry' => 'CI',
             ],
             'geo' => ['@type' => 'GeoCoordinates', 'latitude' => (float) setting('geo_lat'), 'longitude' => (float) setting('geo_lng')],
+            'openingHoursSpecification' => setting('opening_hours') !== \App\Models\Setting::DEFAULTS['opening_hours'] ? null : ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens' => '08:00', 'closes' => '18:00'],
             'areaServed' => ["Côte d'Ivoire", 'Afrique de l\'Ouest', 'Afrique centrale', 'Afrique francophone'],
             'knowsAbout' => ['Communication institutionnelle', 'Communication de crise', 'Relations presse', 'Stratégie de communication', 'Personal branding', 'Country branding', 'RSE', 'Storytelling'],
             'sameAs' => array_values(array_filter([setting('linkedin'), setting('facebook'), setting('x'), setting('instagram'), setting('youtube')])),

@@ -14,12 +14,12 @@ class PageController extends Controller
 {
     /** Pages fixes : clé SEO => [vue, titre, description, fil d'Ariane]. */
     public const PAGES = [
-        'home' => ['pages.index', 'BOMOKO, agence de communication à Abidjan', "Agence de communication institutionnelle à Abidjan : stratégie, communication de crise, relations presse et contenus pour institutions, bailleurs et entreprises en Afrique.", null],
+        'home' => ['pages.index', 'BOMOKO, agence de communication à Abidjan', "Agence de communication à Abidjan : stratégie, communication de crise, relations presse et contenus pour institutions, bailleurs et entreprises en Afrique.", null],
         'agence' => ['pages.agence', "L'agence : mission, vision et offre", "BOMOKO, agence multiculturelle à vocation panafricaine basée à Abidjan : notre mission, notre vision et une offre d'accompagnement modulable.", "L'agence"],
         'expertises' => ['pages.expertises', 'Nos expertises : identité, image, influence', "Création de sens, communication à impact, production de contenus : les trois expertises de BOMOKO pour les institutions, entreprises et décideurs.", 'Expertises'],
-        'references' => ['pages.references', 'Références : ils nous ont fait confiance', "Ministères, douanes, coopération allemande, Expertise France, SNPC, Bureau Veritas, Fondation Amadou Hampâté Bâ : les références de BOMOKO.", 'Références'],
+        'references' => ['pages.references', 'Références : les secteurs que nous accompagnons', "Institutions publiques, coopération internationale, entreprises, territoires, culture et médias : les secteurs que BOMOKO accompagne en Afrique.", 'Références'],
         'equipe' => ['pages.equipe', "L'équipe : multiculturelle et engagée", "Une équipe multiculturelle aux expériences sur plusieurs continents, au service des institutions, entreprises et décideurs africains.", 'Équipe'],
-        'contact' => ['pages.contact', 'Contact – Agence de communication à Abidjan', "Contactez BOMOKO à Abidjan : formulaire, téléphone, WhatsApp, e-mail et prise de rendez-vous.", 'Contact'],
+        'contact' => ['pages.contact', 'Contact – Agence de communication à Abidjan', 'Contactez BOMOKO, agence de communication à Abidjan (Plateau) : formulaire, e-mail ou rendez-vous. Décrivez votre projet, nous vous répondons rapidement.', 'Contact'],
         'mentions-legales' => ['pages.mentions-legales', 'Mentions légales', "Mentions légales du site bomoko-africa.com : éditeur, directeur de la publication, hébergeur, propriété intellectuelle et crédits.", 'Mentions légales'],
         'confidentialite' => ['pages.confidentialite', 'Politique de confidentialité', "Comment BOMOKO collecte, utilise et protège vos données personnelles : formulaire de contact, newsletter, mesure d'audience et cookies.", 'Politique de confidentialité'],
         'plan-du-site' => ['pages.plan-du-site', 'Plan du site', "Plan du site de BOMOKO, agence de communication à Abidjan : toutes les pages, expertises, références et analyses.", 'Plan du site'],
@@ -48,10 +48,6 @@ class PageController extends Controller
             $data['clients'] = Client::active()->with('sector')->get();
             $data['sectors'] = Sector::withCount(['clients' => fn ($q) => $q->where('is_active', true)])->orderBy('position')->get();
             $data['countries'] = $data['clients']->pluck('country')->filter()->unique()->values();
-            $seo->addSchema([
-                '@type' => 'ItemList', 'name' => 'Références de BOMOKO',
-                'itemListElement' => $data['clients']->values()->map(fn ($c, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $c->name])->all(),
-            ]);
         }
         if ($key === 'equipe') {
             $data['members'] = TeamMember::active()->get();

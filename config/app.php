@@ -28,6 +28,9 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    // Adresses IP des serveurs mandataires (Cloudflare, répartiteur…), séparées par des virgules. Vide par défaut.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

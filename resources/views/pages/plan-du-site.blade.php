@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Plan du site</li></ol></nav></div></div>
   <div id="hs13" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 1">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1718766304636-cb9309953a55?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1718766304636-cb9309953a55?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1718766304636-cb9309953a55?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1718766304636-cb9309953a55?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Vue d'une ville africaine depuis un toit" fetchpriority="high" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1718766304636-cb9309953a55-1400.webp') }}" srcset="{{ asset('assets/img/photos/1718766304636-cb9309953a55-800.webp') }} 800w, {{ asset('assets/img/photos/1718766304636-cb9309953a55-1400.webp') }} 1400w, {{ asset('assets/img/photos/1718766304636-cb9309953a55-2000.webp') }} 2000w" sizes="100vw" alt="Vue d'une ville africaine depuis un toit" fetchpriority="high" decoding="sync"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Navigation</span>
     <h1 class="anim a2">Plan du site</h1>
@@ -16,7 +16,6 @@
 </div></div>
   </div>
   
-  <span class="hs-credit">Photos d'illustration : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
 </header>
 @endsection
 

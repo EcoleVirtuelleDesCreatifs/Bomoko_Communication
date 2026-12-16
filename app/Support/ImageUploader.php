@@ -20,21 +20,19 @@ class ImageUploader
         }
         $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'image';
         $base = Str::limit($base, 60, '') . '-' . Str::lower(Str::random(6));
-        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension());
+        // Extension déduite du contenu réel du fichier, jamais du nom envoyé
+        $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'][(@getimagesize($file->getRealPath()) ?: [])[2] ?? 0] ?? null;
+        abort_unless($ext, 422, 'Format d\'image non pris en charge.');
 
-        if ($ext === 'svg' || !function_exists('imagewebp')) {
+        if (!function_exists('imagewebp')) {
             $name = $base . '.' . $ext;
             $file->move($abs, $name);
-            $size = $ext === 'svg' ? [null, null] : (@getimagesize("$abs/$name") ?: [null, null]);
+            $size = @getimagesize("$abs/$name") ?: [null, null];
             return ['path' => "$dir/$name", 'width' => $size[0], 'height' => $size[1]];
         }
 
         $src = @imagecreatefromstring(file_get_contents($file->getRealPath()));
-        if (!$src) {
-            $name = $base . '.' . $ext;
-            $file->move($abs, $name);
-            return ['path' => "$dir/$name", 'width' => null, 'height' => null];
-        }
+        abort_unless($src, 422, 'Image illisible.');
         $w = imagesx($src);
         $h = imagesy($src);
         if ($w > $maxWidth) {

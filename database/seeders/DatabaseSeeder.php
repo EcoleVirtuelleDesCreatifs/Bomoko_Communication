@@ -19,6 +19,14 @@ use Illuminate\Support\Str;
  */
 class DatabaseSeeder extends Seeder
 {
+    /** Titre et description Google des rubriques. */
+    private const CATEGORY_SEO = ['politiques-publiques'=>['Communication publique : analyses et méthodes',"Communication publique en Afrique : comment expliquer une réforme, toucher les territoires et choisir ses médias. Analyses et méthodes de BOMOKO."],
+        'rse'=>['Communication RSE en Afrique : nos analyses',"Communication RSE en Afrique de l'Ouest : montrer, mesurer et raconter un engagement crédible. Les analyses de BOMOKO pour les entreprises."],
+        'communication-de-crise'=>['Communication de crise : analyses et méthodes',"Communication de crise en Afrique : préparer sa cellule, réagir dans les premières heures, gérer rumeurs et pannes. Méthodes et retours d'expérience."],
+        'country-branding'=>['Country branding en Afrique : nos analyses',"Country branding et marque pays en Afrique : récit national, tourisme, attractivité et investissement. Les décryptages de BOMOKO, à Abidjan."],
+        'personal-branding'=>['Personal branding des dirigeants : analyses',"Personal branding des dirigeants et des personnalités publiques en Afrique : image, prise de parole en ligne, influence et responsabilité."],
+        'vie-de-l-agence'=>["Vie de l'agence BOMOKO à Abidjan","Actualités de BOMOKO, agence de communication à Abidjan : les projets, les coulisses et les choix qui guident notre travail au quotidien."]];
+
     public function run(): void
     {
         $this->admin();
@@ -133,7 +141,8 @@ class DatabaseSeeder extends Seeder
             ['vie-de-l-agence', "Vie de l'agence", "Actualités de BOMOKO : projets, équipe et coulisses."],
         ];
         foreach ($cats as $i => [$slug, $name, $desc]) {
-            Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'description' => $desc, 'position' => $i + 1]);
+            Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'description' => $desc, 'position' => $i + 1,
+                'seo_title' => self::CATEGORY_SEO[$slug][0] ?? null, 'seo_description' => self::CATEGORY_SEO[$slug][1] ?? null]);
         }
         $catIds = Category::pluck('id', 'slug');
         $admin = User::where('role', 'admin')->first();

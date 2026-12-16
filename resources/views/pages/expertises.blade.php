@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Expertises</li></ol></nav></div></div>
   <div id="hs2" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1776039325163-f45315a484f3?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1776039325163-f45315a484f3?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1776039325163-f45315a484f3?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1776039325163-f45315a484f3?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Table ronde avec des intervenants" fetchpriority="high" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }}" srcset="{{ asset('assets/img/photos/1776039325163-f45315a484f3-800.webp') }} 800w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }} 1400w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-2000.webp') }} 2000w" sizes="100vw" alt="Table ronde avec des intervenants" fetchpriority="high" decoding="sync"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Expertises</span>
     <h1 class="anim a2">Trois piliers au cœur de <span class="gold">stratégies africaines</span>.</h1>
@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Microphone prêt pour une prise de parole" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }}" srcset="{{ asset('assets/img/photos/1554446422-d05db23719d2-800.webp') }} 800w, {{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }} 1400w, {{ asset('assets/img/photos/1554446422-d05db23719d2-2000.webp') }} 2000w" sizes="100vw" alt="Microphone prêt pour une prise de parole" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Image</span>
     <h2 class="hs-title anim a2">Une image qui inspire <span class="gold">confiance</span>.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1400&q=70" srcset="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1400&q=70 1400w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=2000&q=70 2000w" sizes="100vw" alt="Tournage vidéo en studio" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }}" srcset="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-800.webp') }} 800w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }} 1400w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-2000.webp') }} 2000w" sizes="100vw" alt="Tournage vidéo en studio" loading="lazy" decoding="async"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Influence</span>
     <h2 class="hs-title anim a2">Des contenus qui <span class="gold">démontrent</span>.</h2>
@@ -38,7 +38,6 @@
   <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Expertises</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Image</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Influence</span></button></div>
   <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
 </div></div>
-  <span class="hs-credit">Photos d'illustration : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
 </header>
 @endsection
 
@@ -47,7 +46,7 @@
 <section class="section pb-3"><div class="container">
   <div class="pillars rv"><a href="{{ route('expertises.show', 'creation-de-sens') }}"><i class="bi bi-fingerprint" aria-hidden="true"></i><strong>Identité</strong><span>Création de sens</span></a><a href="{{ route('expertises.show', 'communication-a-impact') }}"><i class="bi bi-megaphone" aria-hidden="true"></i><strong>Image</strong><span>Communication à impact</span></a><a href="{{ route('expertises.show', 'production-de-contenu') }}"><i class="bi bi-pen" aria-hidden="true"></i><strong>Influence</strong><span>Production de contenu</span></a></div>
   <div class="exp-row"><div class="row g-4 g-lg-5 align-items-center">
-  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img src="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1644174547761-de211415598e?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 992px) 50vw, 100vw" alt="Groupe réuni autour d'une table" loading="lazy" decoding="async"></div></div>
+  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img src="{{ asset('assets/img/bomoko-visuel-2-988.webp') }}" srcset="{{ asset('assets/img/bomoko-visuel-2-600.webp') }} 600w, {{ asset('assets/img/bomoko-visuel-2-988.webp') }} 988w" sizes="(min-width: 992px) 50vw, 100vw" alt="Portrait sérigraphié rouge sur fond ocre" loading="lazy" decoding="async"></div></div>
   <div class="col-lg-7 rv d1">
     <span class="pilier"><span class="big-n" aria-hidden="true">01</span>Identité</span>
     <h2 class="h3 mt-2">Création de sens</h2>
@@ -56,7 +55,7 @@
     <a class="btn btn-brun" href="{{ route('expertises.show', 'creation-de-sens') }}">Découvrir l'expertise <i class="bi bi-arrow-right ms-1"></i></a>
   </div>
 </div></div><div class="exp-row"><div class="row g-4 g-lg-5 align-items-center">
-  <div class="col-lg-5 order-lg-2 rv"><div class="ph-img ratio-43 tint"><img src="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1554446422-d05db23719d2?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 992px) 50vw, 100vw" alt="Microphone prêt pour une prise de parole" loading="lazy" decoding="async"></div></div>
+  <div class="col-lg-5 order-lg-2 rv"><div class="ph-img ratio-43 tint"><img src="{{ asset('assets/img/bomoko-visuel-1-988.webp') }}" srcset="{{ asset('assets/img/bomoko-visuel-1-600.webp') }} 600w, {{ asset('assets/img/bomoko-visuel-1-988.webp') }} 988w" sizes="(min-width: 992px) 50vw, 100vw" alt="Portrait peint aux motifs colorés, lunettes reflétant des scènes de rue" loading="lazy" decoding="async"></div></div>
   <div class="col-lg-7 rv d1">
     <span class="pilier"><span class="big-n" aria-hidden="true">02</span>Image</span>
     <h2 class="h3 mt-2">Communication à impact</h2>
@@ -65,7 +64,7 @@
     <a class="btn btn-brun" href="{{ route('expertises.show', 'communication-a-impact') }}">Découvrir l'expertise <i class="bi bi-arrow-right ms-1"></i></a>
   </div>
 </div></div><div class="exp-row"><div class="row g-4 g-lg-5 align-items-center">
-  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img src="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1000&q=70" srcset="https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1000&q=70 1000w, https://images.unsplash.com/photo-1625690303837-654c9666d2d0?auto=format&fit=crop&w=1600&q=70 1600w" sizes="(min-width: 992px) 50vw, 100vw" alt="Tournage vidéo en studio" loading="lazy" decoding="async"></div></div>
+  <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img src="{{ asset('assets/img/bomoko-visuel-1-988.webp') }}" srcset="{{ asset('assets/img/bomoko-visuel-1-600.webp') }} 600w, {{ asset('assets/img/bomoko-visuel-1-988.webp') }} 988w" sizes="(min-width: 992px) 50vw, 100vw" alt="Portrait peint aux motifs colorés, lunettes reflétant des scènes de rue" loading="lazy" decoding="async"></div></div>
   <div class="col-lg-7 rv d1">
     <span class="pilier"><span class="big-n" aria-hidden="true">03</span>Influence</span>
     <h2 class="h3 mt-2">Production de contenu</h2>
@@ -110,13 +109,13 @@
       <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f1">Intervenez-vous hors de Côte d'Ivoire ?</button></h3><div id="f1" class="accordion-collapse collapse" data-bs-parent="#faqExp"><div class="accordion-body">Oui. Notre siège est à Abidjan et nos références couvrent notamment la RD Congo, le Congo et la Guinée. Notre vocation est panafricaine : nous accompagnons ceux qui veulent rayonner en Afrique francophone et au-delà.</div></div></div>
       <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">Votre accompagnement est-il ponctuel ou permanent ?</button></h3><div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqExp"><div class="accordion-body">Les deux. Notre offre est adaptable et modulable selon vos objectifs, vos besoins et le moment : une mission précise (audit, campagne, crise) ou un accompagnement continu.</div></div></div>
       <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">Par quoi commence une collaboration ?</button></h3><div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqExp"><div class="accordion-body">Par la détermination de votre profil : audits internes et externes d'image et de réputation, analyse situationnelle et veille média. La stratégie et le plan d'actions en découlent.</div></div></div>
-      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">Travaillez-vous avec les organisations internationales ?</button></h3><div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqExp"><div class="accordion-body">Oui. Nos références comptent notamment la Coopération allemande, Expertise France et le programme Water and Energy for Food.</div></div></div>
+      <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">Travaillez-vous avec les organisations internationales ?</button></h3><div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqExp"><div class="accordion-body">Oui. Nous accompagnons des agences de coopération et des programmes internationaux, notamment pour rendre visibles leurs projets et leurs résultats.</div></div></div>
     </div></div>
   </div></div>
 </section>
 <section class="pb-5 pt-2"><div class="container"><div class="end-cta rv">
   <div><h2>Un projet, une réforme, une prise de parole à préparer ?</h2><p class="text-muted mb-0 mt-2">Ponctuel ou continu, un accompagnement adapté à vos objectifs.</p></div>
   <div class="d-flex flex-wrap gap-2"><button class="btn btn-brun" data-bs-toggle="modal" data-bs-target="#contactModal">Parlons de votre projet <i class="bi bi-arrow-right ms-1"></i></button>
-  <a class="btn btn-or" href="{{ whatsapp_url() }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i> WhatsApp</a></div>
+  @if(has_whatsapp())<a class="btn btn-or" href="{{ whatsapp_url() }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i> WhatsApp</a>@endif</div>
 </div></div></section>
 @endsection

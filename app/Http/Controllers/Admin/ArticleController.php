@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
+use App\Support\HtmlCleaner;
 use App\Support\ImageUploader;
 use App\Support\Seo\SeoAnalyzer;
 use Illuminate\Http\Request;
@@ -123,8 +124,8 @@ class ArticleController extends Controller
         }
         unset($data['cover'], $data['remove_cover'], $data['cover_image_url']);
 
-        $data['content'] = $this->clean($data['content'] ?? '');
-        $data['slug'] = $data['slug'] ?: Article::uniqueSlug($data['title'], $article->id);
+        $data['content'] = HtmlCleaner::clean($data['content'] ?? '');
+        $data['slug'] = ($data['slug'] ?? null) ?: Article::uniqueSlug($data['title'], $article->id);
         $data['is_featured'] = $request->boolean('is_featured');
         $data['noindex'] = $request->boolean('noindex');
         $article->user_id = $article->user_id ?: $request->user()->id;
@@ -133,31 +134,5 @@ class ArticleController extends Controller
             Article::where('id', '!=', $article->id ?? 0)->update(['is_featured' => false]);
         }
         $article->fill($data)->save();
-    }
-
-    /** Nettoyage du HTML de l'éditeur : balises autorisées, pas de script ni d'attribut d'événement. */
-    private function clean(string $html): string
-    {
-        $allowed = '<p><br><h2><h3><h4><strong><b><em><i><u><a><ul><ol><li><blockquote><figure><figcaption><img><hr><table><thead><tbody><tr><th><td><div><span><sup><sub><iframe>';
-        $html = strip_tags($html, $allowed);
-        $html = preg_replace('#\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
-        $html = preg_replace('#\s+style\s*=\s*("[^"]*"|\'[^\']*\')#i', '', $html);           // styles collés depuis Word
-        $html = preg_replace('#<p>(\s|<br\s*/?>|&nbsp;)*</p>#i', '', $html);                      // paragraphes vides
-        $html = preg_replace('#(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2#i', '$1="#"', $html);
-        // iframes : uniquement YouTube, Vimeo, OpenStreetMap
-        $html = preg_replace_callback('#<iframe[^>]*src="([^"]+)"[^>]*>.*?</iframe>#is', function ($m) {
-            return preg_match('#^https://(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com|openstreetmap\.org)/#', $m[1])
-                ? '<div class="ratio ratio-16x9 my-4"><iframe src="' . e($m[1]) . '" loading="lazy" allowfullscreen title="Vidéo"></iframe></div>' : '';
-        }, $html);
-        // liens externes : nouvel onglet + sécurité
-        $host = parse_url(config('app.url'), PHP_URL_HOST);
-        $html = preg_replace_callback('#<a\s([^>]*href="(https?://[^"]+)"[^>]*)>#i', function ($m) use ($host) {
-            if ($host && str_contains($m[2], $host)) {
-                return $m[0];
-            }
-            $attrs = preg_replace('/\s*(target|rel)="[^"]*"/', '', $m[1]);
-            return '<a ' . $attrs . ' target="_blank" rel="noopener">';
-        }, $html);
-        return trim($html);
     }
 }

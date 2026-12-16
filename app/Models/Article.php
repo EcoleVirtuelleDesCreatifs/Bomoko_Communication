@@ -108,6 +108,11 @@ class Article extends Model
             $attrs = preg_replace('/\s*(id|class)="[^"]*"/', '', $m[1]);
             return '<h2 id="' . e($id) . '" class="spy"' . $attrs . '>' . $m[2] . '</h2>';
         }, (string) $this->content);
+        // Images du site : adresse complète (y compris dans un sous-dossier) et version légère pour mobile
+        $html = preg_replace_callback('#<img\b[^>]*\bsrc="/((?:assets|uploads)/[^"]+)"[^>]*>#', function ($m) {
+            $set = str_contains($m[0], 'srcset=') ? null : media_srcset($m[1]);
+            return str_replace('src="/' . $m[1] . '"', 'src="' . e(asset($m[1])) . '"' . ($set ? ' srcset="' . e($set) . '" sizes="(min-width: 992px) 800px, 100vw"' : ''), $m[0]);
+        }, $html);
         return [$html, $toc];
     }
 

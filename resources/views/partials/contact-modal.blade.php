@@ -5,7 +5,9 @@
       <ul class="list-unstyled">
         <li><i class="bi bi-sliders"></i>Accompagnement ponctuel ou continu</li>
         <li><i class="bi bi-shield-check"></i>Échanges strictement confidentiels</li>
+@if(has_whatsapp())
         <li><i class="bi bi-whatsapp"></i><a class="text-white" href="{{ whatsapp_url() }}">Préférez WhatsApp ?</a></li>
+@endif
         <li><i class="bi bi-calendar-check"></i><a class="text-white" href="{{ setting('booking_url') ?: route('contact') . '#rdv' }}">Réserver un rendez-vous</a></li>
       </ul>
     </div>

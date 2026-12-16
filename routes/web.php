@@ -42,7 +42,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/connexion', [Admin\AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
     });
 
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::post('/deconnexion', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
         Route::get('/statistiques', [Admin\DashboardController::class, 'stats'])->name('stats');

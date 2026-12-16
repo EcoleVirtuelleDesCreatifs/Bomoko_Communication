@@ -50,7 +50,7 @@ class SectorController extends Controller
             'slug' => ['nullable', 'regex:/^[a-z0-9-]+$/', 'max:80', Rule::unique('sectors', 'slug')->ignore($s->id)],
             'position' => 'nullable|integer|min:0',
         ], [], ['name' => 'nom']);
-        $data['slug'] = $data['slug'] ?: Str::slug($data['name']);
+        $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['name']);
         $data['position'] = $data['position'] ?? 0;
         return $data;
     }

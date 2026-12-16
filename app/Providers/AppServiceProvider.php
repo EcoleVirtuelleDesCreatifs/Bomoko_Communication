@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\Client;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -24,7 +26,14 @@ class AppServiceProvider extends ServiceProvider
 
         if ($this->app->environment('production') && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
+            // Adresses canoniques, sitemap et liens d'e-mails : toujours le domaine officiel, quel que soit l'en-tête Host reçu
+            URL::forceRootUrl(rtrim((string) config('app.url'), '/'));
         }
+
+        // Sans mandataire déclaré, seul le protocole (https) est repris : un visiteur ne peut falsifier ni son IP ni le domaine.
+        $proxies = array_values(array_filter(array_map('trim', explode(',', (string) config('app.trusted_proxies')))));
+        TrustProxies::at($proxies ?: '*');
+        TrustProxies::withHeaders($proxies ? Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO : Request::HEADER_X_FORWARDED_PROTO);
 
         // Logos clients affichés sur l'accueil, l'agence et les expertises (mis en cache, vidé à chaque modification)
         View::composer(['pages.*'], function ($view) {

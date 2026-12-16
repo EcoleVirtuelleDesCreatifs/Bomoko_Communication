@@ -579,3 +579,5 @@ a:hover .ph-img>img,.exp-card:hover .ph-img>img,.case-card:hover .ph-img>img,.ca
 .split-img .ph-img{border-radius:var(--r);aspect-ratio:1/1}
 /* v5.1 : images avec width/height -> ratio conservé */
 .client-row img{width:auto;height:auto}
+
+.prose table{width:100%;border-collapse:collapse;margin:1.6rem 0}.prose th,.prose td{padding:.65rem .9rem;text-align:left;border-bottom:1px solid rgba(58,34,24,.15)}.prose th{color:var(--brun);border-bottom:2px solid var(--or)}

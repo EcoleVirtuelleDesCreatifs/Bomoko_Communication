@@ -19,8 +19,10 @@
       <div class="col-6 col-lg-3"><h2 class="f-title">Contact</h2>
         <ul class="f-contact">
           <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ setting('address') }}<br>{{ setting('city') }}</span></li>
-          <li><i class="bi bi-telephone" aria-hidden="true"></i><a href="tel:{{ setting('phone_tel') }}">{{ setting('phone_display') }}</a></li>
+          @if(has_phone())<li><i class="bi bi-telephone" aria-hidden="true"></i><a href="tel:{{ setting('phone_tel') }}">{{ setting('phone_display') }}</a></li>@endif
+@if(has_whatsapp())
           <li><i class="bi bi-whatsapp" aria-hidden="true"></i><a href="{{ whatsapp_url() }}">WhatsApp</a></li>
+@endif
           <li><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></li>
         </ul>
       </div>

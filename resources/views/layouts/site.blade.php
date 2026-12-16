@@ -9,12 +9,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 @include('partials.seo')
 <meta name="theme-color" content="#3A2218">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
 <link rel="icon" href="{{ asset('assets/img/favicon.svg') }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ asset('assets/img/apple-touch-icon.png') }}">
 <link rel="alternate" type="application/rss+xml" title="Analyses BOMOKO" href="{{ route('feed') }}">
 <link rel="preload" href="{{ asset('assets/fonts/montserrat-var.woff') }}" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="{{ asset('assets/fonts/sourcesans3-var.woff') }}" as="font" type="font/woff" crossorigin>
-<link rel="preconnect" href="https://images.unsplash.com">
 <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
 <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
 <link href="{{ asset('assets/css/bomoko.min.css') }}?v={{ filemtime(public_path('assets/css/bomoko.min.css')) }}" rel="stylesheet">
@@ -33,7 +33,7 @@
 @include('partials.footer')
 @endunless
 @include('partials.contact-modal')
-<a class="wa-float" id="waFloat" href="{{ whatsapp_url() }}" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp"><i class="bi bi-whatsapp"></i><span class="tip">Une question ? Écrivez-nous</span></a>
+@if(has_whatsapp())<a class="wa-float" id="waFloat" href="{{ whatsapp_url() }}" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp"><i class="bi bi-whatsapp"></i><span class="tip">Une question ? Écrivez-nous</span></a>@endif
 <button id="toTop" aria-label="Retour en haut de page"><i class="bi bi-arrow-up"></i></button>
 @include('partials.cookies')
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
