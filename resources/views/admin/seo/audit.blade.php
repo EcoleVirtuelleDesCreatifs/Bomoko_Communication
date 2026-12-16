@@ -8,7 +8,7 @@
     @if($dupTitles->isEmpty() && $dupDesc->isEmpty())<p class="text-success mb-0"><i class="bi bi-check-circle-fill me-1"></i>Aucun titre ni aucune description en double.</p>@endif
     @foreach($dupTitles as $t => $g)<p class="small mb-2"><span class="st st-new">Titre identique</span> « {{ $t }} » : {{ $g->pluck('label')->implode(', ') }}</p>@endforeach
     @foreach($dupDesc as $t => $g)<p class="small mb-2"><span class="st st-scheduled">Description identique</span> {{ $g->pluck('label')->implode(', ') }}</p>@endforeach
-    <hr><p class="small text-muted mb-0">Étapes suivantes recommandées : vérifier le domaine dans Google Search Console, y soumettre <code>{{ route('sitemap') }}</code>, créer la fiche Google Business Profile (Plateau, Abidjan) avec le même nom, adresse et téléphone que le site, et publier deux analyses par mois sur vos mots-clés.</p></div></div>
+    <hr><p class="small text-muted mb-0">Étapes suivantes recommandées : vérifier le domaine dans Google Search Console, y soumettre <code>{{ route('sitemap') }}</code>, créer la fiche Google Business Profile (2 Plateaux, Abidjan) avec le même nom, adresse et téléphone que le site, et publier deux analyses par mois sur vos mots-clés.</p></div></div>
 </div>
 <div class="table-a"><div class="table-responsive"><table class="table align-middle">
   <thead><tr><th class="text-center">Score</th><th>Contenu</th><th>Points à corriger</th><th></th></tr></thead>

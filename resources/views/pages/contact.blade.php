@@ -72,7 +72,7 @@
     </div>
   </div>
 </section>
-@php $lat = (float) setting('geo_lat', 5.3245); $lng = (float) setting('geo_lng', -4.0185); @endphp
+@php $lat = (float) setting('geo_lat', 5.3847); $lng = (float) setting('geo_lng', -3.9959); @endphp
 <section class="pb-5"><div class="container"><div class="map-ph real rv">
   <iframe class="map-frame" title="Plan d'accès : Abidjan" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox={{ $lng - 0.015 }}%2C{{ $lat - 0.0135 }}%2C{{ $lng + 0.015 }}%2C{{ $lat + 0.0135 }}&amp;layer=mapnik&amp;marker={{ $lat }}%2C{{ $lng }}"></iframe>
   <div class="card-map"><strong style="color:var(--brun)">BOMOKO</strong><br><span class="small text-muted">{{ setting('address') }}, Abidjan</span><br><a class="fw-semibold d-inline-block py-1" href="https://www.openstreetmap.org/?mlat={{ $lat }}&amp;mlon={{ $lng }}#map=17/{{ $lat }}/{{ $lng }}" target="_blank" rel="noopener">Agrandir la carte <i class="bi bi-box-arrow-up-right"></i></a></div>
