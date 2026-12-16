@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Expertises</li></ol></nav></div></div>
   <div id="hs2" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }}" srcset="{{ asset('assets/img/photos/1776039325163-f45315a484f3-800.webp') }} 800w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }} 1400w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-2000.webp') }} 2000w" sizes="100vw" alt="Table ronde avec des intervenants" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-expertises-piliers-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-expertises-piliers-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-expertises-piliers-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-expertises-piliers-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Deux créatifs composent le moodboard d'une campagne" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Expertises</span>
     <h1 class="anim a2">Trois piliers au cœur de <span class="gold">stratégies africaines</span>.</h1>
@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }}" srcset="{{ asset('assets/img/photos/1554446422-d05db23719d2-800.webp') }} 800w, {{ asset('assets/img/photos/1554446422-d05db23719d2-1400.webp') }} 1400w, {{ asset('assets/img/photos/1554446422-d05db23719d2-2000.webp') }} 2000w" sizes="100vw" alt="Microphone prêt pour une prise de parole" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-expertises-image-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-expertises-image-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-expertises-image-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-expertises-image-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Dirigeante en interview face aux micros" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Image</span>
     <h2 class="hs-title anim a2">Une image qui inspire <span class="gold">confiance</span>.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }}" srcset="{{ asset('assets/img/photos/1625690303837-654c9666d2d0-800.webp') }} 800w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-1400.webp') }} 1400w, {{ asset('assets/img/photos/1625690303837-654c9666d2d0-2000.webp') }} 2000w" sizes="100vw" alt="Tournage vidéo en studio" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-expertises-influence-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-expertises-influence-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-expertises-influence-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-expertises-influence-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Tournage d'un reportage dans l'atelier d'une potière" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Influence</span>
     <h2 class="hs-title anim a2">Des contenus qui <span class="gold">démontrent</span>.</h2>
