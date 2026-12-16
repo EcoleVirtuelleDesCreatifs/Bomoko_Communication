@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Contact</li></ol></nav></div></div>
   <div id="hs10" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1758876202167-f81c995c3fdc-1400.webp') }}" srcset="{{ asset('assets/img/photos/1758876202167-f81c995c3fdc-800.webp') }} 800w, {{ asset('assets/img/photos/1758876202167-f81c995c3fdc-1400.webp') }} 1400w, {{ asset('assets/img/photos/1758876202167-f81c995c3fdc-2000.webp') }} 2000w" sizes="100vw" alt="Jeune femme au téléphone à son bureau" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-contact-projet-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-contact-projet-1800.webp') }}" srcset="{{ asset('assets/img/visuels/cover-contact-projet-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-contact-projet-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Femme souriante au téléphone" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Contact</span>
     <h1 class="anim a2">Parlons de <span class="gold">votre projet</span>.</h1>
@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1573164574572-cb89e39749b4-1400.webp') }}" srcset="{{ asset('assets/img/photos/1573164574572-cb89e39749b4-800.webp') }} 800w, {{ asset('assets/img/photos/1573164574572-cb89e39749b4-1400.webp') }} 1400w, {{ asset('assets/img/photos/1573164574572-cb89e39749b4-2000.webp') }} 2000w" sizes="100vw" alt="Réunion de travail autour d'une table" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-contact-rendez-vous-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-contact-rendez-vous-1800.webp') }}" srcset="{{ asset('assets/img/visuels/cover-contact-rendez-vous-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-contact-rendez-vous-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Conseillère prenant des notes pendant un entretien autour d'un café" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Rendez-vous</span>
     <h2 class="hs-title anim a2">Un premier échange de <span class="gold">30 minutes</span>.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1648770664367-54d43741edf1-1400.webp') }}" srcset="{{ asset('assets/img/photos/1648770664367-54d43741edf1-800.webp') }} 800w, {{ asset('assets/img/photos/1648770664367-54d43741edf1-1400.webp') }} 1400w, {{ asset('assets/img/photos/1648770664367-54d43741edf1-2000.webp') }} 2000w" sizes="100vw" alt="La ville vue depuis la lagune" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-contact-abidjan-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-contact-abidjan-1800.webp') }}" srcset="{{ asset('assets/img/visuels/cover-contact-abidjan-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-contact-abidjan-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Le Plateau d'Abidjan, la lagune et le pont au coucher du soleil" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Nous trouver</span>
     <h2 class="hs-title anim a2">Basés à <span class="gold">Abidjan</span>.</h2>
