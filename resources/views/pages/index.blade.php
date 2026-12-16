@@ -103,7 +103,7 @@
 
 <section class="section" id="vision">
   <div class="container"><div class="row g-4 g-lg-5 align-items-center">
-    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="297" height="479" src="{{ asset('assets/img/visuels/oeuvre-jaune.webp') }}" alt="Œuvre sur fond jaune" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="900" height="1748" style="object-position:50% 12%" src="{{ asset('assets/img/visuels/manifeste-portrait-900.webp') }}" srcset="{{ asset('assets/img/visuels/manifeste-portrait-600.webp') }} 600w, {{ asset('assets/img/visuels/manifeste-portrait-900.webp') }} 900w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : silhouette rouge sur fond ocre, halo de QR code et de code-barres" loading="lazy" decoding="async"></div></figure></div>
     <div class="col-lg-7">
       <span class="ghost-word" aria-hidden="true">Vision</span>
       <span class="kicker rv">Notre vision</span>
