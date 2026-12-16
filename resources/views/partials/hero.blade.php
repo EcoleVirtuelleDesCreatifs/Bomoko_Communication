@@ -1,6 +1,7 @@
 {{--
   Carrousel d'en-tête (même rendu que la maquette).
   $slides : [['img' => 'unsplash:ID' | 'assets/…' | 'uploads/…', 'alt' => '', 'kicker' => '', 'title' => '(HTML)', 'lead' => '']]
+  Option 'cover' => racine d'une couverture déclinée en -1200, -1800 et -mobile (.webp), sujet à droite.
   $crumbs : [[libellé, url|null], …] ; $meta : HTML sous le titre ; $kind : 'page' | 'page compact' | 'full'
 --}}
 @php
@@ -17,7 +18,9 @@
       @foreach($slides as $i => $s)
       <div class="carousel-item{{ $i === 0 ? ' active' : '' }}" role="group" aria-roledescription="diapositive" aria-label="{{ $i + 1 }} sur {{ $n }}">
         <div class="hs-media">
-          @if(!empty($s['img']))
+          @if(!empty($s['cover']))
+          <picture><source media="(max-width: 767px)" srcset="{{ asset($s['cover'] . '-mobile.webp') }}"><img src="{{ asset($s['cover'] . '-1800.webp') }}" srcset="{{ asset($s['cover'] . '-1200.webp') }} 1200w, {{ asset($s['cover'] . '-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="{{ $s['alt'] ?? '' }}" {!! $i === 0 ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"' !!}></picture>
+          @elseif(!empty($s['img']))
           <img src="{{ media_url($s['img'], 1400) }}" @if($ss = media_srcset($s['img'], [800, 1400, 2000])) srcset="{{ $ss }}" sizes="100vw" @endif alt="{{ $s['alt'] ?? '' }}" {!! $i === 0 ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"' !!}>
           @endif
         </div>
