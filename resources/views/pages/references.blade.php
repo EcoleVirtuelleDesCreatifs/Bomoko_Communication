@@ -5,7 +5,7 @@
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Références</li></ol></nav></div></div>
   <div id="hs6" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1550305080-4e029753abcf-1400.webp') }}" srcset="{{ asset('assets/img/photos/1550305080-4e029753abcf-800.webp') }} 800w, {{ asset('assets/img/photos/1550305080-4e029753abcf-1400.webp') }} 1400w, {{ asset('assets/img/photos/1550305080-4e029753abcf-2000.webp') }} 2000w" sizes="100vw" alt="Public d'un événement" fetchpriority="high" decoding="sync"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-references-public-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-references-public-1873.webp') }}" srcset="{{ asset('assets/img/visuels/cover-references-public-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-references-public-1873.webp') }} 1873w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Public souriant qui applaudit lors d'un événement" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Références</span>
     <h1 class="anim a2">Ce que nous avons <span class="gold">accompli ensemble</span>.</h1>
@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }}" srcset="{{ asset('assets/img/photos/1776039325163-f45315a484f3-800.webp') }} 800w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-1400.webp') }} 1400w, {{ asset('assets/img/photos/1776039325163-f45315a484f3-2000.webp') }} 2000w" sizes="100vw" alt="Table ronde avec des intervenants" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-references-institutions-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-references-institutions-1873.webp') }}" srcset="{{ asset('assets/img/visuels/cover-references-institutions-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-references-institutions-1873.webp') }} 1873w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Responsable institutionnel à la tribune, filmé par un caméraman" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Institutions publiques</span>
     <h2 class="hs-title anim a2">Ministères, douanes, <span class="gold">administrations</span>.</h2>
@@ -23,7 +23,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1509099342178-e323b1717dba-1400.webp') }}" srcset="{{ asset('assets/img/photos/1509099342178-e323b1717dba-800.webp') }} 800w, {{ asset('assets/img/photos/1509099342178-e323b1717dba-1400.webp') }} 1400w, {{ asset('assets/img/photos/1509099342178-e323b1717dba-2000.webp') }} 2000w" sizes="100vw" alt="Agricultrice au travail dans un champ" loading="lazy" decoding="async"></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-references-cooperation-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-references-cooperation-1872.webp') }}" srcset="{{ asset('assets/img/visuels/cover-references-cooperation-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-references-cooperation-1872.webp') }} 1872w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Journaliste radio recueillant le témoignage d'une habitante au village" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Coopération</span>
     <h2 class="hs-title anim a2">Aux côtés de la <span class="gold">coopération internationale</span>.</h2>
