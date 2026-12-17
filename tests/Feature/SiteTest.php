@@ -118,8 +118,10 @@ class SiteTest extends TestCase
 
         Mail::fake();
         $url = '/newsletter/desinscription/' . NewsletterSubscriber::first()->token;
-        $this->get($url)->assertOk();
-        $this->get($url)->assertOk();
+        $this->get($url)->assertOk()->assertSee('Confirmer ma désinscription');
+        Mail::assertNothingSent();                          // ouvrir le lien ne suffit pas
+        $this->post($url)->assertOk()->assertSee('Désinscription confirmée');
+        $this->post($url)->assertOk();
         $this->assertNotified($to, 'Désinscription de la newsletter : lecteur@example.com');
     }
 
@@ -280,5 +282,47 @@ class SiteTest extends TestCase
                 $this->get($url)->assertOk();
             }
         }
+    }
+
+    public function test_le_visiteur_recoit_une_copie_de_sa_demande(): void
+    {
+        Mail::fake();
+        $copies = fn () => Mail::sent(\App\Mail\VisitorCopyMail::class);
+        $form = fn (array $x = []) => $x + ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => "Un projet <b>à Bouaké</b>.", 'budget' => '5 – 20 M FCFA', 'consent' => 1, 'shown_at' => encrypt(time() - 30)];
+
+        $this->postJson('/contact', $form())->assertOk();
+        $mail = $copies()->first();
+        $this->assertTrue($mail->hasTo('awa@example.ci') && $mail->hasReplyTo(setting('notify_email')));
+        $mail->assertSeeInHtml('Un projet &lt;b&gt;à Bouaké', false);
+        $mail->assertSeeInHtml('5 – 20 M FCFA');
+        $mail->assertSeeInText('Un projet <b>à Bouaké</b>.');
+
+        // Lien dans le message : accusé de réception, sans recopier le texte
+        $this->postJson('/contact', $form(['email' => 'cible@example.com', 'message' => 'Achetez sur www.spam-exemple.top']))->assertOk();
+        $this->assertCount(2, $copies());
+        $copies()->last()->assertDontSeeInHtml('spam-exemple');
+
+        // Robots : formulaire envoyé aussitôt, ou sans heure d'affichage
+        $this->postJson('/contact', $form(['email' => 'b1@example.com', 'shown_at' => encrypt(time())]))->assertOk();
+        $this->postJson('/contact', $form(['email' => 'b2@example.com', 'shown_at' => 'faux']))->assertOk();
+        $this->assertCount(2, $copies());
+        $this->assertSame(4, ContactMessage::count());      // rien n'est perdu
+
+        // Trois e-mails par adresse et par jour au plus
+        $this->travel(2)->minutes();
+        foreach (range(1, 4) as $i) {
+            $this->postJson('/contact', $form())->assertOk();
+        }
+        $this->assertCount(4, $copies());
+    }
+
+    public function test_l_abonne_recoit_une_confirmation_avec_lien_de_desinscription(): void
+    {
+        Mail::fake();
+        $this->get('/')->assertSee('name="shown_at"', false);
+        $this->postJson('/newsletter', ['email' => 'lecteur@example.com', 'shown_at' => encrypt(time() - 30)])->assertOk();
+        $mail = Mail::sent(\App\Mail\VisitorCopyMail::class)->first();
+        $this->assertTrue($mail->hasTo('lecteur@example.com'));
+        $mail->assertSeeInHtml('/newsletter/desinscription/' . NewsletterSubscriber::first()->token, false);
     }
 }

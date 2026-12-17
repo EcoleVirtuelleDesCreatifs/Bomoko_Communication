@@ -92,6 +92,7 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 
 - Chaque action d'un visiteur prévient les administrateurs : demande de contact, inscription à la newsletter, désinscription.
 - Destinataires : tous les comptes **Administrateur** actifs (menu Utilisateurs) et l'« E-mail de réception des demandes » (Paramètres › Coordonnées). Les rédacteurs ne reçoivent rien.
+- Le visiteur reçoit un accusé de réception avec la copie de sa demande, ou la confirmation de son inscription à la newsletter (avec lien de désinscription). Contre les robots : pas d'envoi si le formulaire est rempli en moins de 2 secondes, 3 e-mails par adresse et par jour au plus, et texte non recopié s'il contient un lien (`app/Support/VisitorNotifier.php`). La demande reste toujours enregistrée.
 - Aucune file d'attente ni tâche cron : l'e-mail part juste après la réponse au visiteur.
 - En production, `.env` doit contenir `MAIL_MAILER=smtp`, les accès de la boîte et `MAIL_FROM_ADDRESS` = cette même boîte, puis `php artisan config:cache`.
 - Vérification : `php artisan bomoko:test-mail` envoie un e-mail d'essai à chaque destinataire et affiche l'erreur en cas d'échec. Les échecs d'envoi sont notés dans `storage/logs/laravel.log`.

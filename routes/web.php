@@ -25,7 +25,8 @@ Route::get('/analyses/{article:slug}', [ArticleController::class, 'show'])->name
 
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,1,contact')->name('contact.store');
 Route::post('/newsletter', [ContactController::class, 'subscribe'])->middleware('throttle:6,1,newsletter')->name('newsletter.subscribe');
-Route::get('/newsletter/desinscription/{token}', [ContactController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+Route::get('/newsletter/desinscription/{token}', [ContactController::class, 'confirmUnsubscribe'])->name('newsletter.unsubscribe');
+Route::post('/newsletter/desinscription/{token}', [ContactController::class, 'unsubscribe'])->middleware('throttle:10,1,desinscription')->name('newsletter.unsubscribe.confirm');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
 use App\Support\AdminNotifier;
+use App\Support\VisitorNotifier;
 use Illuminate\Http\Request;
 
 class ContactController extends Controller
@@ -34,6 +35,7 @@ class ContactController extends Controller
         $msg = ContactMessage::create($data + ['ip' => $request->ip(), 'user_agent' => substr((string) $request->userAgent(), 0, 250)]);
 
         AdminNotifier::contact($msg);
+        VisitorNotifier::contact($msg, $request);
 
         if ($request->expectsJson()) {
             return response()->json(['message' => 'Merci, message reçu.']);
@@ -52,9 +54,17 @@ class ContactController extends Controller
         $sub->fill(['status' => 'active', 'unsubscribed_at' => null, 'source' => $sub->source ?: ($data['source'] ?? null)])->save();
         if (!$already) {
             AdminNotifier::newsletter($sub, true);
+            VisitorNotifier::subscribed($sub, $request);
         }
         $message = $already ? 'Vous êtes déjà inscrit·e, merci !' : 'Merci, inscription confirmée.';
         return $request->expectsJson() ? response()->json(['message' => $message]) : back()->with('status', $message);
+    }
+
+    /** Page de confirmation : certaines messageries ouvrent les liens toutes seules, l'ouverture ne doit désinscrire personne. */
+    public function confirmUnsubscribe(string $token)
+    {
+        $sub = NewsletterSubscriber::where('token', $token)->firstOrFail();
+        return $this->unsubscribePage($sub->status === 'unsubscribed', $token);
     }
 
     public function unsubscribe(string $token)
@@ -64,6 +74,12 @@ class ContactController extends Controller
             $sub->update(['status' => 'unsubscribed', 'unsubscribed_at' => now()]);
             AdminNotifier::newsletter($sub, false);
         }
-        return response()->view('pages.unsubscribed', ['seo' => \App\Support\Seo\SeoMeta::make('Désinscription confirmée', 'Votre adresse a été retirée de la newsletter BOMOKO.')->crumbs([['Newsletter', null]])]);
+        return $this->unsubscribePage(true, $token);
+    }
+
+    private function unsubscribePage(bool $done, string $token)
+    {
+        $seo = $done ? ['Désinscription confirmée', 'Votre adresse a été retirée de la newsletter BOMOKO.'] : ['Se désinscrire de la newsletter', 'Confirmez votre désinscription de la newsletter BOMOKO.'];
+        return response()->view('pages.unsubscribed', ['done' => $done, 'token' => $token, 'seo' => \App\Support\Seo\SeoMeta::make(...$seo)->crumbs([['Newsletter', null]])]);
     }
 }
