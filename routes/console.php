@@ -24,7 +24,7 @@ Artisan::command('bomoko:test-mail', function () {
         return 1;
     }
     $failed = 0;
-    foreach (AdminNotifier::recipients() as $to) {
+    foreach (array_unique([...AdminNotifier::recipients(), AdminNotifier::NEWSLETTER_EMAIL]) as $to) {
         try {
             Mail::to($to)->send(AdminNotifier::testMail());
             $this->info("Accepté pour {$to}");

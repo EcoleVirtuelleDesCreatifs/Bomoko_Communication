@@ -15,7 +15,10 @@ use Illuminate\Support\Facades\Mail;
  */
 class AdminNotifier
 {
-    /** Administrateurs actifs + adresse « E-mail de réception des demandes » des paramètres, sans doublon. */
+    /** Seule adresse prévenue des inscriptions et désinscriptions à la newsletter. */
+    public const NEWSLETTER_EMAIL = 'info@bomoko-africa.com';
+
+    /** Demandes de contact : administrateurs actifs + adresse « E-mail de réception des demandes » des paramètres, sans doublon. */
     public static function recipients(): array
     {
         return User::where('role', 'admin')->where('is_active', true)->orderBy('id')->pluck('email')
@@ -25,7 +28,7 @@ class AdminNotifier
 
     public static function contact(ContactMessage $msg): void
     {
-        self::send(new VisitorRequestMail(
+        self::send(self::recipients(), new VisitorRequestMail(
             subjectLine: 'Nouvelle demande de ' . $msg->name,
             heading: 'Nouvelle demande de contact',
             groups: [
@@ -54,7 +57,7 @@ class AdminNotifier
 
     public static function newsletter(NewsletterSubscriber $sub, bool $subscribed): void
     {
-        self::send(new VisitorRequestMail(
+        self::send([self::NEWSLETTER_EMAIL], new VisitorRequestMail(
             subjectLine: ($subscribed ? 'Nouvelle inscription à la newsletter : ' : 'Désinscription de la newsletter : ') . $sub->email,
             heading: $subscribed ? 'Nouvelle inscription à la newsletter' : 'Désinscription de la newsletter',
             groups: ['Abonné' => ['E-mail' => $sub->email, 'Formulaire' => ['footer' => 'Pied de page', 'analyses' => 'Page Analyses'][$sub->source] ?? $sub->source]],
@@ -72,15 +75,15 @@ class AdminNotifier
             groups: [],
             url: route('admin.dashboard'),
             button: 'Ouvrir le tableau de bord',
-            intro: 'Cet essai confirme que le site BOMOKO peut vous écrire. Vous recevrez un e-mail de ce type à chaque demande de contact, inscription ou désinscription à la newsletter.',
+            intro: 'Cet essai confirme que le site BOMOKO peut vous écrire. Les demandes de contact arrivent chez tous les administrateurs ; les mouvements de la newsletter, uniquement sur ' . self::NEWSLETTER_EMAIL . '.',
         );
     }
 
     /** Un e-mail par destinataire : une adresse refusée n'empêche pas les autres d'être prévenus. */
-    private static function send(VisitorRequestMail $mail): void
+    private static function send(array $recipients, VisitorRequestMail $mail): void
     {
-        defer(function () use ($mail) {
-            foreach (self::recipients() as $to) {
+        defer(function () use ($recipients, $mail) {
+            foreach ($recipients as $to) {
                 try {
                     Mail::to($to)->send(clone $mail);
                 } catch (\Throwable $e) {

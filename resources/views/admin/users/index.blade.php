@@ -7,7 +7,7 @@
   <div class="small mt-1">{{ $inv['reason'] ?? '' }}</div>
   <input class="form-control mt-2" value="{{ $inv['url'] }}" readonly aria-label="Lien d'invitation"></div>
 @endif
-<p class="text-muted"><strong>Administrateur</strong> : accès complet, et un e-mail à chaque demande reçue sur le site. <strong>Rédacteur</strong> : analyses, références, équipe, demandes, newsletter et SEO des pages (sans paramètres, redirections ni utilisateurs).</p>
+<p class="text-muted"><strong>Administrateur</strong> : accès complet, et un e-mail à chaque demande de contact reçue sur le site. <strong>Rédacteur</strong> : analyses, références, équipe, demandes, newsletter et SEO des pages (sans paramètres, redirections ni utilisateurs).</p>
 <div class="table-a"><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Dernière connexion</th><th>Actif</th><th></th></tr></thead><tbody>
 @foreach($users as $u)
   <tr><td class="fw-semibold">{{ $u->name }}</td><td>{{ $u->email }}</td><td>{{ \App\Models\User::ROLES[$u->role] ?? $u->role }}</td><td class="small text-muted">{{ $u->last_login_at?->diffForHumans() ?? 'jamais' }}</td><td>{!! $u->is_active ? '<i class="bi bi-check-lg text-success"></i>' : '<span class="st st-spam">Désactivé</span>' !!}</td>

@@ -90,8 +90,8 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 
 ## 4 ter. Notifications par e-mail
 
-- Chaque action d'un visiteur prévient les administrateurs : demande de contact, inscription à la newsletter, désinscription.
-- Destinataires : tous les comptes **Administrateur** actifs (menu Utilisateurs) et l'« E-mail de réception des demandes » (Paramètres › Coordonnées). Les rédacteurs ne reçoivent rien.
+- Demandes de contact : envoyées à tous les comptes **Administrateur** actifs (menu Utilisateurs) et à l'« E-mail de réception des demandes » (Paramètres › Coordonnées). Les rédacteurs ne reçoivent rien.
+- Newsletter (inscriptions et désinscriptions) : envoyées uniquement à info@bomoko-africa.com (`AdminNotifier::NEWSLETTER_EMAIL`).
 - Le visiteur reçoit un accusé de réception avec la copie de sa demande, ou la confirmation de son inscription à la newsletter (avec lien de désinscription). Contre les robots : pas d'envoi si le formulaire est rempli en moins de 2 secondes, 3 e-mails par adresse et par jour au plus, et texte non recopié s'il contient un lien (`app/Support/VisitorNotifier.php`). La demande reste toujours enregistrée.
 - Aucune file d'attente ni tâche cron : l'e-mail part juste après la réponse au visiteur.
 - En production, `.env` doit contenir `MAIL_MAILER=smtp`, les accès de la boîte et `MAIL_FROM_ADDRESS` = cette même boîte, puis `php artisan config:cache`.

@@ -108,9 +108,10 @@ class SiteTest extends TestCase
         \App\Support\AdminNotifier::testMail()->assertSeeInHtml('Les notifications fonctionnent');
     }
 
-    public function test_la_newsletter_previent_les_administrateurs_une_seule_fois(): void
+    public function test_la_newsletter_previent_uniquement_l_adresse_info(): void
     {
-        $to = $this->notifiedAddresses();
+        $this->notifiedAddresses();      // des administrateurs existent : ils ne doivent rien recevoir
+        $to = ['info@bomoko-africa.com'];
         Mail::fake();
         $this->postJson('/newsletter', ['email' => 'lecteur@example.com'])->assertOk();
         $this->postJson('/newsletter', ['email' => 'lecteur@example.com'])->assertOk();
