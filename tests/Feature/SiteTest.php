@@ -326,4 +326,26 @@ class SiteTest extends TestCase
         $this->assertTrue($mail->hasTo('lecteur@example.com'));
         $mail->assertSeeInHtml('/newsletter/desinscription/' . NewsletterSubscriber::first()->token, false);
     }
+
+    public function test_remise_a_zero_des_statistiques(): void
+    {
+        $article = Article::first();
+        $updated = $article->updated_at;
+        $this->withHeader('User-Agent', 'Googlebot/2.1')->get($article->url())->assertOk();
+        $this->assertSame(0, (int) $article->fresh()->views);      // un robot n'est pas un lecteur
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (iPhone)')->get($article->url())->assertOk();
+        $this->assertSame(1, (int) $article->fresh()->views);
+        $this->assertSame(1, \App\Models\PageView::count());
+        ContactMessage::create(['name' => 'Awa', 'email' => 'x@example.com', 'message' => 'Bonjour']);
+
+        $editor = User::create(['name' => 'Rédac', 'email' => 'redac@example.com', 'password' => 'motdepasse123', 'role' => 'editor']);
+        $this->actingAs($editor)->delete('/admin/statistiques')->assertForbidden();
+        $this->flushSession();
+        $this->actingAs(User::where('role', 'admin')->first())->get('/admin/statistiques')->assertOk()->assertSee('Remettre à zéro');
+        $this->delete('/admin/statistiques')->assertRedirect('/admin/statistiques');
+        $this->assertSame(0, \App\Models\PageView::count());
+        $this->assertSame(0, (int) $article->fresh()->views);
+        $this->assertEquals($updated, $article->fresh()->updated_at);
+        $this->assertSame(1, ContactMessage::count());
+    }
 }

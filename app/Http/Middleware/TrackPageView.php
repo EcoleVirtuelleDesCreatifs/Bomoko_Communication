@@ -15,6 +15,11 @@ class TrackPageView
 {
     private const BOTS = '/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|preview|monitor|lighthouse|headless|curl|wget|python|axios|semrush|ahrefs/i';
 
+    public static function isBot(Request $request): bool
+    {
+        return (bool) preg_match(self::BOTS, (string) $request->userAgent());
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         return $next($request);
@@ -26,7 +31,7 @@ class TrackPageView
             if (!$request->isMethod('GET') || $response->getStatusCode() !== 200 || $request->ajax()
                 || $request->is('admin', 'admin/*', 'sitemap.xml', 'robots.txt', 'feed', 'up', 'newsletter/*')
                 || !str_contains((string) $response->headers->get('Content-Type'), 'text/html')
-                || preg_match(self::BOTS, (string) $request->userAgent())
+                || self::isBot($request)
                 || $request->user()) {
                 return;
             }

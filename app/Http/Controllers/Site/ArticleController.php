@@ -63,8 +63,8 @@ class ArticleController extends Controller
     {
         $preview = $request->user() !== null;
         abort_unless($article->isLive() || $preview, 404);
-        if ($article->isLive() && !$preview) {
-            Article::whereKey($article->id)->increment('views');
+        if ($article->isLive() && !$preview && !\App\Http\Middleware\TrackPageView::isBot($request)) {
+            Article::whereKey($article->id)->toBase()->increment('views');     // une lecture ne change pas la date de mise à jour
         }
         $article->load('category');
 

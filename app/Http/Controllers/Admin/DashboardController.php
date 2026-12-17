@@ -69,6 +69,14 @@ class DashboardController extends Controller
         return view('admin.stats', compact('days', 'chart', 'totals', 'pages', 'refs', 'utm', 'devices', 'topArticles'));
     }
 
+    /** Remet à zéro les visites et les lectures des analyses. Demandes, abonnés et erreurs 404 ne sont pas touchés. */
+    public function resetStats()
+    {
+        PageView::query()->delete();
+        DB::table('articles')->update(['views' => 0]);      // sans modifier la date de mise à jour des analyses
+        return redirect()->route('admin.stats')->with('status', 'Statistiques remises à zéro.');
+    }
+
     private function daily(int $days): array
     {
         $from = now()->subDays($days - 1)->startOfDay();
