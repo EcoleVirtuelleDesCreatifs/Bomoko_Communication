@@ -30,7 +30,7 @@
 <h2>Éditeur du site</h2><p>{{ $editeur }}.<br>Siège social : {{ setting('address') }}, Abidjan, Côte d'Ivoire.<br>@if(has_phone())Téléphone : {{ setting('phone_display') }} · @endif E-mail : {{ setting('email') }}</p>
 @if(setting('publication_director'))<h2>Directeur de la publication</h2><p>{{ setting('publication_director') }}</p>@endif
 @if(setting('host_info'))<h2>Hébergement</h2><p>{{ setting('host_info') }}</p>@endif
-<h2>Propriété intellectuelle</h2><p>L'ensemble des contenus de ce site (textes, logos, visuels, vidéos) est la propriété de BOMOKO ou de ses clients et partenaires, et ne peut être reproduit sans autorisation écrite préalable. Les logos clients sont publiés avec leur accord.</p>
+<h2>Propriété intellectuelle</h2><p>L'ensemble des contenus de ce site (textes, logos, visuels, vidéos) est la propriété de BOMOKO ou de ses clients et partenaires, et ne peut être reproduit sans autorisation écrite préalable. Par discrétion, les noms et logos de nos clients ne sont pas publiés sur ce site.</p>
 <h2>Crédits</h2><p>Conception et réalisation : BOMOKO. Photographies : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> et auteurs crédités dans chaque article.</p>
 <h2>Responsabilité</h2><p>BOMOKO s'efforce de fournir des informations exactes et à jour, sans pouvoir garantir l'absence d'erreurs. Les liens vers des sites tiers n'engagent pas sa responsabilité.</p>
 </div></div></section>

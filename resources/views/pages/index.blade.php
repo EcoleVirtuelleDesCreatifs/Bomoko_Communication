@@ -62,7 +62,7 @@
       <p class="rv d2">Nous construisons des stratégies de communication à forte dimension éditoriale, grâce à une connaissance profonde des besoins de nos clients, pour tous ceux qui souhaitent rayonner en Afrique francophone et au-delà.</p>
       <a href="{{ route('agence') }}" class="link-arrow rv d3">Découvrir l'agence <i class="bi bi-arrow-right"></i></a>
     </div>
-    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="988" height="1592" src="{{ asset('assets/img/visuels/mission-portrait-988.webp') }}" srcset="{{ asset('assets/img/visuels/mission-portrait-600.webp') }} 600w, {{ asset('assets/img/visuels/mission-portrait-760.webp') }} 760w, {{ asset('assets/img/visuels/mission-portrait-988.webp') }} 988w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : portrait coloré aux lunettes" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="988" height="1592" src="{{ asset('assets/img/visuels/mission-oeuvre-988.webp') }}" srcset="{{ asset('assets/img/visuels/mission-oeuvre-600.webp') }} 600w, {{ asset('assets/img/visuels/mission-oeuvre-760.webp') }} 760w, {{ asset('assets/img/visuels/mission-oeuvre-988.webp') }} 988w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : portrait coloré aux lunettes" loading="lazy" decoding="async"></div></figure></div>
   </div></div>
 </section>
 

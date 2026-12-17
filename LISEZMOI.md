@@ -85,6 +85,7 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 - Connexion : 5 échecs par compte et par IP (15 min), 30 par compte (1 h) ; un compte désactivé ou dont le mot de passe change est déconnecté partout.
 - Articles nettoyés par liste blanche (`app/Support/HtmlCleaner.php`), images réencodées, exports CSV protégés contre les formules.
 - `APP_URL` doit être l'adresse officielle en https : elle fixe les adresses canoniques et le sitemap.
+- Données personnelles : ni adresse IP ni navigateur enregistrés avec les demandes ; demandes supprimées automatiquement 3 ans après leur dernière modification (`ContactMessage::purgeExpired`, une fois par jour à la première visite, sans tâche cron).
 - `TRUSTED_PROXIES` : à renseigner seulement derrière Cloudflare ou un répartiteur.
 - Mises à jour : `composer audit` puis `composer update`, au moins une fois par mois.
 
@@ -118,7 +119,7 @@ database/seeders              contenus de départ (plaquette 2025, 21 référenc
 - Contenus de démonstration et essais : `php artisan bomoko:nettoyer` retire la démonstration, puis liste les demandes et inscriptions pour choisir celles à supprimer.
 - Photos de l'agence à la place des photos Unsplash provisoires (couvertures d'analyses : champ « Image de couverture »).
 - Licence web des polices Bizmo / Aktiv Grotesk (Montserrat et Source Sans 3 en attendant).
-- Version anglaise (bouton EN désactivé).
+- Version anglaise (sélecteur FR / EN masqué dans `partials/navbar.blade.php`).
 
 ## Optimisations (décembre 2026)
 

@@ -26,4 +26,5 @@
   @endforelse
   </tbody></table></div></div>
 <div class="mt-3">{{ $messages->links() }}</div>
+<p class="small text-muted mt-2">Une demande est supprimée automatiquement {{ \App\Models\ContactMessage::RETENTION_YEARS }} ans après sa dernière modification (statut ou note), comme l'annonce la politique de confidentialité.</p>
 @endsection

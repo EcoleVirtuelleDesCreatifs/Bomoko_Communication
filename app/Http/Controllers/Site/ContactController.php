@@ -32,7 +32,7 @@ class ContactController extends Controller
             'message' => 'description du besoin', 'name' => 'nom', 'email' => 'e-mail', 'consent' => 'accord de recontact',
         ]);
         unset($data['consent']);
-        $msg = ContactMessage::create($data + ['ip' => $request->ip(), 'user_agent' => substr((string) $request->userAgent(), 0, 250)]);
+        $msg = ContactMessage::create($data);
 
         AdminNotifier::contact($msg);
         VisitorNotifier::contact($msg, $request);

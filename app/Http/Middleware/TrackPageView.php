@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ContactMessage;
 use App\Models\PageView;
 use Closure;
 use Illuminate\Http\Request;
@@ -27,6 +28,10 @@ class TrackPageView
 
     public function terminate(Request $request, Response $response): void
     {
+        try {
+            ContactMessage::purgeExpired();     // après l'envoi de la page : le visiteur n'attend pas
+        } catch (\Throwable) {
+        }
         try {
             if (!$request->isMethod('GET') || $response->getStatusCode() !== 200 || $request->ajax()
                 || $request->is('admin', 'admin/*', 'sitemap.xml', 'robots.txt', 'feed', 'up', 'newsletter/*')

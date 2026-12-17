@@ -49,7 +49,7 @@
 
 <section class="section" id="mission">
   <div class="container"><div class="row g-4 g-lg-5 align-items-center">
-    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="988" height="1592" src="{{ asset('assets/img/visuels/mission-portrait-988.webp') }}" srcset="{{ asset('assets/img/visuels/mission-portrait-600.webp') }} 600w, {{ asset('assets/img/visuels/mission-portrait-760.webp') }} 760w, {{ asset('assets/img/visuels/mission-portrait-988.webp') }} 988w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : portrait coloré aux lunettes" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="988" height="1592" src="{{ asset('assets/img/visuels/mission-oeuvre-988.webp') }}" srcset="{{ asset('assets/img/visuels/mission-oeuvre-600.webp') }} 600w, {{ asset('assets/img/visuels/mission-oeuvre-760.webp') }} 760w, {{ asset('assets/img/visuels/mission-oeuvre-988.webp') }} 988w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : portrait coloré aux lunettes" loading="lazy" decoding="async"></div></figure></div>
     <div class="col-lg-7">
       <span class="ghost-word" aria-hidden="true" data-w="Mission"></span>
       <span class="kicker rv">Notre mission</span>

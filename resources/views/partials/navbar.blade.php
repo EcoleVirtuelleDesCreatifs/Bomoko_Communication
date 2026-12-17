@@ -8,7 +8,7 @@
   <div class="container">
     <a class="logo" href="{{ route('home') }}" title="Retour à l'accueil"><img src="{{ asset('assets/img/logo/bomoko-logo-blanc.svg') }}" alt="BOMOKO" width="160" height="33"></a>
     <div class="d-flex align-items-center gap-2 order-lg-3">
-      <div class="lang" role="group" aria-label="Langue"><span class="on" aria-current="true">FR</span><span class="off" title="English version in preparation" aria-disabled="true">EN</span></div>
+      {{-- Sélecteur de langue retiré en attendant la version anglaise (styles .lang conservés dans bomoko.css) --}}
       <a class="btn btn-or btn-sm px-3 py-2 d-none d-sm-inline-block" href="{{ route('contact') }}">Contact</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><span class="burger" aria-hidden="true"></span></button>
     </div>

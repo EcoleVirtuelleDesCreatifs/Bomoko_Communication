@@ -338,4 +338,29 @@ class SiteTest extends TestCase
         $this->assertSame(1, \App\Models\PageView::count());
         $this->assertEquals($updated, $article->fresh()->updated_at);     // une lecture n'est pas une mise à jour
     }
+
+    public function test_donnees_personnelles_et_coherence_des_pages(): void
+    {
+        $this->postJson('/contact', ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => 'Un projet.', 'consent' => 1])->assertOk();
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('contact_messages', 'ip'));
+        $this->get('/confidentialite')->assertSee('puis suppression automatique');
+        $this->get('/mentions-legales')->assertDontSee('publiés avec leur accord')->assertSee('ne sont pas publiés sur ce site');
+        $this->get('/')->assertDontSee('class="lang"', false)->assertSee('mission-oeuvre-988.webp', false);
+        foreach ([600, 760, 988] as $w) {
+            $this->assertFileExists(public_path("assets/img/visuels/mission-oeuvre-{$w}.webp"));
+        }
+    }
+
+    public function test_les_demandes_sont_supprimees_apres_trois_ans(): void
+    {
+        $old = ContactMessage::create(['name' => 'Ancienne', 'email' => 'x@example.com', 'message' => 'Bonjour']);
+        $followed = ContactMessage::create(['name' => 'Suivie', 'email' => 'x@example.com', 'message' => 'Bonjour']);
+        $this->travel(2)->years();
+        $followed->update(['notes' => 'Relance']);          // un échange repousse l'échéance
+        $this->get('/')->assertOk();
+        $this->assertSame(2, ContactMessage::count());
+        $this->travel(13)->months();
+        $this->get('/')->assertOk();
+        $this->assertSame(['Suivie'], ContactMessage::pluck('name')->all());
+    }
 }
