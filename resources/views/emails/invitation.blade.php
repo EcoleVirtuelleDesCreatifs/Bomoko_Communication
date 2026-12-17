@@ -10,7 +10,7 @@
       <p style="margin:0 0 16px">{{ $by }} vous a ouvert un accès au tableau de bord du site BOMOKO, avec le rôle {{ \App\Models\User::ROLES[$user->role] ?? $user->role }}.</p>
       <p style="margin:0 0 24px">Il vous reste à choisir votre mot de passe. Votre identifiant est {{ $user->email }}.</p>
       <p style="margin:0 0 24px"><a href="{{ $url }}" style="display:inline-block;background:#3A2218;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px">Choisir mon mot de passe</a></p>
-      <p style="margin:0;font-size:14px;color:#6B5E55">Ce lien est personnel, valable 3 jours et utilisable une seule fois. Si vous n'attendiez pas cette invitation, ignorez cet e-mail.</p>
+      <p style="margin:0;font-size:14px;color:#6B5E55">Ce lien est personnel, valable 7 jours et utilisable une seule fois. Si vous n'attendiez pas cette invitation, ignorez cet e-mail.</p>
     </td></tr>
   </table>
 </td></tr></table>

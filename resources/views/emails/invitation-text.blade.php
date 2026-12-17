@@ -6,4 +6,4 @@ Il vous reste à choisir votre mot de passe. Votre identifiant est {!! $user->em
 
 Choisir mon mot de passe : {!! $url !!}
 
-Ce lien est personnel, valable 3 jours et utilisable une seule fois. Si vous n'attendiez pas cette invitation, ignorez cet e-mail.
+Ce lien est personnel, valable 7 jours et utilisable une seule fois. Si vous n'attendiez pas cette invitation, ignorez cet e-mail.

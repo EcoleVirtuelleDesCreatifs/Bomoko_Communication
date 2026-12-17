@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
-/** Invitation d'un utilisateur : lien personnel, valable 3 jours et une seule fois, pour choisir son mot de passe. */
+/** Invitation d'un utilisateur : lien personnel, valable 7 jours et une seule fois, pour choisir son mot de passe. */
 class InvitationController extends Controller
 {
     /** Envoie l'invitation ; si l'e-mail ne peut pas partir, le lien est donné à l'administrateur pour le transmettre. */
@@ -22,17 +22,19 @@ class InvitationController extends Controller
         $url = route('admin.invitation', [$user, Password::broker('invitations')->createToken($user)]);
         $back = redirect()->route('admin.utilisateurs.index');
         $sent = config('mail.default') !== 'log';       // « log » : aucun e-mail ne part réellement
+        $reason = "L'envoi d'e-mails n'est pas configuré sur le serveur (MAIL_MAILER=log dans .env).";
         if ($sent) {
             try {
                 Mail::to($user->email)->send(new InvitationMail($user, $url, $by));
             } catch (\Throwable $e) {
                 Log::error("Invitation non envoyée à {$user->email} : " . $e->getMessage());
                 $sent = false;
+                $reason = 'Réponse de la messagerie : ' . Str::limit($e->getMessage(), 300);
             }
         }
         return $sent
             ? $back->with('status', "Invitation envoyée à {$user->email}.")
-            : $back->with('invitation', ['email' => $user->email, 'url' => $url]);
+            : $back->with('invitation', ['email' => $user->email, 'url' => $url, 'reason' => $reason]);
     }
 
     public function resend(Request $request, User $user)

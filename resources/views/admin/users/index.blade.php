@@ -3,7 +3,8 @@
 @section('actions')<a href="{{ route('admin.utilisateurs.create') }}" class="btn btn-sm btn-brun"><i class="bi bi-plus-lg me-1"></i>Nouvel utilisateur</a>@endsection
 @section('content')
 @if($inv = session('invitation'))
-<div class="alert alert-warning"><strong>L'e-mail d'invitation n'a pas pu partir.</strong> Transmettez vous-même ce lien à {{ $inv['email'] }} : il est personnel, valable 3 jours et utilisable une seule fois.
+<div class="alert alert-warning"><strong>L'e-mail d'invitation n'a pas pu partir.</strong> Transmettez vous-même ce lien à {{ $inv['email'] }} : il est personnel, valable 7 jours et utilisable une seule fois.
+  <div class="small mt-1">{{ $inv['reason'] ?? '' }}</div>
   <input class="form-control mt-2" value="{{ $inv['url'] }}" readonly aria-label="Lien d'invitation"></div>
 @endif
 <p class="text-muted"><strong>Administrateur</strong> : accès complet, et un e-mail à chaque demande reçue sur le site. <strong>Rédacteur</strong> : analyses, références, équipe, demandes, newsletter et SEO des pages (sans paramètres, redirections ni utilisateurs).</p>

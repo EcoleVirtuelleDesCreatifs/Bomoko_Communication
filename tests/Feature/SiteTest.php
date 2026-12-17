@@ -206,13 +206,15 @@ class SiteTest extends TestCase
         config(['mail.default' => 'log']);
         $this->actingAs($admin)->post('/admin/utilisateurs', ['name' => 'Awa', 'email' => 'awa@example.com', 'role' => 'editor', 'is_active' => 1]);
         $url = session('invitation')['url'];
-        $this->get('/admin/utilisateurs')->assertSee($url);
+        $this->get('/admin/utilisateurs')->assertSee($url)->assertSee('MAIL_MAILER=log');
         $this->get($url)->assertSee('Bienvenue Awa');
         $user = User::where('email', 'awa@example.com')->first();
         $user->update(['is_active' => false]);
         $this->get($url)->assertSee('plus valable');
         $user->update(['is_active' => true]);
-        $this->travel(4)->days();
+        $this->travel(6)->days();
+        $this->get($url)->assertSee('Bienvenue Awa');
+        $this->travel(2)->days();
         $this->get($url)->assertSee('plus valable');
 
         $this->flushSession();
