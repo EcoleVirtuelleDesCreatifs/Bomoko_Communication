@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Mail\VisitorRequestMail;
 use App\Models\Article;
 use App\Models\ContactMessage;
+use App\Models\NewsletterSubscriber;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class SiteTest extends TestCase
@@ -66,5 +70,63 @@ class SiteTest extends TestCase
         $this->get('/agence')->assertOk()->assertSee('assets/img/og/agence.jpg', false);
         // Les chiffres clés sont présents dans le HTML, sans JavaScript
         $this->get('/')->assertOk()->assertSee('data-to="20">20<', false);
+    }
+
+    /** Deux administrateurs actifs, un désactivé, un rédacteur, et l'adresse des paramètres. */
+    private function notifiedAddresses(): array
+    {
+        foreach ([['a2@example.com', 'admin', true], ['off@example.com', 'admin', false], ['redac@example.com', 'editor', true]] as [$email, $role, $active]) {
+            User::create(['name' => $email, 'email' => $email, 'password' => 'motdepasse123', 'role' => $role, 'is_active' => $active]);
+        }
+        Setting::put(['notify_email' => 'A2@example.com']);   // doublon volontaire
+        return [User::where('role', 'admin')->first()->email, 'a2@example.com'];
+    }
+
+    private function assertNotified(array $to, string $subject): void
+    {
+        Mail::assertSentCount(count($to));
+        foreach ($to as $email) {
+            Mail::assertSent(VisitorRequestMail::class, fn ($m) => $m->hasTo($email) && $m->hasSubject('[Site BOMOKO] ' . $subject));
+        }
+    }
+
+    public function test_une_demande_previent_tous_les_administrateurs(): void
+    {
+        $to = $this->notifiedAddresses();
+        Mail::fake();
+        $this->postJson('/contact', ['name' => "Awa\nKoné", 'email' => 'awa@example.ci', 'message' => "Bonjour <b>gras</b>\nSuite", 'consent' => 1])->assertOk();
+        $this->assertNotified($to, 'Nouvelle demande de Awa Koné');
+        $mail = Mail::sent(VisitorRequestMail::class)->first();
+        $this->assertTrue($mail->hasReplyTo('awa@example.ci'));
+        $mail->assertSeeInHtml('&lt;b&gt;gras&lt;/b&gt;', false);
+        $mail->assertSeeInHtml('/admin/messages/' . ContactMessage::first()->id, false);
+        $mail->assertSeeInText('Bonjour <b>gras</b>');
+    }
+
+    public function test_la_newsletter_previent_les_administrateurs_une_seule_fois(): void
+    {
+        $to = $this->notifiedAddresses();
+        Mail::fake();
+        $this->postJson('/newsletter', ['email' => 'lecteur@example.com'])->assertOk();
+        $this->postJson('/newsletter', ['email' => 'lecteur@example.com'])->assertOk();
+        $this->assertNotified($to, 'Nouvelle inscription à la newsletter : lecteur@example.com');
+
+        Mail::fake();
+        $url = '/newsletter/desinscription/' . NewsletterSubscriber::first()->token;
+        $this->get($url)->assertOk();
+        $this->get($url)->assertOk();
+        $this->assertNotified($to, 'Désinscription de la newsletter : lecteur@example.com');
+    }
+
+    public function test_un_robot_ou_une_messagerie_en_panne_ne_gene_pas_le_site(): void
+    {
+        Mail::fake();
+        $this->postJson('/contact', ['website' => 'spam'])->assertOk();
+        Mail::assertNothingSent();
+
+        Mail::swap(new \Illuminate\Mail\MailManager($this->app));
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+        $this->postJson('/contact', ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => 'Un projet.', 'consent' => 1])->assertOk();
+        $this->assertSame(1, ContactMessage::count());
     }
 }

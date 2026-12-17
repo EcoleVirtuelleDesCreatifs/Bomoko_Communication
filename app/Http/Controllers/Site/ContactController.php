@@ -5,9 +5,8 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
+use App\Support\AdminNotifier;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
@@ -34,18 +33,7 @@ class ContactController extends Controller
         unset($data['consent']);
         $msg = ContactMessage::create($data + ['ip' => $request->ip(), 'user_agent' => substr((string) $request->userAgent(), 0, 250)]);
 
-        try {
-            $to = setting('notify_email') ?: setting('email');
-            Mail::raw(
-                "Nouvelle demande reçue sur le site BOMOKO\n\n"
-                . "Nom : {$msg->name}\nStructure : {$msg->organization} ({$msg->structureLabel()})\nE-mail : {$msg->email}\nTéléphone : {$msg->phone}\n"
-                . "Expertise : {$msg->expertise}\nBudget : {$msg->budget}\nÉchéance : {$msg->deadline}\n\n{$msg->message}\n\n"
-                . 'Voir dans le tableau de bord : ' . route('admin.messages.show', $msg),
-                fn ($m) => $m->to($to)->replyTo($msg->email, $msg->name)->subject('[Site BOMOKO] Nouvelle demande de ' . $msg->name)
-            );
-        } catch (\Throwable $e) {
-            Log::warning('Notification de contact non envoyée : ' . $e->getMessage());
-        }
+        AdminNotifier::contact($msg);
 
         if ($request->expectsJson()) {
             return response()->json(['message' => 'Merci, message reçu.']);
@@ -62,6 +50,9 @@ class ContactController extends Controller
         $sub = NewsletterSubscriber::firstOrNew(['email' => strtolower($data['email'])]);
         $already = $sub->exists && $sub->status === 'active';
         $sub->fill(['status' => 'active', 'unsubscribed_at' => null, 'source' => $sub->source ?: ($data['source'] ?? null)])->save();
+        if (!$already) {
+            AdminNotifier::newsletter($sub, true);
+        }
         $message = $already ? 'Vous êtes déjà inscrit·e, merci !' : 'Merci, inscription confirmée.';
         return $request->expectsJson() ? response()->json(['message' => $message]) : back()->with('status', $message);
     }
@@ -69,7 +60,10 @@ class ContactController extends Controller
     public function unsubscribe(string $token)
     {
         $sub = NewsletterSubscriber::where('token', $token)->firstOrFail();
-        $sub->update(['status' => 'unsubscribed', 'unsubscribed_at' => now()]);
+        if ($sub->status !== 'unsubscribed') {     // un second clic sur le lien ne renvoie pas d'e-mail
+            $sub->update(['status' => 'unsubscribed', 'unsubscribed_at' => now()]);
+            AdminNotifier::newsletter($sub, false);
+        }
         return response()->view('pages.unsubscribed', ['seo' => \App\Support\Seo\SeoMeta::make('Désinscription confirmée', 'Votre adresse a été retirée de la newsletter BOMOKO.')->crumbs([['Newsletter', null]])]);
     }
 }

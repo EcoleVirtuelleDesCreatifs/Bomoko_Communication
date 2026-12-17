@@ -25,7 +25,7 @@
         <div class="col-md-4"><x-admin.input name="phone_tel" label="Téléphone (format international)" :value="$s['phone_tel']" placeholder="+2250700000000" /></div>
         <div class="col-md-4"><x-admin.input name="whatsapp" label="Numéro WhatsApp" :value="$s['whatsapp']" placeholder="2250700000000" help="Chiffres uniquement, avec l'indicatif." /></div>
         <div class="col-md-6"><x-admin.input name="email" type="email" label="E-mail principal" :value="$s['email']" required /></div>
-        <div class="col-md-6"><x-admin.input name="notify_email" type="email" label="E-mail de réception des demandes" :value="$s['notify_email']" /></div>
+        <div class="col-md-6"><x-admin.input name="notify_email" type="email" label="E-mail de réception des demandes" :value="$s['notify_email']" help="Reçoit chaque demande, en plus de tous les administrateurs actifs (menu Utilisateurs)." /></div>
         <div class="col-md-6"><x-admin.input name="email_presse" type="email" label="E-mail presse et partenariats" :value="$s['email_presse']" /></div>
         <div class="col-md-6"><x-admin.input name="email_rh" type="email" label="E-mail candidatures" :value="$s['email_rh']" /></div>
         <div class="col-md-6"><x-admin.input name="address" label="Adresse" :value="$s['address']" /></div>
