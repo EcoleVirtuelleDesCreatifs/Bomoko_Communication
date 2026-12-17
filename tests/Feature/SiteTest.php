@@ -101,6 +101,11 @@ class SiteTest extends TestCase
         $mail->assertSeeInHtml('&lt;b&gt;gras&lt;/b&gt;', false);
         $mail->assertSeeInHtml('/admin/messages/' . ContactMessage::first()->id, false);
         $mail->assertSeeInText('Bonjour <b>gras</b>');
+        $mail->assertSeeInHtml('logo-bomoko-blanc.png', false);
+        $this->assertSame(['Répondre', 'Voir la demande'], array_column($mail->buttons, 0));
+        $this->postJson('/contact', ['name' => 'Awa', 'email' => 'awa@example.ci', 'phone' => '+225 07 00 00 00 00', 'message' => 'Un projet.', 'consent' => 1])->assertOk();
+        $this->assertContains(['WhatsApp', 'https://wa.me/2250700000000'], Mail::sent(VisitorRequestMail::class)->last()->buttons);
+        \App\Support\AdminNotifier::testMail()->assertSeeInHtml('Les notifications fonctionnent');
     }
 
     public function test_la_newsletter_previent_les_administrateurs_une_seule_fois(): void

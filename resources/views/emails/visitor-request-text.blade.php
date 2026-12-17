@@ -1,12 +1,19 @@
 {!! $heading !!}
-Reçu le {!! $receivedAt !!}
+{!! $receivedAt !!}
+@if($intro)
 
-@foreach($rows as $label => $value)
-{!! $label !!} : {!! $value !!}
-@endforeach
+{!! $intro !!}
+@endif
 @if($body)
 
 {!! $body !!}
 @endif
+@foreach($groups as $name => $rows)
+
+{!! mb_strtoupper($name) !!}
+@foreach($rows as $label => $value)
+{!! $label !!} : {!! $value !!}
+@endforeach
+@endforeach
 
 {!! $button !!} : {!! $url !!}

@@ -26,7 +26,7 @@ Artisan::command('bomoko:test-mail', function () {
     $failed = 0;
     foreach (AdminNotifier::recipients() as $to) {
         try {
-            Mail::raw('E-mail d\'essai : les notifications du site BOMOKO fonctionnent.', fn ($m) => $m->to($to)->subject('[Site BOMOKO] E-mail d\'essai'));
+            Mail::to($to)->send(AdminNotifier::testMail());
             $this->info("Accepté pour {$to}");
         } catch (\Throwable $e) {
             $failed++;

@@ -1,28 +1,16 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $heading }}</title></head>
-<body style="margin:0;padding:0;background:#F1EADD;font-family:'Source Sans 3',Arial,sans-serif;color:#2B2420">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1EADD"><tr><td align="center" style="padding:24px 12px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff">
-    <tr><td style="background:#3A2218;padding:20px 28px;color:#ffffff;font-family:Montserrat,Arial,sans-serif;font-size:18px;font-weight:bold">BOMOKO</td></tr>
-    <tr><td style="padding:28px">
-      <h1 style="margin:0 0 4px;font-family:Montserrat,Arial,sans-serif;font-size:22px;line-height:1.3;color:#3A2218">{{ $heading }}</h1>
-      <p style="margin:0 0 20px;font-size:14px;color:#6B5E55">Reçu le {{ $receivedAt }}</p>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:16px;line-height:1.5">
+<x-email.layout :title="$heading" :preheader="$preheader" footer="Vous recevez cet e-mail parce que vous êtes destinataire des notifications du site BOMOKO.">
+      <p style="margin:6px 0 0;font-size:14px;color:#6B5E55">{{ $receivedAt }}</p>
+      @if($intro)<p style="margin:20px 0 0">{{ $intro }}</p>@endif
+      @if($body)
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px"><tr><td bgcolor="#FAF7F1" style="background-color:#FAF7F1;padding:20px 24px;font-size:17px;line-height:1.6;word-break:break-word">{!! nl2br(e($body)) !!}</td></tr></table>
+      @endif
+      <x-email.buttons :items="$buttons" />
+      @foreach($groups as $name => $rows)
+      <h2 style="margin:32px 0 4px;font-family:Montserrat,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;font-weight:bold;color:#3A2218">{{ $name }}</h2>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;line-height:1.5">
         @foreach($rows as $label => $value)
-        <tr><td width="110" valign="top" style="padding:8px 12px 8px 0;border-bottom:1px solid #F1EADD;color:#6B5E55">{{ $label }}</td><td valign="top" style="padding:8px 0;border-bottom:1px solid #F1EADD;word-break:break-word">{{ $value }}</td></tr>
+        <tr><td width="112" valign="top" style="width:112px;padding:9px 12px 9px 0;border-bottom:1px solid #F1EADD;color:#6B5E55">{{ $label }}</td><td valign="top" style="padding:9px 0;border-bottom:1px solid #F1EADD;word-break:break-word">@if($label === 'E-mail')<a href="mailto:{{ $value }}" style="color:#765A0C">{{ $value }}</a>@elseif($label === 'Téléphone')<a href="tel:{{ preg_replace('/[^\d+]/', '', $value) }}" style="color:#765A0C">{{ $value }}</a>@else{{ $value }}@endif</td></tr>
         @endforeach
       </table>
-      @if($body)
-      <p style="margin:24px 0 6px;font-size:14px;color:#6B5E55">Message</p>
-      <p style="margin:0;font-size:16px;line-height:1.6;word-break:break-word">{!! nl2br(e($body)) !!}</p>
-      @endif
-      <p style="margin:28px 0 0"><a href="{{ $url }}" style="display:inline-block;background:#3A2218;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:12px 22px">{{ $button }}</a></p>
-      @if($replyEmail)
-      <p style="margin:16px 0 0;font-size:14px;color:#6B5E55">Répondre à cet e-mail écrit directement au visiteur.</p>
-      @endif
-    </td></tr>
-  </table>
-</td></tr></table>
-</body>
-</html>
+      @endforeach
+</x-email.layout>
