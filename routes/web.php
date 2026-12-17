@@ -22,14 +22,16 @@ Route::get('/mentions-legales', [FrontController::class, 'legal'])->defaults('pa
 Route::get('/confidentialite', [FrontController::class, 'legal'])->defaults('page', 'confidentialite')->name('legal.confidentialite');
 Route::get('/cookies', [FrontController::class, 'legal'])->defaults('page', 'cookies')->name('legal.cookies');
 
-Route::post('/contact', [FormController::class, 'contact'])->middleware('throttle:5,1')->name('contact.send');
-Route::post('/newsletter', [FormController::class, 'newsletter'])->middleware('throttle:10,1')->name('newsletter');
+// Le 3e paramètre de throttle donne à chaque route son propre compteur : sans lui, Laravel
+// partage un seul compteur par IP et les mesures d'audience bloquaient la connexion (429).
+Route::post('/contact', [FormController::class, 'contact'])->middleware('throttle:5,1,contact')->name('contact.send');
+Route::post('/newsletter', [FormController::class, 'newsletter'])->middleware('throttle:10,1,newsletter')->name('newsletter');
 Route::get('/desinscription', [FormController::class, 'unsubscribe'])->middleware('signed')->name('unsubscribe');
-Route::post('/debat/{debate}/vote', [FormController::class, 'vote'])->middleware('throttle:10,1')->name('debate.vote');
-Route::post('/ad-event', [FormController::class, 'adEvent'])->middleware('throttle:120,1')->name('ad.event');
-Route::post('/flash-event', [FormController::class, 'flashEvent'])->middleware('throttle:120,1')->name('flash.event');
+Route::post('/debat/{debate}/vote', [FormController::class, 'vote'])->middleware('throttle:10,1,vote')->name('debate.vote');
+Route::post('/ad-event', [FormController::class, 'adEvent'])->middleware('throttle:120,1,ad-event')->name('ad.event');
+Route::post('/flash-event', [FormController::class, 'flashEvent'])->middleware('throttle:120,1,flash-event')->name('flash.event');
 Route::post('/article/{article}/commentaire', [FormController::class, 'comment'])
-    ->middleware('throttle:5,1')->name('article.comment');
+    ->middleware('throttle:5,1,comment')->name('article.comment');
 
 Route::get('/site-assets/{version}/{file}/content', [SiteAssetController::class, 'show'])
     ->where(['version' => '[a-f0-9]{20}', 'file' => '[a-zA-Z0-9_.-]+'])->name('site.asset');
@@ -67,7 +69,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AuthController::class, 'login'])->name('login');
         Route::post('/login', [AuthController::class, 'authenticate'])
-            ->middleware('throttle:5,1')->name('login.post');
+            ->middleware('throttle:admin-login')->name('login.post');
         Route::get('/invitation/{user}', [AuthController::class, 'acceptForm'])
             ->middleware('signed')->name('invitation.accept');
         Route::post('/invitation/{user}', [AuthController::class, 'acceptInvite'])
@@ -83,8 +85,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/api/ga-stats', [AdminStateController::class, 'gaStats'])->name('state.ga');
         Route::post('/api/state', [AdminStateController::class, 'save'])->name('state.save');
         Route::get('/api/newsletter/campaigns', [NewsletterController::class, 'index'])->name('newsletter.index');
-        Route::post('/api/newsletter/campaigns', [NewsletterController::class, 'store'])->middleware('throttle:10,1')->name('newsletter.store');
-        Route::post('/api/newsletter/test', [NewsletterController::class, 'test'])->middleware('throttle:3,1')->name('newsletter.test');
+        Route::post('/api/newsletter/campaigns', [NewsletterController::class, 'store'])->middleware('throttle:10,1,campaign')->name('newsletter.store');
+        Route::post('/api/newsletter/test', [NewsletterController::class, 'test'])->middleware('throttle:3,1,campaign-test')->name('newsletter.test');
     });
 });
 

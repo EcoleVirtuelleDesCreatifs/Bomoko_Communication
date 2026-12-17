@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,4 +24,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Session expirée (419) : revenir à la connexion au lieu d'afficher une page d'erreur.
+        // L'API JSON garde son code 419, traité par admin.js.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            if ($response->getStatusCode() !== 419 || $request->expectsJson() || ! $request->is('admin/login', 'admin/logout')) {
+                return $response;
+            }
+
+            return redirect()->route('admin.login')
+                ->withErrors(['email' => 'Votre session a expiré après une période d’inactivité. Reconnectez-vous.']);
+        });
     })->create();

@@ -30,7 +30,6 @@ function submit() { form.post('/admin/login'); }
             <button type="button" class="ad-iconbtn" :aria-label="show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" :aria-pressed="show" @click="show = !show"><i class="bi" :class="show ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i></button>
           </div><p class="ad-error">{{ form.errors.password }}</p></div>
         <button class="ad-btn ad-btn--primary w-100" type="submit" :disabled="form.processing">Se connecter</button>
-        <p class="ad-demo-note">Compte de démonstration : awa.kone@afriquinfos.com / afriquinfos</p>
       </form>
     </div>
   </section>

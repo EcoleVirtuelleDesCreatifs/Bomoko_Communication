@@ -9,6 +9,8 @@ const sync = source.slice(source.indexOf('  var saveTimer,'), source.indexOf('  
 const wait = () => new Promise(resolve => setTimeout(resolve, 20));
 const { parseHTML } = require('linkedom');
 
+const sessionCheck = source.slice(source.indexOf('  function checkSession('), source.indexOf('  function sendChanges()'));
+
 function editor() {
   const { document } = parseHTML('<html><body></body></html>');
   const ctx = vm.createContext({ document, window: { AQ_ASSET: 'https://example.test' },
@@ -29,7 +31,7 @@ function articlePreview() {
     openBig: (title, html) => { ctx.bigViewVersion++; opened.push(title); document.querySelector('#bigBody').innerHTML = html; },
     fetch: (url, options) => new Promise(resolve => requests.push({ url, options, resolve })),
   });
-  vm.runInContext(source.slice(source.indexOf('  function previewHtml(a)'), source.indexOf('  /* ===================== Éditeur')), ctx);
+  vm.runInContext(sessionCheck + source.slice(source.indexOf('  function previewHtml(a)'), source.indexOf('  /* ===================== Éditeur')), ctx);
   return { ctx, document, requests, toasts, opened };
 }
 
@@ -763,4 +765,24 @@ test('a rejected request remains pending without an automatic retry loop', async
   assert.equal(e.requests.length, 1);
   assert.equal(vm.runInContext('SYNCED.a', e.ctx), '2026-11-05T10:00:00Z');
   assert.equal(e.state.articles[0].updated, '2026-11-05T10:01:00Z');
+});
+
+test('an expired session returns to the login page only when nothing would be lost', () => {
+  const check = (status, { dirty = false, pending = false, keepPage } = {}) => {
+    const window = { AQ_LOGOUT: 'https://example.test/admin/logout', location: { href: 'ici' } };
+    const ctx = vm.createContext({ window, dirty, hasPendingChanges: () => pending });
+    vm.runInContext(sessionCheck, ctx);
+    let message = '';
+    try { ctx.checkSession({ status }, keepPage); } catch (e) { message = e.message; }
+    return { href: window.location.href, message };
+  };
+  for (const status of [401, 419]) {
+    assert.equal(check(status).href, 'https://example.test/admin/login');
+    for (const state of [{ dirty: true }, { pending: true }, { keepPage: true }]) {
+      const result = check(status, state);
+      assert.equal(result.href, 'ici');
+      assert.match(result.message, /Session expirée/);
+    }
+  }
+  for (const status of [200, 403, 500]) assert.deepEqual(check(status), { href: 'ici', message: '' });
 });

@@ -252,6 +252,12 @@
     pending.changes.forEach(function (m) { rows.set(m.id, m); });
     return Array.from(rows.values());
   }
+  // Session expirée : retour à la connexion, sauf si du texte non enregistré serait perdu.
+  function checkSession(r, keepPage) {
+    if (r.status !== 401 && r.status !== 419) return r;
+    if (keepPage !== true && !dirty && !hasPendingChanges() && window.AQ_LOGOUT) window.location.href = window.AQ_LOGOUT.replace(/logout$/, 'login');
+    throw new Error('Session expirée : copiez votre texte non enregistré avant de vous reconnecter.');
+  }
   function sendChanges() {
     clearTimeout(saveTimer);
     store(KEY, JSON.stringify(S));
@@ -423,7 +429,7 @@
       ok = setErr(form, 'lgPass', pass.length >= 6 ? '' : 'Le mot de passe doit contenir au moins 6 caractères.') && ok;
       if (!ok) return;
       var u = S.users.filter(function (x) { return x.email.toLowerCase() === email; })[0];
-      if (!u) { setErr(form, 'lgEmail', 'Aucun compte ne correspond à cette adresse. Essayez awa.kone@afriquinfos.com.'); return; }
+      if (!u) { setErr(form, 'lgEmail', 'Aucun compte ne correspond à cette adresse.'); return; }
       if (u.status !== 'actif') { setErr(form, 'lgEmail', 'Ce compte n’est pas encore activé : acceptez d’abord l’invitation reçue par e-mail.'); return; }
       try { sessionStorage.setItem('aq-admin-user', u.id); } catch (er) {}
       u.last = new Date().toISOString(); save();
@@ -910,7 +916,7 @@
         }
         if (!gaStart.value || !gaEnd.value || gaStart.value > gaEnd.value) { toast('Choisissez une période valide : le début doit précéder la fin', 'error'); return; }
         b.disabled = true; b.textContent = 'Chargement…';
-        fetch(AQ_API.slice(0, AQ_API.lastIndexOf('/')) + '/ga-stats?start=' + gaStart.value + '&end=' + gaEnd.value, { headers: { 'Accept': 'application/json' } })
+        fetch(AQ_API.slice(0, AQ_API.lastIndexOf('/')) + '/ga-stats?start=' + gaStart.value + '&end=' + gaEnd.value, { headers: { 'Accept': 'application/json' } }).then(checkSession)
           .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
           .then(function (j) { S.gaStats = j; toast('Période Google Analytics mise à jour', j.error ? 'info' : 'success'); draw(); })
           .catch(function () { toast('Impossible de récupérer les données GA4', 'error'); b.disabled = false; b.textContent = 'Appliquer'; });
@@ -1011,7 +1017,7 @@
     }
     function refreshArticles(done) {
       if (!window.AQ_API) { done && done(); return; }
-      fetch(window.AQ_API.replace(/state$/, 'articles'), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+      fetch(window.AQ_API.replace(/state$/, 'articles'), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }).then(checkSession)
         .then(function (r) { if (!r.ok) throw new Error('Impossible d’actualiser les articles (HTTP ' + r.status + ').'); return r.json(); })
         .then(function (rows) { var n = mergeArticles(rows); draw(); done && done(n); })
         .catch(function (e) { toast(e.message, 'error'); });
@@ -1025,7 +1031,7 @@
       if (norm(val).length < 3 || !window.AQ_API) return;
       sT = setTimeout(function () {
         var seq = ++sSeq;
-        fetch(window.AQ_API.replace(/state$/, 'articles') + '?q=' + encodeURIComponent(val.trim()), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+        fetch(window.AQ_API.replace(/state$/, 'articles') + '?q=' + encodeURIComponent(val.trim()), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }).then(checkSession)
           .then(function (r) { return r.ok ? r.json() : []; })
           .then(function (rows) {
             if (seq !== sSeq) return;
@@ -1176,7 +1182,7 @@
     if (!window.AQ_API) return Promise.reject(new Error('Le contenu de cet article doit être chargé depuis le serveur.'));
     return fetch(window.AQ_API.replace(/\/state$/, '/article/') + encodeURIComponent(a.slug || a.id), {
       headers: { 'Accept': 'application/json' }, credentials: 'same-origin', cache: 'no-store',
-    }).then(function (r) {
+    }).then(checkSession).then(function (r) {
       if (!r.ok) throw new Error('Impossible de charger cet article (HTTP ' + r.status + ').');
       return r.json().catch(function () { throw new Error('Réponse serveur invalide lors du chargement de l’article.'); });
     }).then(function (data) {
@@ -2022,7 +2028,7 @@
     }
     $('#nlQ').addEventListener('input', function () { q = this.value; draw(); });
     $('#nlRefresh').addEventListener('click', function () {
-      fetch(window.AQ_API.replace(/state$/, 'newsletter/campaigns'), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+      fetch(window.AQ_API.replace(/state$/, 'newsletter/campaigns'), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }).then(checkSession)
         .then(function (r) { if (!r.ok) throw new Error('Actualisation refusée'); return r.json(); })
         .then(function (rows) { S.campaigns = rows.concat(S.campaigns.filter(function (c) { return c.status === 'historique_non_verifie'; })); draw(); })
         .catch(function (e) { toast(e.message, 'error'); });
@@ -2084,7 +2090,7 @@
             fetch(window.AQ_API.replace(/state$/, 'newsletter/' + (test ? 'test' : 'campaigns')), {
               method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
               credentials: 'same-origin', body: JSON.stringify(payload)
-            }).then(function (r) { return r.json().then(function (j) {
+            }).then(function (r) { return checkSession(r, true); }).then(function (r) { return r.json().then(function (j) {
               if (!r.ok || !j.ok) throw new Error(j.error || j.message || 'Enregistrement refusé');
               if (test) toast(j.message, 'success');
               else { S.campaigns = j.campaigns.concat(S.campaigns.filter(function (c) { return c.status === 'historique_non_verifie'; })); close(); draw(); toast('Campagne enregistrée. L’expédition nécessite le planificateur serveur actif.', 'success'); }
