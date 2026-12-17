@@ -38,12 +38,12 @@ class DatabaseSeeder extends Seeder
 
     private function admin(): void
     {
-        $email = env('ADMIN_EMAIL', 'admin@bomoko-africa.com');
+        $email = env('ADMIN_EMAIL', 'bilebossombra@bomoko-africa.com');
         if (User::where('email', $email)->exists()) {
             return;
         }
         $password = env('ADMIN_PASSWORD') ?: Str::password(14, symbols: false);
-        User::create(['name' => env('ADMIN_NAME', 'Administrateur BOMOKO'), 'email' => $email, 'password' => $password, 'role' => 'admin', 'is_active' => true]);
+        User::create(['name' => env('ADMIN_NAME', 'Bilé Bossombra'), 'email' => $email, 'password' => $password, 'role' => 'admin', 'is_active' => true]);
         $this->command?->warn("Compte administrateur : {$email} / {$password}  (à changer après la première connexion)");
     }
 

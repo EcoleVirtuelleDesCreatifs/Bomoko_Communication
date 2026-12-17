@@ -129,4 +129,19 @@ class SiteTest extends TestCase
         $this->postJson('/contact', ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => 'Un projet.', 'consent' => 1])->assertOk();
         $this->assertSame(1, ContactMessage::count());
     }
+
+    public function test_creation_d_un_administrateur_puis_changement_du_mot_de_passe(): void
+    {
+        $email = 'bilebossombra@bomoko-africa.com';
+        User::where('email', $email)->delete();
+        \Illuminate\Support\Facades\Artisan::call('bomoko:admin');
+        preg_match('/provisoire : (\S+)/', \Illuminate\Support\Facades\Artisan::output(), $m);
+        $this->artisan('bomoko:admin')->assertFailed();      // ne touche pas à un compte existant
+
+        $this->post('/admin/connexion', ['email' => $email, 'password' => $m[1]])->assertRedirect('/admin');
+        $this->assertTrue(auth()->user()->isAdmin());
+        $this->put('/admin/profil', ['name' => 'Bilé Bossombra', 'email' => $email, 'current_password' => $m[1],
+            'password' => 'nouveaupasse2027', 'password_confirmation' => 'nouveaupasse2027'])->assertSessionHasNoErrors();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('nouveaupasse2027', User::where('email', $email)->value('password')));
+    }
 }

@@ -23,6 +23,8 @@ php artisan serve                       # http://127.0.0.1:8000  —  tableau de
 
 Le mot de passe administrateur est celui de `ADMIN_PASSWORD` dans `.env` ; s'il est vide, un mot de passe est généré et affiché par `db:seed`. **Changez-le dès la première connexion** (menu en haut à droite › Mon profil).
 
+Sur un site déjà installé, `php artisan bomoko:admin` crée le compte administrateur bilebossombra@bomoko-africa.com et affiche un mot de passe provisoire. Autre personne : `php artisan bomoko:admin adresse@exemple.com "Prénom Nom"`. Mot de passe oublié : ajouter `--reinitialiser`. Ne jamais écrire de mot de passe dans le dépôt, qui est public.
+
 Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, Bootstrap Icons et les polices sont hébergés dans `public/`.
 
 ## 2. Mise en ligne (LWS ou tout hébergement Apache + PHP 8.2)
