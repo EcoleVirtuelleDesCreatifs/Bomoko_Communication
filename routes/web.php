@@ -50,7 +50,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/deconnexion', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
         Route::get('/statistiques', [Admin\DashboardController::class, 'stats'])->name('stats');
-        Route::delete('/statistiques', [Admin\DashboardController::class, 'resetStats'])->middleware('admin')->name('stats.reset');
 
         Route::get('/profil', [Admin\ProfileController::class, 'edit'])->name('profile');
         Route::put('/profil', [Admin\ProfileController::class, 'update'])->name('profile.update');

@@ -2,7 +2,6 @@
 @section('title', 'Statistiques')
 @section('actions')
 <div class="btn-group btn-group-sm">@foreach([7 => '7 j', 30 => '30 j', 90 => '90 j', 365 => '12 mois'] as $d => $l)<a href="?jours={{ $d }}" class="btn {{ $days === $d ? 'btn-brun' : 'btn-light' }}">{{ $l }}</a>@endforeach</div>
-@if(auth()->user()->isAdmin())<form method="post" action="{{ route('admin.stats.reset') }}" class="d-inline" data-confirm="Remettre à zéro toutes les visites et les lectures des analyses ? Cette action est irréversible.">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-counterclockwise me-1"></i>Remettre à zéro</button></form>@endif
 @endsection
 @section('content')
 <div class="row g-3 mb-4">
