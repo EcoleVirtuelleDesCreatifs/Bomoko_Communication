@@ -3,6 +3,7 @@
 namespace App\Support\Seo;
 
 use App\Models\Article;
+use App\Models\SeoPage;
 use Illuminate\Support\Str;
 
 /**
@@ -18,10 +19,37 @@ class SeoAnalyzer
             'description' => $a->metaDescription(),
             'keyword' => (string) $a->focus_keyword,
             'slug' => (string) $a->slug,
+            'live' => $a->isLive(),
             'content' => (string) $a->content,
             'cover' => (bool) $a->cover_image,
             'cover_alt' => (bool) $a->cover_alt,
         ]);
+    }
+
+    /** Pages utilitaires : personne ne les cherche sur Google, ni mot-clé ni titre long à exiger. */
+    private const UTILITY = ['mentions-legales', 'confidentialite', 'plan-du-site'];
+
+    public static function page(SeoPage $p): array
+    {
+        return self::analyze([
+            'title' => (string) $p->title, 'description' => (string) $p->description, 'keyword' => (string) $p->focus_keyword,
+            'utility' => in_array($p->key, self::UTILITY, true),
+        ]);
+    }
+
+    /**
+     * Expression de recherche du mot-clé, tolérante comme Google : accents, pluriels et petits mots
+     * (« agence de communication Abidjan » = « agence de communication à Abidjan »).
+     */
+    private static function pattern(string $keyword): ?string
+    {
+        $small = 'a|au|aux|de|des|du|d|en|et|l|la|le|les|un|une|pour|sur|dans';
+        $words = array_values(array_filter(preg_split('/[^a-z0-9]+/', Str::lower(Str::ascii($keyword))), fn ($w) => $w !== '' && !preg_match("/^(?:{$small})$/", $w)));
+        if (!$words) {
+            return null;
+        }
+        $words = array_map(fn ($w) => (strlen($w) > 3 ? preg_replace('/[sx]$/', '', $w) : $w) . '[sx]?', $words);
+        return '/(?<![a-z0-9])' . implode("[^a-z0-9.;:!?]+(?:(?:{$small})[^a-z0-9.;:!?]+)*", $words) . '(?![a-z0-9])/';
     }
 
     public static function analyze(array $d): array
@@ -39,8 +67,10 @@ class SeoAnalyzer
         $lt = mb_strlen($title);
         $ld = mb_strlen($desc);
 
-        $lt >= 30 && $lt <= 60 ? $add('good', "Titre SEO de {$lt} caractères (idéal : 30 à 60).")
-            : $add($lt ? 'warn' : 'bad', $lt ? "Titre SEO de {$lt} caractères : visez 30 à 60." : 'Titre SEO manquant.');
+        $utility = !empty($d['utility']);
+        $utility && $lt && $lt <= 60 ? $add('good', "Titre SEO de {$lt} caractères : suffisant pour une page utilitaire.")
+            : ($lt >= 30 && $lt <= 60 ? $add('good', "Titre SEO de {$lt} caractères (idéal : 30 à 60).")
+            : $add($lt ? 'warn' : 'bad', $lt ? "Titre SEO de {$lt} caractères : visez 30 à 60." : 'Titre SEO manquant.'));
         $ld >= 120 && $ld <= 160 ? $add('good', "Méta-description de {$ld} caractères (idéal : 120 à 160).")
             : $add($ld ? 'warn' : 'bad', $ld ? "Méta-description de {$ld} caractères : visez 120 à 160." : 'Méta-description manquante.');
 
@@ -61,25 +91,30 @@ class SeoAnalyzer
                 : ($d['cover_alt'] ? $add('good', "Image de couverture avec texte alternatif.") : $add('warn', "Ajoutez un texte alternatif à l'image de couverture."));
         }
 
-        if ($kw === '') {
+        $re = self::pattern($kw);
+        if ($re === null && $utility) {
+            $add('good', 'Page utilitaire : aucun mot-clé nécessaire.');
+        } elseif ($re === null) {
             $add('bad', 'Définissez un mot-clé principal (la requête visée sur Google).');
         } else {
-            $low = fn ($s) => Str::lower(Str::ascii($s));
-            $k = $low($kw);
-            str_contains($low($title), $k) ? $add('good', 'Le mot-clé est dans le titre SEO.') : $add('bad', 'Le mot-clé n\'apparaît pas dans le titre SEO.');
-            str_contains($low($desc), $k) ? $add('good', 'Le mot-clé est dans la méta-description.') : $add('warn', 'Le mot-clé n\'apparaît pas dans la méta-description.');
+            $count = fn ($s) => preg_match_all($re, Str::lower(Str::ascii((string) $s)));
+            $count($title) ? $add('good', 'Le mot-clé est dans le titre SEO.') : $add('bad', 'Le mot-clé n\'apparaît pas dans le titre SEO.');
+            $count($desc) ? $add('good', 'Le mot-clé est dans la méta-description.') : $add('warn', 'Le mot-clé n\'apparaît pas dans la méta-description.');
             if (!empty($d['slug'])) {
-                str_contains($low($d['slug']), Str::slug($kw)) ? $add('good', "Le mot-clé est dans l'adresse (URL).") : $add('warn', "Le mot-clé n'est pas dans l'adresse (URL).");
+                if ($count($d['slug'])) {
+                    $add('good', "Le mot-clé est dans l'adresse (URL).");
+                } elseif (empty($d['live'])) {       // changer l'adresse d'une analyse déjà publiée ferait perdre son référencement
+                    $add('warn', "Le mot-clé n'est pas dans l'adresse (URL).");
+                }
             }
             if (array_key_exists('content', $d) && $words) {
-                $first = $low(Str::words($text, 80, ''));
-                str_contains($first, $k) ? $add('good', 'Le mot-clé apparaît dès l\'introduction.') : $add('warn', 'Placez le mot-clé dans les premières lignes.');
-                $count = substr_count($low($text), $k);
-                $density = round($count * max(1, count(explode(' ', $k))) / $words * 100, 2);
-                ($density >= 0.5 && $density <= 2.5) ? $add('good', "Densité du mot-clé : {$density} % ({$count} occurrence(s)).")
-                    : $add('warn', "Densité du mot-clé : {$density} % ({$count} occurrence(s)) ; visez 0,5 à 2,5 %.");
+                $count(Str::words($text, 80, '')) ? $add('good', 'Le mot-clé apparaît dès l\'introduction.') : $add('warn', 'Placez le mot-clé dans les premières lignes.');
+                $n = $count($text);
+                $density = round($n * count(preg_split('/\s+/', $kw)) / $words * 100, 2);
+                ($density >= 0.5 && $density <= 2.5) ? $add('good', "Densité du mot-clé : {$density} % ({$n} occurrence(s)).")
+                    : $add('warn', "Densité du mot-clé : {$density} % ({$n} occurrence(s)) ; visez 0,5 à 2,5 %.");
                 preg_match_all('#<h[23][^>]*>(.*?)</h[23]>#is', $html, $hs);
-                collect($hs[1])->contains(fn ($h) => str_contains($low(strip_tags($h)), $k))
+                collect($hs[1])->contains(fn ($h) => $count(strip_tags($h)) > 0)
                     ? $add('good', 'Le mot-clé figure dans un intertitre.') : $add('warn', 'Le mot-clé ne figure dans aucun intertitre.');
             }
         }

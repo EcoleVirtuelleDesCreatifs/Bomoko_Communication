@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
         }
         SeoPage::firstOrCreate(['key' => 'analyses'], [
             'label' => 'Analyses (liste)', 'path' => '/analyses', 'title' => 'Analyses : la communication institutionnelle',
-            'description' => "Tribunes et décryptages de BOMOKO sur les politiques publiques, la RSE, la communication de crise et le personal branding en Afrique de l'Ouest.",
+            'description' => "Communication institutionnelle en Afrique de l'Ouest : les analyses de BOMOKO sur les politiques publiques, la RSE, la crise et le personal branding.",
             'focus_keyword' => 'communication institutionnelle', 'sitemap_priority' => 0.8, 'changefreq' => 'weekly',
         ]);
     }

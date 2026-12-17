@@ -3,7 +3,8 @@
 @section('content')
 <div class="row g-3 mb-4">
   <div class="col-lg-5"><div class="card-a h-100"><h2><i class="bi bi-gear-wide-connected"></i>Socle technique</h2>
-    <ul class="checks">@foreach($tech as [$label, $ok, $info])<li class="{{ $ok ? 'good' : 'bad' }}"><i class="bi bi-{{ $ok ? 'check-circle-fill' : 'x-circle-fill' }}"></i><span><strong>{{ $label }}</strong><br><span class="text-muted">{{ $info }}</span></span></li>@endforeach</ul></div></div>
+    <ul class="checks">@foreach($tech as [$label, $ok, $info])<li class="{{ $ok ? 'good' : 'bad' }}"><i class="bi bi-{{ $ok ? 'check-circle-fill' : 'x-circle-fill' }}"></i><span><strong>{{ $label }}</strong><br><span class="text-muted">{{ $info }}</span></span></li>@endforeach</ul>
+    @if(auth()->user()->isAdmin() && collect($tech)->contains(fn ($t) => !$t[1]))<a href="{{ route('admin.settings.edit') }}" class="btn btn-sm btn-brun mt-3"><i class="bi bi-gear me-1"></i>Compléter les paramètres</a>@endif</div></div>
   <div class="col-lg-7"><div class="card-a h-100"><h2><i class="bi bi-files"></i>Doublons</h2>
     @if($dupTitles->isEmpty() && $dupDesc->isEmpty())<p class="text-success mb-0"><i class="bi bi-check-circle-fill me-1"></i>Aucun titre ni aucune description en double.</p>@endif
     @foreach($dupTitles as $t => $g)<p class="small mb-2"><span class="st st-new">Titre identique</span> « {{ $t }} » : {{ $g->pluck('label')->implode(', ') }}</p>@endforeach

@@ -233,4 +233,45 @@ class SiteTest extends TestCase
         $this->delete('/admin/messages', ['last_id' => ContactMessage::where('name', 'Deux')->value('id')])->assertRedirect('/admin/messages');
         $this->assertSame(['Arrivée entre-temps'], ContactMessage::pluck('name')->all());
     }
+
+    public function test_audit_seo(): void
+    {
+        $this->actingAs(User::where('role', 'admin')->first());
+        // Petits mots, accents et pluriels ne comptent pas ; un autre mot-clé reste signalé
+        $msgs = fn ($kw) => collect(\App\Support\Seo\SeoAnalyzer::analyze(['title' => 'BOMOKO, agences de communication à Abidjan', 'description' => '', 'keyword' => $kw])['checks'])->pluck('msg');
+        $this->assertContains('Le mot-clé est dans le titre SEO.', $msgs('agence de communication Abidjan'));
+        $this->assertContains("Le mot-clé n'apparaît pas dans le titre SEO.", $msgs('agence de publicité Abidjan'));
+        $this->assertContains("Le mot-clé n'apparaît pas dans le titre SEO.", $msgs('gence'));
+        // Un téléphone vide n'est plus annoncé comme renseigné
+        $tech = fn () => collect($this->get('/admin/seo/audit')->assertOk()->viewData('tech'))->firstWhere(0, 'Téléphone renseigné');
+        Setting::put(['phone_tel' => '', 'phone_display' => '']);
+        $this->assertFalse($tech()[1]);
+        Setting::put(['phone_tel' => '+2250700000000', 'phone_display' => '+225 07 00 00 00 00']);
+        $this->assertTrue($tech()[1]);
+        foreach ($this->get('/admin/seo/audit')->viewData('rows')->where('type', 'Page') as $r) {
+            $this->assertSame(100, $r['score'], $r['label']);
+        }
+    }
+
+    public function test_la_correction_seo_respecte_les_textes_modifies(): void
+    {
+        $migration = require database_path('migrations/2026_12_17_000001_improve_seo_content.php');
+        $page = \App\Models\SeoPage::where('key', 'agence')->first();
+        $article = Article::where('slug', 'like', 'radio-television%')->first();
+        $fixed = $article->content;
+        $page->update(['title' => "L'agence : mission, vision et offre", 'description' => 'Texte écrit par BOMOKO']);
+        $article->update(['content' => preg_replace('#<p>À lire aussi : .*?</p>\n#', '', $fixed)]);
+        $this->assertNotSame($fixed, $article->content);
+        $migration->up();
+        $migration->up();
+        $this->assertSame('Agence de communication panafricaine à Abidjan', $page->fresh()->title);
+        $this->assertSame('Texte écrit par BOMOKO', $page->fresh()->description);
+        $this->assertSame($fixed, $article->fresh()->content);
+        foreach (Article::all() as $a) {                 // aucun lien interne mort
+            preg_match_all('#href="(/[^"]+)"#', $a->content, $m);
+            foreach (array_unique($m[1]) as $url) {
+                $this->get($url)->assertOk();
+            }
+        }
+    }
 }

@@ -16,7 +16,7 @@ class SeoController extends Controller
     public function index()
     {
         $pages = SeoPage::orderBy('id')->get()->map(function ($p) {
-            $p->analysis = SeoAnalyzer::analyze(['title' => (string) $p->title, 'description' => (string) $p->description, 'keyword' => (string) $p->focus_keyword]);
+            $p->analysis = SeoAnalyzer::page($p);
             return $p;
         });
         return view('admin.seo.index', compact('pages'));
@@ -51,7 +51,7 @@ class SeoController extends Controller
     {
         $rows = collect();
         foreach (SeoPage::all() as $p) {
-            $a = SeoAnalyzer::analyze(['title' => (string) $p->title, 'description' => (string) $p->description, 'keyword' => (string) $p->focus_keyword]);
+            $a = SeoAnalyzer::page($p);
             $rows->push(['type' => 'Page', 'label' => $p->label, 'url' => url($p->path), 'edit' => route('admin.seo.edit', $p), 'title' => $p->title, 'description' => $p->description, 'noindex' => $p->noindex] + $a);
         }
         foreach (Article::with('category')->get() as $art) {
@@ -67,8 +67,8 @@ class SeoController extends Controller
             ['Mode débogage désactivé', !config('app.debug'), config('app.debug') ? 'APP_DEBUG=true' : 'OK'],
             ['Google Search Console vérifiée', (bool) setting('gsc_verification'), setting('gsc_verification') ? 'balise présente' : 'à renseigner dans Paramètres'],
             ['Google Analytics 4', (bool) setting('ga4_id'), setting('ga4_id') ?: 'à renseigner dans Paramètres'],
-            ['Téléphone renseigné', !str_contains((string) setting('phone_tel'), 'X'), setting('phone_display')],
-            ['Réseaux sociaux (sameAs)', (bool) (setting('linkedin') || setting('facebook')), 'renforce la fiche d\'entreprise dans Google'],
+            ['Téléphone renseigné', has_phone(), has_phone() ? (setting('phone_display') ?: setting('phone_tel')) : 'à renseigner dans Paramètres'],
+            ['Réseaux sociaux (sameAs)', (bool) (setting('linkedin') || setting('facebook')), (setting('linkedin') || setting('facebook')) ? 'renforce la fiche d\'entreprise dans Google' : 'LinkedIn ou Facebook à renseigner dans Paramètres'],
         ];
         return view('admin.seo.audit', compact('rows', 'dupTitles', 'dupDesc', 'tech'));
     }
