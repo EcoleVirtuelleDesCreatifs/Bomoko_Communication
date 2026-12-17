@@ -1,9 +1,15 @@
 <?php
 
+use App\Models\ContactMessage;
+use App\Models\NewsletterSubscriber;
+use App\Models\Setting;
+use App\Models\TeamMember;
 use App\Models\User;
 use App\Support\AdminNotifier;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -47,3 +53,49 @@ Artisan::command('bomoko:admin {email=bilebossombra@bomoko-africa.com} {nom=Bil�
     $this->info("Mot de passe provisoire : {$password}");
     $this->line('Connexion : ' . route('admin.login') . ' puis Mon profil pour changer le mot de passe.');
 })->purpose('Crée un administrateur avec un mot de passe provisoire');
+
+Artisan::command('bomoko:nettoyer', function () {
+    // 1. Contenus de démonstration, reconnaissables sans ambiguïté
+    $n = TeamMember::where('name', '[Prénom Nom]')->delete();
+    $this->info("Fiches d'équipe de démonstration supprimées : {$n}");
+    foreach (['phone_display', 'phone_tel', 'whatsapp'] as $key) {
+        if (str_contains((string) Setting::find($key)?->value, 'XX')) {
+            Setting::put([$key => '']);
+            $this->info("Numéro d'exemple retiré des paramètres : {$key}");
+        }
+    }
+    Cache::forget('settings.all');      // les anciennes valeurs d'exemple y restaient
+
+    // 2. Essais : seul un humain peut les distinguer des vraies demandes
+    $pick = function (string $label, $rows, array $head, callable $line, string $model) {
+        if ($rows->isEmpty()) {
+            $this->line("{$label} : aucune.");
+            return;
+        }
+        $this->newLine();
+        $this->line("{$label} :");
+        $this->table($head, $rows->map($line)->all());
+        $answer = strtolower(trim((string) $this->ask('Numéros à supprimer, séparés par des virgules (« tout » pour tout, Entrée pour ne rien supprimer)')));
+        $ids = $answer === 'tout' ? $rows->pluck('id') : $rows->pluck('id')->intersect(array_map('intval', explode(',', $answer)));
+        if ($ids->isEmpty()) {
+            $this->line('Rien de supprimé.');
+        } elseif ($this->confirm('Supprimer définitivement ' . $ids->count() . ' ligne(s) : n° ' . $ids->implode(', ') . ' ?')) {
+            $model::whereIn('id', $ids)->delete();
+            $this->info('Supprimé : ' . $ids->count());
+        }
+    };
+    $pick('Demandes de contact', ContactMessage::orderBy('id')->get(), ['N°', 'Date', 'Nom', 'E-mail', 'Message'],
+        fn ($m) => [$m->id, $m->created_at?->format('d/m/Y H:i'), $m->name, $m->email, Str::limit(Str::squish($m->message), 50)], ContactMessage::class);
+    $pick('Inscriptions à la newsletter', NewsletterSubscriber::orderBy('id')->get(), ['N°', 'Date', 'E-mail', 'Statut'],
+        fn ($s) => [$s->id, $s->created_at?->format('d/m/Y H:i'), $s->email, $s->status === 'active' ? 'Inscrit' : 'Désinscrit'], NewsletterSubscriber::class);
+
+    // 3. Statistiques de la période d'essai
+    $views = DB::table('page_views')->count();
+    $lost = DB::table('not_found_logs')->count();
+    if (($views || $lost) && $this->confirm("Remettre à zéro les statistiques de visite ({$views} pages vues) et le journal des erreurs 404 ({$lost}) ?")) {
+        DB::table('page_views')->delete();
+        DB::table('not_found_logs')->delete();
+        DB::table('articles')->update(['views' => 0]);
+        $this->info('Statistiques remises à zéro.');
+    }
+})->purpose('Supprime les contenus de démonstration, puis les données d\'essai que vous choisissez');

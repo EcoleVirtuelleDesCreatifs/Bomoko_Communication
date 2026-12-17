@@ -8,7 +8,6 @@ use App\Models\Category;
 use App\Models\Client;
 use App\Models\Sector;
 use App\Models\SeoPage;
-use App\Models\TeamMember;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -32,7 +31,6 @@ class DatabaseSeeder extends Seeder
         $this->admin();
         $this->seoPages();
         $this->references();
-        $this->team();
         $this->articles();
     }
 
@@ -117,16 +115,6 @@ class DatabaseSeeder extends Seeder
                 'sector_id' => $ids[$sec], 'country' => $country ?: null, 'logo' => $logo,
                 'logo_width' => $size[0], 'logo_height' => $size[1], 'on_home' => true, 'is_active' => true, 'position' => $i + 1,
             ]);
-        }
-    }
-
-    private function team(): void
-    {
-        if (TeamMember::exists()) {
-            return;
-        }
-        foreach (['Direction', 'Conseil & stratégie', 'Contenus & influence'] as $i => $role) {
-            TeamMember::create(['name' => '[Prénom Nom]', 'role' => $role, 'bio' => '[Parcours en deux ou trois phrases : expériences, institutions accompagnées, pays.]', 'position' => $i + 1, 'is_active' => true]);
         }
     }
 

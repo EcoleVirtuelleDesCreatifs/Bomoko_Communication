@@ -144,4 +144,33 @@ class SiteTest extends TestCase
             'password' => 'nouveaupasse2027', 'password_confirmation' => 'nouveaupasse2027'])->assertSessionHasNoErrors();
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('nouveaupasse2027', User::where('email', $email)->value('password')));
     }
+
+    public function test_nettoyage_des_contenus_de_demonstration_et_d_essai(): void
+    {
+        \App\Models\TeamMember::create(['name' => '[Prénom Nom]', 'role' => 'Direction']);
+        \App\Models\TeamMember::create(['name' => 'Awa Koné', 'role' => 'Direction']);
+        Setting::put(['phone_tel' => '+225XXXXXXXXXX', 'whatsapp' => '2250700000000']);
+        foreach (['Essai', 'Vrai client'] as $name) {
+            ContactMessage::create(['name' => $name, 'email' => 'x@example.com', 'message' => 'Bonjour']);
+        }
+        NewsletterSubscriber::create(['email' => 'abonne@example.com', 'status' => 'active']);
+        $articles = Article::count();
+        $id = ContactMessage::where('name', 'Essai')->value('id');
+        $ask = 'Numéros à supprimer, séparés par des virgules (« tout » pour tout, Entrée pour ne rien supprimer)';
+
+        $this->artisan('bomoko:nettoyer')
+            ->expectsQuestion($ask, (string) $id)
+            ->expectsConfirmation("Supprimer définitivement 1 ligne(s) : n° {$id} ?", 'yes')
+            ->expectsQuestion($ask, '')
+            ->assertSuccessful();
+
+        $this->assertSame(['Awa Koné'], \App\Models\TeamMember::pluck('name')->all());
+        $this->assertSame(['Vrai client'], ContactMessage::pluck('name')->all());
+        $this->assertSame(1, NewsletterSubscriber::count());
+        $this->assertSame('', (string) setting('phone_tel'));
+        $this->assertSame('2250700000000', setting('whatsapp'));
+        $this->assertSame($articles, Article::count());
+        $this->get('/contact')->assertOk()->assertDontSee('XX XX');
+        $this->get('/equipe')->assertOk()->assertSee('Awa Koné');
+    }
 }

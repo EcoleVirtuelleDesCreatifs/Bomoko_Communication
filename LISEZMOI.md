@@ -114,6 +114,7 @@ database/seeders              contenus de départ (plaquette 2025, 21 référenc
 
 - Téléphone, WhatsApp, réseaux sociaux, mentions légales (RCCM, NCC, hébergeur) : **Paramètres**.
 - Noms, portraits et parcours de l'équipe : **Équipe**.
+- Contenus de démonstration et essais : `php artisan bomoko:nettoyer` retire la démonstration, puis liste les demandes et inscriptions pour choisir celles à supprimer.
 - Photos de l'agence à la place des photos Unsplash provisoires (couvertures d'analyses : champ « Image de couverture »).
 - Licence web des polices Bizmo / Aktiv Grotesk (Montserrat et Source Sans 3 en attendant).
 - Version anglaise (bouton EN désactivé).
