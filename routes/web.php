@@ -23,8 +23,8 @@ Route::get('/analyses', [ArticleController::class, 'index'])->name('analyses.ind
 Route::get('/analyses/rubrique/{category:slug}', [ArticleController::class, 'index'])->name('analyses.category');
 Route::get('/analyses/{article:slug}', [ArticleController::class, 'show'])->name('analyses.show');
 
-Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
-Route::post('/newsletter', [ContactController::class, 'subscribe'])->middleware('throttle:6,1')->name('newsletter.subscribe');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,1,contact')->name('contact.store');
+Route::post('/newsletter', [ContactController::class, 'subscribe'])->middleware('throttle:6,1,newsletter')->name('newsletter.subscribe');
 Route::get('/newsletter/desinscription/{token}', [ContactController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
@@ -39,8 +39,11 @@ Route::get('/feed', [SeoController::class, 'feed'])->name('feed');
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/connexion', [Admin\AuthController::class, 'showLogin'])->name('login');
-        Route::post('/connexion', [Admin\AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
+        Route::post('/connexion', [Admin\AuthController::class, 'login'])->middleware('throttle:5,1,connexion')->name('login.attempt');
     });
+
+    Route::get('/invitation/{user}/{token}', [Admin\InvitationController::class, 'show'])->middleware('throttle:20,1,invitation')->name('invitation');
+    Route::post('/invitation/{user}/{token}', [Admin\InvitationController::class, 'accept'])->middleware('throttle:10,1,invitation-choix')->name('invitation.accept');
 
     Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::post('/deconnexion', [Admin\AuthController::class, 'logout'])->name('logout');
@@ -63,6 +66,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('messages', [Admin\MessageController::class, 'index'])->name('messages.index');
         Route::get('messages/export', [Admin\MessageController::class, 'export'])->name('messages.export');
+        Route::delete('messages', [Admin\MessageController::class, 'clear'])->middleware('admin')->name('messages.clear');
         Route::get('messages/{message}', [Admin\MessageController::class, 'show'])->name('messages.show');
         Route::put('messages/{message}', [Admin\MessageController::class, 'update'])->name('messages.update');
         Route::delete('messages/{message}', [Admin\MessageController::class, 'destroy'])->name('messages.destroy');
@@ -85,6 +89,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('parametres', [Admin\SettingController::class, 'edit'])->name('settings.edit');
             Route::put('parametres', [Admin\SettingController::class, 'update'])->name('settings.update');
             Route::resource('utilisateurs', Admin\UserController::class)->except('show')->parameters(['utilisateurs' => 'user']);
+            Route::post('utilisateurs/{user}/invitation', [Admin\InvitationController::class, 'resend'])->name('utilisateurs.invite');
         });
     });
 });

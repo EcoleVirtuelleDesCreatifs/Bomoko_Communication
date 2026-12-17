@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
@@ -20,7 +19,7 @@ class ProfileController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:160|unique:users,email,' . $user->id,
             'current_password' => 'nullable|required_with:password|current_password',
-            'password' => ['nullable', 'confirmed', Password::min(10)->letters()->numbers()],
+            'password' => 'nullable|string|min:8|max:72|confirmed',
         ], [], ['name' => 'nom', 'current_password' => 'mot de passe actuel', 'password' => 'nouveau mot de passe']);
         $user->fill(['name' => $data['name'], 'email' => $data['email']]);
         if (!empty($data['password'])) {

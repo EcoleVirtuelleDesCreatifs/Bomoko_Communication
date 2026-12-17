@@ -65,7 +65,7 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 | Erreurs 404 | Adresses introuvables les plus demandées, création de redirection en un clic |
 | Redirections | 301/302 pour reprendre les anciennes adresses de bomoko-africa.com (administrateurs) |
 | Paramètres | Coordonnées, WhatsApp, réseaux sociaux, prise de rendez-vous, kit média PDF, Google Analytics 4, Search Console, Bing, mentions légales (administrateurs) |
-| Utilisateurs | Rôles **Administrateur** et **Rédacteur** |
+| Utilisateurs | Rôles **Administrateur** et **Rédacteur** ; invitation par e-mail (lien valable 3 jours), chacun choisit son mot de passe (8 caractères minimum) |
 
 ## 4. Référencement intégré
 

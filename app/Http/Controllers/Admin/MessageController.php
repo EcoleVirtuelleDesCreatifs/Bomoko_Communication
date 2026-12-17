@@ -15,7 +15,8 @@ class MessageController extends Controller
             ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%")->orWhere('organization', 'like', "%$s%")->orWhere('message', 'like', "%$s%")))
             ->latest()->paginate(25)->withQueryString();
         $counts = ContactMessage::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
-        return view('admin.messages.index', compact('messages', 'counts'));
+        $lastId = ContactMessage::max('id');
+        return view('admin.messages.index', compact('messages', 'counts', 'lastId'));
     }
 
     public function show(ContactMessage $message)
@@ -39,6 +40,14 @@ class MessageController extends Controller
     {
         $message->delete();
         return redirect()->route('admin.messages.index')->with('status', 'Demande supprimée.');
+    }
+
+    /** Vide la liste ; s'arrête à la dernière demande affichée, pour ne pas effacer celle arrivée entre-temps. */
+    public function clear(Request $request)
+    {
+        $data = $request->validate(['last_id' => 'required|integer']);
+        $n = ContactMessage::where('id', '<=', $data['last_id'])->delete();
+        return redirect()->route('admin.messages.index')->with('status', "Demandes supprimées : {$n}.");
     }
 
     public function export()

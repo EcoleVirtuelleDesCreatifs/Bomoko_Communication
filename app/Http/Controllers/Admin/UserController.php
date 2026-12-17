@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -22,8 +22,11 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        User::create($this->validated($request, new User()));
-        return redirect()->route('admin.utilisateurs.index')->with('status', 'Utilisateur créé.');
+        // Mot de passe aléatoire, jamais communiqué : l'invité choisit le sien grâce au lien reçu par e-mail
+        $user = User::create($this->validated($request, new User()) + ['password' => Str::random(40)]);
+        return $user->is_active
+            ? InvitationController::invite($user, $request->user()->name)
+            : redirect()->route('admin.utilisateurs.index')->with('status', 'Utilisateur créé, compte désactivé : aucune invitation envoyée.');
     }
 
     public function edit(User $user)
@@ -55,7 +58,7 @@ class UserController extends Controller
             'name' => 'required|string|max:120',
             'email' => ['required', 'email', 'max:160', Rule::unique('users', 'email')->ignore($u->id)],
             'role' => 'required|in:admin,editor',
-            'password' => [$u->exists ? 'nullable' : 'required', 'confirmed', Password::min(10)->letters()->numbers()],
+            'password' => $u->exists ? 'nullable|string|min:8|max:72|confirmed' : 'exclude',
         ], [], ['name' => 'nom', 'role' => 'rôle', 'password' => 'mot de passe']);
         if (empty($data['password'])) {
             unset($data['password']);

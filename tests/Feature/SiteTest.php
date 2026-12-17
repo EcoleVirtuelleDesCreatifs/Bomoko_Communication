@@ -173,4 +173,64 @@ class SiteTest extends TestCase
         $this->get('/contact')->assertOk()->assertDontSee('XX XX');
         $this->get('/equipe')->assertOk()->assertSee('Awa Koné');
     }
+
+    public function test_invitation_et_choix_du_mot_de_passe(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        Mail::fake();
+        $this->actingAs($admin)->get('/admin/utilisateurs/create')->assertOk()->assertDontSee('name="password"', false);
+        $this->post('/admin/utilisateurs', ['name' => 'Awa', 'email' => 'awa@example.com', 'role' => 'admin', 'is_active' => 1])
+            ->assertRedirect('/admin/utilisateurs')->assertSessionHas('status', 'Invitation envoyée à awa@example.com.');
+        $mail = Mail::sent(\App\Mail\InvitationMail::class)->first();
+        $this->assertTrue($mail->hasTo('awa@example.com'));
+        $mail->assertSeeInHtml('Choisir mon mot de passe');
+        $this->get('/admin/utilisateurs')->assertSee('Renvoyer');
+
+        auth()->logout();
+        $this->get($mail->url)->assertOk()->assertSee('Bienvenue Awa');
+        $this->get($mail->url . 'x')->assertOk()->assertSee('plus valable');
+        $this->post($mail->url, ['password' => 'court12', 'password_confirmation' => 'court12'])->assertSessionHasErrors('password');
+        $this->post($mail->url, ['password' => 'bonjours', 'password_confirmation' => 'bonjours'])->assertRedirect('/admin');
+        $this->assertSame('awa@example.com', auth()->user()->email);
+        $this->get('/admin')->assertOk();
+
+        auth()->logout();                                   // le lien ne sert qu'une fois
+        $this->post($mail->url, ['password' => 'autrepasse', 'password_confirmation' => 'autrepasse']);
+        $this->assertGuest();
+        $this->post('/admin/connexion', ['email' => 'awa@example.com', 'password' => 'bonjours'])->assertRedirect('/admin');
+    }
+
+    public function test_invitation_expiree_desactivee_ou_sans_messagerie(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        config(['mail.default' => 'log']);
+        $this->actingAs($admin)->post('/admin/utilisateurs', ['name' => 'Awa', 'email' => 'awa@example.com', 'role' => 'editor', 'is_active' => 1]);
+        $url = session('invitation')['url'];
+        $this->get('/admin/utilisateurs')->assertSee($url);
+        $this->get($url)->assertSee('Bienvenue Awa');
+        $user = User::where('email', 'awa@example.com')->first();
+        $user->update(['is_active' => false]);
+        $this->get($url)->assertSee('plus valable');
+        $user->update(['is_active' => true]);
+        $this->travel(4)->days();
+        $this->get($url)->assertSee('plus valable');
+
+        $this->flushSession();
+        $this->actingAs($user)->post('/admin/utilisateurs/' . $admin->id . '/invitation')->assertForbidden();
+    }
+
+    public function test_vider_les_demandes(): void
+    {
+        foreach (['Un', 'Deux', 'Arrivée entre-temps'] as $name) {
+            ContactMessage::create(['name' => $name, 'email' => 'x@example.com', 'message' => 'Bonjour']);
+        }
+        $editor = User::create(['name' => 'Rédac', 'email' => 'redac@example.com', 'password' => 'motdepasse123', 'role' => 'editor']);
+        $this->actingAs($editor)->delete('/admin/messages', ['last_id' => 99])->assertForbidden();
+        $this->actingAs($editor)->get('/admin/messages')->assertOk()->assertDontSee('Tout supprimer');
+        $this->flushSession();
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin)->get('/admin/messages')->assertOk()->assertSee('Tout supprimer');
+        $this->delete('/admin/messages', ['last_id' => ContactMessage::where('name', 'Deux')->value('id')])->assertRedirect('/admin/messages');
+        $this->assertSame(['Arrivée entre-temps'], ContactMessage::pluck('name')->all());
+    }
 }

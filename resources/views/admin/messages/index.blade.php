@@ -1,6 +1,8 @@
 @extends('admin.layout')
 @section('title', 'Demandes de contact')
-@section('actions')<a href="{{ route('admin.messages.export') }}" class="btn btn-sm btn-light"><i class="bi bi-download me-1"></i>Exporter (CSV)</a>@endsection
+@section('actions')<a href="{{ route('admin.messages.export') }}" class="btn btn-sm btn-light"><i class="bi bi-download me-1"></i>Exporter (CSV)</a>
+@if($lastId && auth()->user()->isAdmin())<form method="post" action="{{ route('admin.messages.clear') }}" class="d-inline" data-confirm="Supprimer définitivement les {{ $counts->sum() }} demande(s), tous statuts confondus ? Cette action est irréversible.">@csrf @method('DELETE')<input type="hidden" name="last_id" value="{{ $lastId }}"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Tout supprimer</button></form>@endif
+@endsection
 @section('content')
 @php $S = \App\Models\ContactMessage::STATUSES; @endphp
 <div class="d-flex flex-wrap gap-2 mb-3">
