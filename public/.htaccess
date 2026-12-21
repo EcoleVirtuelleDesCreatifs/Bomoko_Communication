@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # « /public » ne doit jamais apparaître dans l'adresse (anciens liens, moteurs de recherche)
+    RewriteCond %{THE_REQUEST} \s/public/?[\s?]
+    RewriteRule ^ / [R=301,L]
+    RewriteCond %{THE_REQUEST} \s/public(/[^\s?]+)
+    RewriteRule ^ %1 [R=301,L]
+
     RewriteRule ^(robots\.txt|sitemap\.xml|rss\.xml)$ index.php [L]
 
     # Handle Authorization Header
@@ -16,9 +22,15 @@
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # Redirect Trailing Slashes If Not A Folder...
+    # Le site est servi par un renvoi de la racine vers public/ : on retire « /public » de
+    # l'adresse cible, et on ne redirige pas quand la racine contient un vrai dossier de ce nom
+    # (Apache y ajoute lui-même le « / » : sinon boucle de redirections).
+    RewriteCond %{REQUEST_URI} ^(?:/public)?(/.+)/$
+    RewriteRule ^ - [E=AQ_NOSLASH:%1]
+    RewriteCond %{ENV:AQ_NOSLASH} .
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    RewriteCond %{DOCUMENT_ROOT}%{ENV:AQ_NOSLASH} !-d
+    RewriteRule ^ %{ENV:AQ_NOSLASH} [L,R=301]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
