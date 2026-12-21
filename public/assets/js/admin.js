@@ -146,7 +146,8 @@
         { id: 'sky', name: 'Skyscraper rubrique', where: 'Pages rubriques, colonne de droite', w: 160, h: 600, format: '160 × 600' },
         { id: 'habillage', name: 'Habillage accueil', where: 'Fond de page de l’accueil', w: 1920, h: 1080, format: '1920 × 1080' },
         { id: 'mobile', name: 'Bannière mobile', where: 'Haut des pages sur téléphone', w: 320, h: 100, format: '320 × 100' },
-        { id: 'newsletter', name: 'Bannière newsletter', where: 'Le brief panafricain', w: 600, h: 200, format: '600 × 200' }
+        { id: 'newsletter', name: 'Bannière newsletter', where: 'Le brief panafricain', w: 600, h: 200, format: '600 × 200' },
+        { id: 'top', name: 'Bannière haut de page', where: 'Sous la barre du haut, toutes les pages', w: 970, h: 90, format: '970 × 90' }
       ];
       var map = { 'Billboard accueil': 'billboard', 'Pavé article': 'pave', 'Skyscraper rubrique': 'sky', 'Habillage accueil': 'habillage', 'Bannière newsletter': 'newsletter' };
       o.ads = (o.ads || []).filter(function (a) { return a.advertiser && a.start; }).map(function (a) {

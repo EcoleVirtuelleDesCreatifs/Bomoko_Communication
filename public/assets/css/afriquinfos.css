@@ -407,6 +407,18 @@ a.aq-flash__item:hover, a.aq-flash__item:focus-visible { color: #fff; text-decor
 .aq-ad--mobile .aq-ad__text { min-height: 56px; }
 .aq-ad--mobile > b { display: block; padding: 1rem .5rem; font-size: .75rem; font-weight: 600; text-align: center; }
 @media (max-width: 767.98px) { .aq-ad--mobile { display: block; } }
+/* Bannière haut de page : sous la barre du haut, toutes les pages */
+.aq-ad--top { display: block; width: 100%; padding: .35rem 1rem .75rem; border-bottom: 1px solid var(--line); text-align: center; }
+.aq-ad--top > span { display: block; max-width: 970px; margin: 0 auto .25rem; font-size: .5625rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: right; }
+.aq-ad--top .aq-ad__link, .aq-ad--top > .aq-ad__text { display: block; max-width: 970px; height: auto; margin: 0 auto; }
+.aq-ad--top img { display: block; width: 100%; height: auto; max-height: 90px; margin: 0 auto; object-fit: contain; }
+.aq-ad--top .aq-ad__text { display: grid; min-height: 60px; }
+.aq-ad--house .aq-ad__text { max-width: 970px; min-height: 64px; margin: .4rem auto 0; border: 1px dashed var(--line); color: var(--muted); font-size: .75rem; }
+.aq-ad--house .aq-ad__text:hover { border-color: var(--orange); color: var(--text); }
+@media (max-width: 767.98px) {
+  .aq-ad--top { padding: .25rem .5rem .5rem; }
+  .aq-ad--top.aq-ad--top-desktop { display: none; }
+}
 
 /* Culture : affiches */
 .aq-rail-x { display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 280px); gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }

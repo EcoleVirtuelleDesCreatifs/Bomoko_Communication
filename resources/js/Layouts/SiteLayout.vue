@@ -29,6 +29,9 @@ const social = `
 
 const menuRubs = computed(() => (nav.value?.rubriques || []).filter((r) => !['tips', 'portraits', 'les-afriques'].includes(r.slug)));
 const year = new Date().getFullYear();
+// Sur téléphone, la bannière du haut s'efface si une « Bannière mobile » est déjà programmée
+const hasMobileAd = computed(() => (page.props.ads || []).some((a) => a.slot === 'mobile'));
+const hasTopAd = computed(() => (page.props.ads || []).some((a) => a.slot === 'top'));
 
 const showTop = ref(false);
 const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -114,6 +117,11 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); revealObs?.d
       <i class="bi" :class="isDark ? 'bi-sun' : 'bi-moon-stars'" aria-hidden="true"></i><span>{{ isDark ? 'Clair' : 'Sombre' }}</span>
     </button>
   </nav></div></div>
+
+  <AqAd v-if="hasTopAd" slot="top" variant="top" :class="{ 'aq-ad--top-desktop': hasMobileAd }" />
+  <div v-else class="aq-ad aq-ad--top aq-ad--top-desktop aq-ad--house" role="complementary" aria-label="Publicité">
+    <Link class="aq-ad__text" href="/contact?sujet=publicite"><strong>Votre marque ici</strong><small>Bannière 970 × 90 sur toutes les pages — contactez notre régie</small></Link>
+  </div>
 
   <header class="aq-head"><div class="container-xl aq-head__row">
     <button class="aq-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Ouvrir le menu"><i class="bi bi-list" aria-hidden="true"></i></button>
