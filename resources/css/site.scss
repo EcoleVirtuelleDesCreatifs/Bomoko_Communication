@@ -1,0 +1,41 @@
+// Feuille de style du site public, servie depuis le domaine (audit SEO 12/2026) :
+// plus de Google Fonts ni de jsDelivr avant l'affichage, et Bootstrap réduit aux
+// composants réellement utilisés par les gabarits (grille, formulaires, menu déroulant,
+// panneau latéral, utilitaires). Les styles propres au site restent dans afriquinfos.css.
+
+// Montserrat hébergée sur le site, font-display: swap (fournie par @fontsource) ; alphabets latin
+// et latin étendu (œ, ẹ, ɔ…), chaque fichier n'étant téléchargé que si la page en a besoin
+@import '@fontsource/montserrat/latin-400.css';
+@import '@fontsource/montserrat/latin-ext-400.css';
+@import '@fontsource/montserrat/latin-400-italic.css';
+@import '@fontsource/montserrat/latin-ext-400-italic.css';
+@import '@fontsource/montserrat/latin-500.css';
+@import '@fontsource/montserrat/latin-ext-500.css';
+@import '@fontsource/montserrat/latin-600.css';
+@import '@fontsource/montserrat/latin-ext-600.css';
+@import '@fontsource/montserrat/latin-700.css';
+@import '@fontsource/montserrat/latin-ext-700.css';
+@import '@fontsource/montserrat/latin-800.css';
+@import '@fontsource/montserrat/latin-ext-800.css';
+
+// Bootstrap 5.3.3, composants utilisés uniquement
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/offcanvas';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';
+
+// Icônes : police et classes servies depuis le site (les icônes des Tips viennent de la base)
+@import 'bootstrap-icons/font/bootstrap-icons.css';

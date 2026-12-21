@@ -22,6 +22,8 @@ const fmtDayMon = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "lon
 const fmtMonth = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtLongDate = (iso) => cap(fmtLong.format(new Date(iso)));
+const fmtLongTime = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Abidjan" });
+const fmtLongDateTime = (iso) => fmtLongTime.format(new Date(iso)).replace(":", " h ");
 const todayLong = () => cap(new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Abidjan" }).format(/* @__PURE__ */ new Date()));
 function dayKey(d) {
   return d.toISOString().slice(0, 10);
@@ -152,7 +154,7 @@ function createHomeMediaMotion(root, browser = typeof window !== "undefined" ? w
     }
   };
 }
-const _sfc_main$j = {
+const _sfc_main$l = {
   __name: "AcceptInvite",
   __ssrInlineRender: true,
   props: { email: String, name: String },
@@ -169,17 +171,17 @@ const _sfc_main$j = {
     };
   }
 };
-const _sfc_setup$j = _sfc_main$j.setup;
-_sfc_main$j.setup = (props, ctx) => {
+const _sfc_setup$l = _sfc_main$l.setup;
+_sfc_main$l.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Admin/AcceptInvite.vue");
-  return _sfc_setup$j ? _sfc_setup$j(props, ctx) : void 0;
+  return _sfc_setup$l ? _sfc_setup$l(props, ctx) : void 0;
 };
 const __vite_glob_0_0 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: _sfc_main$j
+  default: _sfc_main$l
 }, Symbol.toStringTag, { value: "Module" }));
-const _sfc_main$i = {
+const _sfc_main$k = {
   __name: "Login",
   __ssrInlineRender: true,
   setup(__props) {
@@ -195,17 +197,17 @@ const _sfc_main$i = {
     };
   }
 };
-const _sfc_setup$i = _sfc_main$i.setup;
-_sfc_main$i.setup = (props, ctx) => {
+const _sfc_setup$k = _sfc_main$k.setup;
+_sfc_main$k.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Admin/Login.vue");
-  return _sfc_setup$i ? _sfc_setup$i(props, ctx) : void 0;
+  return _sfc_setup$k ? _sfc_setup$k(props, ctx) : void 0;
 };
 const __vite_glob_0_1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: _sfc_main$i
+  default: _sfc_main$k
 }, Symbol.toStringTag, { value: "Module" }));
-const _sfc_main$h = {
+const _sfc_main$j = {
   __name: "ChapterHead",
   __ssrInlineRender: true,
   props: {
@@ -258,13 +260,13 @@ const _sfc_main$h = {
     };
   }
 };
-const _sfc_setup$h = _sfc_main$h.setup;
-_sfc_main$h.setup = (props, ctx) => {
+const _sfc_setup$j = _sfc_main$j.setup;
+_sfc_main$j.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/ChapterHead.vue");
-  return _sfc_setup$h ? _sfc_setup$h(props, ctx) : void 0;
+  return _sfc_setup$j ? _sfc_setup$j(props, ctx) : void 0;
 };
-const _sfc_main$g = {
+const _sfc_main$i = {
   __name: "Crumbs",
   __ssrInlineRender: true,
   props: { items: { type: Array, required: true } },
@@ -310,13 +312,13 @@ const _sfc_main$g = {
     };
   }
 };
-const _sfc_setup$g = _sfc_main$g.setup;
-_sfc_main$g.setup = (props, ctx) => {
+const _sfc_setup$i = _sfc_main$i.setup;
+_sfc_main$i.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/Crumbs.vue");
-  return _sfc_setup$g ? _sfc_setup$g(props, ctx) : void 0;
+  return _sfc_setup$i ? _sfc_setup$i(props, ctx) : void 0;
 };
-const _sfc_main$f = {
+const _sfc_main$h = {
   __name: "EventItem",
   __ssrInlineRender: true,
   props: { e: { type: Object, required: true } },
@@ -326,13 +328,13 @@ const _sfc_main$f = {
     };
   }
 };
-const _sfc_setup$f = _sfc_main$f.setup;
-_sfc_main$f.setup = (props, ctx) => {
+const _sfc_setup$h = _sfc_main$h.setup;
+_sfc_main$h.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/EventItem.vue");
-  return _sfc_setup$f ? _sfc_setup$f(props, ctx) : void 0;
+  return _sfc_setup$h ? _sfc_setup$h(props, ctx) : void 0;
 };
-const _sfc_main$e = {
+const _sfc_main$g = {
   __name: "Agendas",
   __ssrInlineRender: true,
   props: { events: { type: Array, default: () => [] } },
@@ -355,8 +357,8 @@ const _sfc_main$e = {
     });
     return (_ctx, _push, _parent, _attrs) => {
       _push(`<div${ssrRenderAttrs(mergeProps({ class: "container-xl aq-page-head" }, _attrs))}>`);
-      _push(ssrRenderComponent(_sfc_main$g, { items: [{ label: "Agendas" }] }, null, _parent));
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$i, { items: [{ label: "Agendas" }] }, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$j, {
         title: "Agendas",
         tagline: "Les rendez-vous à ne pas manquer sur le continent",
         level: 1
@@ -369,7 +371,7 @@ const _sfc_main$e = {
       ssrRenderList(grouped.value, (g) => {
         _push(`<!--[--><h2 class="aq-month">${ssrInterpolate(g.month)}</h2><!--[-->`);
         ssrRenderList(g.events, (e) => {
-          _push(ssrRenderComponent(_sfc_main$f, {
+          _push(ssrRenderComponent(_sfc_main$h, {
             key: e.slug,
             e
           }, null, _parent));
@@ -382,7 +384,7 @@ const _sfc_main$e = {
       } else {
         _push(`<!---->`);
       }
-      _push(`</div></div><aside class="col-lg-4"><div class="aq-sticky"><div class="aq-side-box"><h2>Vous organisez un événement ?</h2><p class="mb-3 aq-serif">Proposez-le à la rédaction pour figurer dans l’agenda.</p>`);
+      _push(`</div></div><aside class="col-lg-4"><div class="aq-sticky"><div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Vous organisez un événement ?</p><p class="mb-3 aq-serif">Proposez-le à la rédaction pour figurer dans l’agenda.</p>`);
       _push(ssrRenderComponent(unref(Link), {
         class: "aq-btn aq-btn--primary",
         href: "/contact?sujet=agenda"
@@ -402,17 +404,17 @@ const _sfc_main$e = {
     };
   }
 };
-const _sfc_setup$e = _sfc_main$e.setup;
-_sfc_main$e.setup = (props, ctx) => {
+const _sfc_setup$g = _sfc_main$g.setup;
+_sfc_main$g.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Agendas.vue");
-  return _sfc_setup$e ? _sfc_setup$e(props, ctx) : void 0;
+  return _sfc_setup$g ? _sfc_setup$g(props, ctx) : void 0;
 };
 const __vite_glob_0_2 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: _sfc_main$e
+  default: _sfc_main$g
 }, Symbol.toStringTag, { value: "Module" }));
-const _sfc_main$d = {
+const _sfc_main$f = {
   __name: "AqAd",
   __ssrInlineRender: true,
   props: {
@@ -504,29 +506,32 @@ const _sfc_main$d = {
     };
   }
 };
-const _sfc_setup$d = _sfc_main$d.setup;
-_sfc_main$d.setup = (props, ctx) => {
+const _sfc_setup$f = _sfc_main$f.setup;
+_sfc_main$f.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/AqAd.vue");
-  return _sfc_setup$d ? _sfc_setup$d(props, ctx) : void 0;
+  return _sfc_setup$f ? _sfc_setup$f(props, ctx) : void 0;
 };
-const _sfc_main$c = {
+const _sfc_main$e = {
   __name: "AqMedia",
   __ssrInlineRender: true,
   props: {
     a: { type: Object, required: true },
     alt: { type: Boolean, default: false },
     priority: { type: Boolean, default: false },
-    sizes: { type: String, default: "(min-width: 992px) 50vw, 100vw" }
+    // largeur d'affichage : le navigateur choisit la variante WebP (400/800/1200 px) adaptée
+    sizes: { type: String, default: "(min-width: 1200px) 400px, (min-width: 768px) 50vw, 100vw" }
   },
   setup(__props) {
     return (_ctx, _push, _parent, _attrs) => {
       if (__props.a.src) {
         _push(`<img${ssrRenderAttrs(mergeProps({
           src: __props.a.src,
+          srcset: __props.a.srcset || null,
+          sizes: __props.a.srcset ? __props.sizes : null,
           alt: __props.alt ? __props.a.img : "",
-          width: "1200",
-          height: "750",
+          width: __props.a.w || 1200,
+          height: __props.a.h || 750,
           decoding: "async",
           fetchpriority: __props.priority ? "high" : null,
           loading: __props.priority ? null : "lazy"
@@ -548,13 +553,13 @@ const _sfc_main$c = {
     };
   }
 };
-const _sfc_setup$c = _sfc_main$c.setup;
-_sfc_main$c.setup = (props, ctx) => {
+const _sfc_setup$e = _sfc_main$e.setup;
+_sfc_main$e.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/AqMedia.vue");
-  return _sfc_setup$c ? _sfc_setup$c(props, ctx) : void 0;
+  return _sfc_setup$e ? _sfc_setup$e(props, ctx) : void 0;
 };
-const _sfc_main$b = {
+const _sfc_main$d = {
   __name: "ArticleCard",
   __ssrInlineRender: true,
   props: {
@@ -574,12 +579,12 @@ const _sfc_main$b = {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
             _push2(`<div class="aq-media aq-media--cut"${_scopeId}>`);
-            _push2(ssrRenderComponent(_sfc_main$c, { a: __props.a }, null, _parent2, _scopeId));
+            _push2(ssrRenderComponent(_sfc_main$e, { a: __props.a }, null, _parent2, _scopeId));
             _push2(`</div><div${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(unref(kicker)(__props.a, __props.kickerMode)))}</span><h3 class="aq-card__title"${_scopeId}>${ssrInterpolate(unref(fr)(__props.a.title))}</h3><time class="aq-card__meta"${ssrRenderAttr("datetime", __props.a.date)}${_scopeId}>${ssrInterpolate(unref(rel)(__props.a.date))}</time></div>`);
           } else {
             return [
               createVNode("div", { class: "aq-media aq-media--cut" }, [
-                createVNode(_sfc_main$c, { a: __props.a }, null, 8, ["a"])
+                createVNode(_sfc_main$e, { a: __props.a }, null, 8, ["a"])
               ]),
               createVNode("div", null, [
                 createVNode("span", { class: "aq-card__place" }, toDisplayString(unref(fr)(unref(kicker)(__props.a, __props.kickerMode))), 1),
@@ -598,13 +603,13 @@ const _sfc_main$b = {
     };
   }
 };
-const _sfc_setup$b = _sfc_main$b.setup;
-_sfc_main$b.setup = (props, ctx) => {
+const _sfc_setup$d = _sfc_main$d.setup;
+_sfc_main$d.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/ArticleCard.vue");
-  return _sfc_setup$b ? _sfc_setup$b(props, ctx) : void 0;
+  return _sfc_setup$d ? _sfc_setup$d(props, ctx) : void 0;
 };
-const _sfc_main$a = {
+const _sfc_main$c = {
   __name: "Newsletter",
   __ssrInlineRender: true,
   setup(__props) {
@@ -617,18 +622,18 @@ const _sfc_main$a = {
         class: "aq-newsletter aq-below",
         id: "newsletter",
         "aria-labelledby": "h-nl"
-      }, _attrs))}><div class="container-xl"><div class="aq-newsletter__box"><div><h2 id="h-nl">Le brief panafricain, chaque matin</h2><p>L’essentiel de l’actualité du continent, sans totems ni tabous. Gratuit, désinscription en un clic.</p></div><form class="aq-form" novalidate><label for="nlEmail" class="visually-hidden">Adresse e-mail</label><div class="aq-form__row"><input type="email" class="form-control" id="nlEmail"${ssrRenderAttr("value", unref(form).email)} placeholder="votre@email.com" autocomplete="email" required aria-describedby="nlMsg"><button class="aq-btn aq-btn--ink" type="submit"${ssrIncludeBooleanAttr(unref(form).processing) ? " disabled" : ""}>S’inscrire</button></div><p class="aq-form__msg" id="nlMsg" role="status">${ssrInterpolate(unref(form).errors.email || localMsg.value || ((_a = unref(page).props.flash) == null ? void 0 : _a.newsletter))}</p></form></div></div></section>`);
+      }, _attrs))}><div class="container-xl"><div class="aq-newsletter__box"><div><p class="aq-newsletter__title" id="h-nl" role="heading" aria-level="2">Le brief panafricain, chaque matin</p><p>L’essentiel de l’actualité du continent, sans totems ni tabous. Gratuit, désinscription en un clic.</p></div><form class="aq-form" novalidate><label for="nlEmail" class="visually-hidden">Adresse e-mail</label><div class="aq-form__row"><input type="email" class="form-control" id="nlEmail"${ssrRenderAttr("value", unref(form).email)} placeholder="votre@email.com" autocomplete="email" required aria-describedby="nlMsg"><button class="aq-btn aq-btn--ink" type="submit"${ssrIncludeBooleanAttr(unref(form).processing) ? " disabled" : ""}>S’inscrire</button></div><p class="aq-form__msg" id="nlMsg" role="status">${ssrInterpolate(unref(form).errors.email || localMsg.value || ((_a = unref(page).props.flash) == null ? void 0 : _a.newsletter))}</p></form></div></div></section>`);
     };
   }
 };
-const _sfc_setup$a = _sfc_main$a.setup;
-_sfc_main$a.setup = (props, ctx) => {
+const _sfc_setup$c = _sfc_main$c.setup;
+_sfc_main$c.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/Newsletter.vue");
-  return _sfc_setup$a ? _sfc_setup$a(props, ctx) : void 0;
+  return _sfc_setup$c ? _sfc_setup$c(props, ctx) : void 0;
 };
 const IMG_STYLE = "display:block;width:auto;max-width:100%;height:auto;max-height:420px;object-fit:contain;margin:0 auto";
-const _sfc_main$9 = {
+const _sfc_main$b = {
   __name: "Article",
   __ssrInlineRender: true,
   props: {
@@ -693,6 +698,13 @@ const _sfc_main$9 = {
       });
     }
     onMounted(() => {
+      fetch("/article/" + encodeURIComponent(a.id) + "/vue", {
+        method: "POST",
+        keepalive: true,
+        credentials: "same-origin",
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+      }).catch(() => {
+      });
       canShareNative.value = !!navigator.share;
       size.value = normalizeReadingSize(store("aq-size"));
       applySize();
@@ -710,8 +722,8 @@ const _sfc_main$9 = {
       return (_a = page.props.flash) == null ? void 0 : _a.success;
     });
     return (_ctx, _push, _parent, _attrs) => {
-      _push(`<!--[--><div class="aq-progress" aria-hidden="true"></div><article class="aq-article" itemscope itemtype="https://schema.org/NewsArticle"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$g, { items: crumb.value }, null, _parent));
+      _push(`<!--[--><div class="aq-progress" aria-hidden="true"></div><article class="aq-article"><div class="container-xl">`);
+      _push(ssrRenderComponent(_sfc_main$i, { items: crumb.value }, null, _parent));
       _push(`<div class="row g-5"><div class="col-lg-8">`);
       _push(ssrRenderComponent(unref(Link), {
         class: "aq-tag",
@@ -728,7 +740,13 @@ const _sfc_main$9 = {
         }),
         _: 1
       }, _parent));
-      _push(`<h1 class="aq-article__title" itemprop="headline">${ssrInterpolate(unref(fr)(unref(a).title))}</h1><p class="aq-article__chapo" itemprop="description">${ssrInterpolate(unref(fr)(unref(a).chapo))}</p><div class="aq-article__bar"><div class="aq-byline"><span class="aq-avatar" aria-hidden="true">${ssrInterpolate(unref(initials)(unref(a).author))}</span><div><strong itemprop="author">Par ${ssrInterpolate(unref(a).author)}</strong><time${ssrRenderAttr("datetime", unref(a).date)} itemprop="datePublished">${ssrInterpolate(unref(fmtLongDate)(unref(a).date))}</time>, ${ssrInterpolate(unref(a).read)} min de lecture</div></div><div class="aq-tools"><button class="aq-icon" type="button" aria-label="Réduire la taille du texte"${ssrIncludeBooleanAttr(size.value <= -2) ? " disabled" : ""}><span class="aq-tools__size">A-</span></button><button class="aq-icon" type="button" aria-label="Agrandir la taille du texte"${ssrIncludeBooleanAttr(size.value >= 3) ? " disabled" : ""}><span class="aq-tools__size">A+</span></button><span class="aq-tools__sep" aria-hidden="true"></span><a class="aq-icon"${ssrRenderAttr("href", "https://www.facebook.com/sharer/sharer.php?u=" + shareUrl.value)} target="_blank" rel="noopener" aria-label="Partager sur Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a><a class="aq-icon"${ssrRenderAttr("href", "https://x.com/intent/post?url=" + shareUrl.value + "&text=" + shareText.value)} target="_blank" rel="noopener" aria-label="Partager sur X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a><a class="aq-icon"${ssrRenderAttr("href", "https://www.linkedin.com/sharing/share-offsite/?url=" + shareUrl.value)} target="_blank" rel="noopener" aria-label="Partager sur LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a><a class="aq-icon"${ssrRenderAttr("href", "https://wa.me/?text=" + shareText.value + "%20" + shareUrl.value)} target="_blank" rel="noopener" aria-label="Partager sur WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a><button class="aq-icon" type="button" aria-label="Copier le lien"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>`);
+      _push(`<h1 class="aq-article__title">${ssrInterpolate(unref(fr)(unref(a).title))}</h1><p class="aq-article__chapo">${ssrInterpolate(unref(fr)(unref(a).chapo))}</p><div class="aq-article__bar"><div class="aq-byline"><span class="aq-avatar" aria-hidden="true">${ssrInterpolate(unref(initials)(unref(a).author))}</span><div><strong>Par <a class="aq-byline__author"${ssrRenderAttr("href", unref(a).author_url)} rel="author">${ssrInterpolate(unref(a).author)}</a></strong><time${ssrRenderAttr("datetime", unref(a).date)}>${ssrInterpolate(unref(fmtLongDate)(unref(a).date))}</time>, ${ssrInterpolate(unref(a).read)} min de lecture `);
+      if (unref(a).modified) {
+        _push(`<span class="aq-byline__updated">· Mis à jour le <time${ssrRenderAttr("datetime", unref(a).modified)}>${ssrInterpolate(unref(fmtLongDateTime)(unref(a).modified))}</time></span>`);
+      } else {
+        _push(`<!---->`);
+      }
+      _push(`</div></div><div class="aq-tools"><button class="aq-icon" type="button" aria-label="Réduire la taille du texte"${ssrIncludeBooleanAttr(size.value <= -2) ? " disabled" : ""}><span class="aq-tools__size">A-</span></button><button class="aq-icon" type="button" aria-label="Agrandir la taille du texte"${ssrIncludeBooleanAttr(size.value >= 3) ? " disabled" : ""}><span class="aq-tools__size">A+</span></button><span class="aq-tools__sep" aria-hidden="true"></span><a class="aq-icon"${ssrRenderAttr("href", "https://www.facebook.com/sharer/sharer.php?u=" + shareUrl.value)} target="_blank" rel="noopener" aria-label="Partager sur Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a><a class="aq-icon"${ssrRenderAttr("href", "https://x.com/intent/post?url=" + shareUrl.value + "&text=" + shareText.value)} target="_blank" rel="noopener" aria-label="Partager sur X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a><a class="aq-icon"${ssrRenderAttr("href", "https://www.linkedin.com/sharing/share-offsite/?url=" + shareUrl.value)} target="_blank" rel="noopener" aria-label="Partager sur LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a><a class="aq-icon"${ssrRenderAttr("href", "https://wa.me/?text=" + shareText.value + "%20" + shareUrl.value)} target="_blank" rel="noopener" aria-label="Partager sur WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a><button class="aq-icon" type="button" aria-label="Copier le lien"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>`);
       if (canShareNative.value) {
         _push(`<button class="aq-btn aq-btn--ink aq-share-native" type="button"><i class="bi bi-share" aria-hidden="true"></i>Partager</button>`);
       } else {
@@ -741,7 +759,7 @@ const _sfc_main$9 = {
         _push(`<!---->`);
       }
       _push(`<figure class="aq-figure"><div class="aq-media aq-media--cut">`);
-      _push(ssrRenderComponent(_sfc_main$c, {
+      _push(ssrRenderComponent(_sfc_main$e, {
         a: unref(a),
         alt: true,
         priority: true,
@@ -753,7 +771,7 @@ const _sfc_main$9 = {
       } else {
         _push(`<!---->`);
       }
-      _push(`</figcaption></figure><div class="aq-prose" itemprop="articleBody"><!--[-->`);
+      _push(`</figcaption></figure><div class="aq-prose"><!--[-->`);
       ssrRenderList(blocks.value, (b, i) => {
         _push(`<!--[-->`);
         if (b.t === "h2") {
@@ -793,13 +811,13 @@ const _sfc_main$9 = {
           _: 2
         }, _parent));
       });
-      _push(`<!--]--></div><div class="aq-author"><span class="aq-avatar" aria-hidden="true">${ssrInterpolate(unref(initials)(unref(a).author))}</span><p><strong>${ssrInterpolate(unref(a).author)}</strong><br>${ssrInterpolate(unref(a).rub === "opinion" ? "Les tribunes publiées n’engagent que leurs auteurs." : "Journaliste à la rédaction d’Afriquinfos.")}</p></div><section class="aq-comments" aria-labelledby="hComments"><h2 id="hComments">Commentaires `);
+      _push(`<!--]--></div><div class="aq-author"><span class="aq-avatar" aria-hidden="true">${ssrInterpolate(unref(initials)(unref(a).author))}</span><p><strong><a${ssrRenderAttr("href", unref(a).author_url)} rel="author">${ssrInterpolate(unref(a).author)}</a></strong><br>${ssrInterpolate(unref(a).rub === "opinion" ? "Les tribunes publiées n’engagent que leurs auteurs." : "Journaliste à la rédaction d’Afriquinfos.")}</p></div><section class="aq-comments" aria-labelledby="hComments"><p class="aq-comments__title" id="hComments" role="heading" aria-level="2">Commentaires `);
       if (__props.comments.length) {
         _push(`<small>(${ssrInterpolate(__props.comments.length)})</small>`);
       } else {
         _push(`<!---->`);
       }
-      _push(`</h2>`);
+      _push(`</p>`);
       if (flashMsg.value) {
         _push(`<div class="aq-success" role="status">${ssrInterpolate(flashMsg.value)}</div>`);
       } else {
@@ -890,7 +908,7 @@ const _sfc_main$9 = {
       } else {
         _push(`<!---->`);
       }
-      _push(`</nav></div><aside class="col-lg-4"><div class="aq-sticky"><div class="aq-ra"><h2 class="aq-ra__title"><span class="aq-ra__slash" aria-hidden="true"></span>À lire aussi</h2><ol class="aq-ra__list"><!--[-->`);
+      _push(`</nav></div><aside class="col-lg-4"><div class="aq-sticky"><div class="aq-ra"><p class="aq-ra__title" role="heading" aria-level="2"><span class="aq-ra__slash" aria-hidden="true"></span>À lire aussi</p><ol class="aq-ra__list"><!--[-->`);
       ssrRenderList(__props.related, (x, i) => {
         _push(`<li class="aq-ra__item">`);
         _push(ssrRenderComponent(unref(Link), {
@@ -900,7 +918,10 @@ const _sfc_main$9 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<span class="aq-ra__thumb" aria-hidden="true"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, { a: x }, null, _parent2, _scopeId));
+              _push2(ssrRenderComponent(_sfc_main$e, {
+                a: x,
+                sizes: "120px"
+              }, null, _parent2, _scopeId));
               _push2(`<span class="aq-ra__num"${_scopeId}>${ssrInterpolate(String(i + 1).padStart(2, "0"))}</span></span><span class="aq-ra__body"${_scopeId}><span class="aq-ra__kind"${_scopeId}>${ssrInterpolate(unref(fr)(unref(kicker)(x)))}</span><span class="aq-ra__headline"${_scopeId}>${ssrInterpolate(unref(fr)(x.title))}</span></span>`);
             } else {
               return [
@@ -908,7 +929,10 @@ const _sfc_main$9 = {
                   class: "aq-ra__thumb",
                   "aria-hidden": "true"
                 }, [
-                  createVNode(_sfc_main$c, { a: x }, null, 8, ["a"]),
+                  createVNode(_sfc_main$e, {
+                    a: x,
+                    sizes: "120px"
+                  }, null, 8, ["a"]),
                   createVNode("span", { class: "aq-ra__num" }, toDisplayString(String(i + 1).padStart(2, "0")), 1)
                 ]),
                 createVNode("span", { class: "aq-ra__body" }, [
@@ -922,7 +946,7 @@ const _sfc_main$9 = {
         }, _parent));
         _push(`</li>`);
       });
-      _push(`<!--]--></ol></div><div class="aq-side-box"><h2>Les plus lus</h2><ol class="aq-top5"><!--[-->`);
+      _push(`<!--]--></ol></div><div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Les plus lus</p><ol class="aq-top5"><!--[-->`);
       ssrRenderList(__props.top, (x) => {
         _push(`<li>`);
         _push(ssrRenderComponent(unref(Link), {
@@ -942,14 +966,14 @@ const _sfc_main$9 = {
         _push(`</li>`);
       });
       _push(`<!--]--></ol></div>`);
-      _push(ssrRenderComponent(_sfc_main$d, {
+      _push(ssrRenderComponent(_sfc_main$f, {
         slot: "pave",
         variant: "pave"
       }, null, _parent));
       _push(`</div></aside></div></div></article>`);
       if (__props.sameRegion.length) {
         _push(`<section class="aq-section aq-section--related aq-below" aria-label="Dans la même région"><div class="container-xl">`);
-        _push(ssrRenderComponent(_sfc_main$h, {
+        _push(ssrRenderComponent(_sfc_main$j, {
           title: unref(a).region_label,
           tagline: "Dans la même région",
           href: "/afriques/" + unref(a).region,
@@ -957,7 +981,7 @@ const _sfc_main$9 = {
         }, null, _parent));
         _push(`<div class="row g-4"><!--[-->`);
         ssrRenderList(__props.sameRegion, (x) => {
-          _push(ssrRenderComponent(_sfc_main$b, {
+          _push(ssrRenderComponent(_sfc_main$d, {
             key: x.id,
             a: x,
             col: "col-md-4",
@@ -968,7 +992,152 @@ const _sfc_main$9 = {
       } else {
         _push(`<!---->`);
       }
-      _push(ssrRenderComponent(_sfc_main$a, null, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$c, null, null, _parent));
+      _push(`<!--]-->`);
+    };
+  }
+};
+const _sfc_setup$b = _sfc_main$b.setup;
+_sfc_main$b.setup = (props, ctx) => {
+  const ssrContext = useSSRContext();
+  (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Article.vue");
+  return _sfc_setup$b ? _sfc_setup$b(props, ctx) : void 0;
+};
+const __vite_glob_0_3 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  default: _sfc_main$b
+}, Symbol.toStringTag, { value: "Module" }));
+const _sfc_main$a = {
+  __name: "Pager",
+  __ssrInlineRender: true,
+  props: { pagination: { type: Object, default: null } },
+  setup(__props) {
+    return (_ctx, _push, _parent, _attrs) => {
+      if (__props.pagination && __props.pagination.last > 1) {
+        _push(`<nav${ssrRenderAttrs(mergeProps({
+          class: "aq-pager",
+          "aria-label": "Pagination"
+        }, _attrs))}>`);
+        if (__props.pagination.prev) {
+          _push(ssrRenderComponent(unref(Link), {
+            href: __props.pagination.prev,
+            rel: "prev"
+          }, {
+            default: withCtx((_, _push2, _parent2, _scopeId) => {
+              if (_push2) {
+                _push2(`<i class="bi bi-arrow-left" aria-hidden="true"${_scopeId}></i> Page précédente`);
+              } else {
+                return [
+                  createVNode("i", {
+                    class: "bi bi-arrow-left",
+                    "aria-hidden": "true"
+                  }),
+                  createTextVNode(" Page précédente")
+                ];
+              }
+            }),
+            _: 1
+          }, _parent));
+        } else {
+          _push(`<!---->`);
+        }
+        _push(`<span class="aq-pager__count">Page ${ssrInterpolate(__props.pagination.page)} sur ${ssrInterpolate(__props.pagination.last)}</span>`);
+        if (__props.pagination.next) {
+          _push(ssrRenderComponent(unref(Link), {
+            href: __props.pagination.next,
+            rel: "next"
+          }, {
+            default: withCtx((_, _push2, _parent2, _scopeId) => {
+              if (_push2) {
+                _push2(`Page suivante <i class="bi bi-arrow-right" aria-hidden="true"${_scopeId}></i>`);
+              } else {
+                return [
+                  createTextVNode("Page suivante "),
+                  createVNode("i", {
+                    class: "bi bi-arrow-right",
+                    "aria-hidden": "true"
+                  })
+                ];
+              }
+            }),
+            _: 1
+          }, _parent));
+        } else {
+          _push(`<!---->`);
+        }
+        _push(`</nav>`);
+      } else {
+        _push(`<!---->`);
+      }
+    };
+  }
+};
+const _sfc_setup$a = _sfc_main$a.setup;
+_sfc_main$a.setup = (props, ctx) => {
+  const ssrContext = useSSRContext();
+  (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Components/Pager.vue");
+  return _sfc_setup$a ? _sfc_setup$a(props, ctx) : void 0;
+};
+const _sfc_main$9 = {
+  __name: "Auteur",
+  __ssrInlineRender: true,
+  props: {
+    author: { type: Object, required: true },
+    articles: { type: Array, default: () => [] },
+    pagination: { type: Object, default: null }
+  },
+  setup(__props) {
+    return (_ctx, _push, _parent, _attrs) => {
+      var _a;
+      _push(`<!--[--><div class="aq-pagehero"><div class="container-xl">`);
+      _push(ssrRenderComponent(_sfc_main$i, {
+        items: [{ label: __props.author.name }]
+      }, null, _parent));
+      _push(`<header class="aq-authorhead">`);
+      if (__props.author.photo) {
+        _push(`<img${ssrRenderAttr("src", __props.author.photo)}${ssrRenderAttr("alt", __props.author.name)} width="88" height="88">`);
+      } else {
+        _push(`<span class="aq-avatar" aria-hidden="true">${ssrInterpolate(unref(initials)(__props.author.name))}</span>`);
+      }
+      _push(`<div><h1 class="aq-chapter__title">${ssrInterpolate(__props.author.name)}</h1><p class="aq-chapter__tagline">${ssrInterpolate(__props.author.role)}`);
+      if (__props.pagination) {
+        _push(`<!--[--> · ${ssrInterpolate(__props.pagination.total)} article${ssrInterpolate(__props.pagination.total > 1 ? "s" : "")}<!--]-->`);
+      } else {
+        _push(`<!---->`);
+      }
+      _push(`</p>`);
+      if (__props.author.bio) {
+        _push(`<p class="aq-authorhead__bio">${ssrInterpolate(unref(fr)(__props.author.bio))}</p>`);
+      } else {
+        _push(`<!---->`);
+      }
+      if ((_a = __props.author.specialties) == null ? void 0 : _a.length) {
+        _push(`<ul class="aq-authorhead__tags" aria-label="Spécialités"><!--[-->`);
+        ssrRenderList(__props.author.specialties, (t) => {
+          _push(`<li>${ssrInterpolate(t)}</li>`);
+        });
+        _push(`<!--]--></ul>`);
+      } else {
+        _push(`<!---->`);
+      }
+      _push(`</div></header></div></div><div class="container-xl"><h2 class="visually-hidden">Articles</h2><div class="row g-4"><!--[-->`);
+      ssrRenderList(__props.articles, (a) => {
+        _push(ssrRenderComponent(_sfc_main$d, {
+          key: a.id,
+          a,
+          col: "col-md-6 col-lg-4",
+          "kicker-mode": "rub"
+        }, null, _parent));
+      });
+      _push(`<!--]--></div>`);
+      if (!__props.articles.length) {
+        _push(`<p class="aq-empty">Aucun article publié pour le moment.</p>`);
+      } else {
+        _push(`<!---->`);
+      }
+      _push(ssrRenderComponent(_sfc_main$a, { pagination: __props.pagination }, null, _parent));
+      _push(`</div>`);
+      _push(ssrRenderComponent(_sfc_main$c, null, null, _parent));
       _push(`<!--]-->`);
     };
   }
@@ -976,10 +1145,10 @@ const _sfc_main$9 = {
 const _sfc_setup$9 = _sfc_main$9.setup;
 _sfc_main$9.setup = (props, ctx) => {
   const ssrContext = useSSRContext();
-  (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Article.vue");
+  (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Auteur.vue");
   return _sfc_setup$9 ? _sfc_setup$9(props, ctx) : void 0;
 };
-const __vite_glob_0_3 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const __vite_glob_0_4 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   default: _sfc_main$9
 }, Symbol.toStringTag, { value: "Module" }));
@@ -1007,8 +1176,8 @@ const _sfc_main$8 = {
     return (_ctx, _push, _parent, _attrs) => {
       var _a;
       _push(`<div${ssrRenderAttrs(mergeProps({ class: "container-xl aq-page-head" }, _attrs))}>`);
-      _push(ssrRenderComponent(_sfc_main$g, { items: [{ label: "Contact" }] }, null, _parent));
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$i, { items: [{ label: "Contact" }] }, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$j, {
         title: "Contact",
         tagline: "Une information, une réaction, un projet ? Écrivez-nous.",
         level: 1
@@ -1023,7 +1192,7 @@ const _sfc_main$8 = {
       } else {
         _push(`<!---->`);
       }
-      _push(`</div></form></div><aside class="col-lg-5"><div class="aq-side-box"><h2>Rédaction</h2><p class="aq-serif"><strong>Afriquinfos</strong><br>Directeur de la publication : Gadegbeku Edem<br><a href="mailto:redaction@afriquinfos.com">redaction@afriquinfos.com</a></p></div><div class="aq-side-box"><h2>Suivez-nous</h2><div class="aq-social"><a href="https://www.facebook.com/afriquinfoscom/" aria-label="Afriquinfos sur Facebook" rel="noopener"><i class="bi bi-facebook" aria-hidden="true"></i></a><a href="https://x.com/AfriquinfosActu" aria-label="Afriquinfos sur X" rel="noopener"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></div></div></aside></div></div>`);
+      _push(`</div></form></div><aside class="col-lg-5"><div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Rédaction</p><p class="aq-serif"><strong>Afriquinfos</strong><br>Directeur de la publication : Gadegbeku Edem<br><a href="mailto:redaction@afriquinfos.com">redaction@afriquinfos.com</a></p></div><div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Suivez-nous</p><div class="aq-social"><a href="https://www.facebook.com/afriquinfoscom/" aria-label="Afriquinfos sur Facebook" rel="noopener"><i class="bi bi-facebook" aria-hidden="true"></i></a><a href="https://x.com/AfriquinfosActu" aria-label="Afriquinfos sur X" rel="noopener"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></div></div></aside></div></div>`);
     };
   }
 };
@@ -1033,7 +1202,7 @@ _sfc_main$8.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Contact.vue");
   return _sfc_setup$8 ? _sfc_setup$8(props, ctx) : void 0;
 };
-const __vite_glob_0_4 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const __vite_glob_0_5 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   default: _sfc_main$8
 }, Symbol.toStringTag, { value: "Module" }));
@@ -1315,7 +1484,21 @@ const _sfc_main$5 = {
       counts.value = (debate == null ? void 0 : debate.base) || null;
       voted.value = (debate == null ? void 0 : debate.voted) || null;
       voteError.value = "";
+      loadMyVote();
     });
+    async function loadMyVote() {
+      var _a2;
+      if (typeof window === "undefined" || !((_a2 = props.debate) == null ? void 0 : _a2.id)) return;
+      try {
+        const r = await fetch("/debat/" + props.debate.id + "/mon-vote", { credentials: "same-origin", headers: { Accept: "application/json" } });
+        if (!r.ok) return;
+        const data = await r.json();
+        counts.value = { pour: data.pour, contre: data.contre };
+        if (data.side && !voted.value) voted.value = data.side;
+      } catch (e) {
+      }
+    }
+    onMounted(loadMyVote);
     const poll = computed(() => {
       if (!counts.value) return null;
       const pour = Number(counts.value.pour), contre = Number(counts.value.contre), total = pour + contre;
@@ -1345,14 +1528,14 @@ const _sfc_main$5 = {
           }, {
             default: withCtx((_, _push2, _parent2, _scopeId) => {
               if (_push2) {
-                _push2(ssrRenderComponent(_sfc_main$c, {
+                _push2(ssrRenderComponent(_sfc_main$e, {
                   a,
                   priority: i === 0,
                   sizes: "(min-width: 992px) 58vw, 100vw"
                 }, null, _parent2, _scopeId));
               } else {
                 return [
-                  createVNode(_sfc_main$c, {
+                  createVNode(_sfc_main$e, {
                     a,
                     priority: i === 0,
                     sizes: "(min-width: 992px) 58vw, 100vw"
@@ -1431,7 +1614,7 @@ const _sfc_main$5 = {
         _push(`</li>`);
       });
       _push(`<!--]--></ol></div></div></section><section class="aq-section aq-section--orange aq-afriques" id="afriques" aria-labelledby="h-afriques"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$j, {
         id: "afriques",
         title: "Les Afriques",
         tagline: "Toutes les Afriques, sans détour",
@@ -1450,15 +1633,17 @@ const _sfc_main$5 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, {
-                a: regionList.value[0]
+              _push2(ssrRenderComponent(_sfc_main$e, {
+                a: regionList.value[0],
+                sizes: "(min-width: 992px) 58vw, 100vw"
               }, null, _parent2, _scopeId));
               _push2(`</div><div class="aq-afr__body"${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(unref(kicker)(regionList.value[0], "rub")))}</span><h3 class="aq-afr__title"${_scopeId}>${ssrInterpolate(unref(fr)(regionList.value[0].title))}</h3><time class="aq-card__meta"${ssrRenderAttr("datetime", regionList.value[0].date)}${_scopeId}>${ssrInterpolate(unref(rel)(regionList.value[0].date))}</time></div>`);
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut" }, [
-                  createVNode(_sfc_main$c, {
-                    a: regionList.value[0]
+                  createVNode(_sfc_main$e, {
+                    a: regionList.value[0],
+                    sizes: "(min-width: 992px) 58vw, 100vw"
                   }, null, 8, ["a"])
                 ]),
                 createVNode("div", { class: "aq-afr__body" }, [
@@ -1480,7 +1665,7 @@ const _sfc_main$5 = {
       }
       _push(`<div class="aq-afr__grid"><!--[-->`);
       ssrRenderList(regionList.value.slice(1), (a) => {
-        _push(ssrRenderComponent(_sfc_main$b, {
+        _push(ssrRenderComponent(_sfc_main$d, {
           key: a.id,
           a,
           col: "aq-fade",
@@ -1496,7 +1681,7 @@ const _sfc_main$5 = {
       _push(`</div></div></section><section class="aq-section aq-section--white" id="politique" aria-labelledby="h-politique">`);
       if (pol.value.length) {
         _push(`<div class="container-xl">`);
-        _push(ssrRenderComponent(_sfc_main$h, {
+        _push(ssrRenderComponent(_sfc_main$j, {
           id: "politique",
           title: "Politique",
           tagline: "Les arcanes de la politique africaine",
@@ -1510,15 +1695,17 @@ const _sfc_main$5 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut aq-media--wide"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, {
-                a: pol.value[0]
+              _push2(ssrRenderComponent(_sfc_main$e, {
+                a: pol.value[0],
+                sizes: "(min-width: 992px) 58vw, 100vw"
               }, null, _parent2, _scopeId));
               _push2(`</div><div class="aq-lead__info"${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(unref(kicker)(pol.value[0])))}</span><h3 class="aq-lead__title"${_scopeId}>${ssrInterpolate(unref(fr)(pol.value[0].title))}</h3><p class="aq-lead__text"${_scopeId}>${ssrInterpolate(unref(fr)(pol.value[0].chapo))}</p></div>`);
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut aq-media--wide" }, [
-                  createVNode(_sfc_main$c, {
-                    a: pol.value[0]
+                  createVNode(_sfc_main$e, {
+                    a: pol.value[0],
+                    sizes: "(min-width: 992px) 58vw, 100vw"
                   }, null, 8, ["a"])
                 ]),
                 createVNode("div", { class: "aq-lead__info" }, [
@@ -1533,7 +1720,7 @@ const _sfc_main$5 = {
         }, _parent));
         _push(`</article><div class="col-lg-5 aq-hlist"><!--[-->`);
         ssrRenderList(pol.value.slice(1, 5), (a) => {
-          _push(ssrRenderComponent(_sfc_main$b, {
+          _push(ssrRenderComponent(_sfc_main$d, {
             key: a.id,
             a,
             h: ""
@@ -1544,14 +1731,14 @@ const _sfc_main$5 = {
         _push(`<!---->`);
       }
       _push(`</section><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$d, {
+      _push(ssrRenderComponent(_sfc_main$f, {
         slot: "billboard",
         variant: "billboard"
       }, null, _parent));
       _push(`</div><section class="aq-section aq-section--ink" id="economie" aria-labelledby="h-economie">`);
       if (eco.value.length) {
         _push(`<div class="container-xl">`);
-        _push(ssrRenderComponent(_sfc_main$h, {
+        _push(ssrRenderComponent(_sfc_main$j, {
           id: "economie",
           title: "Économie",
           tagline: "L’information économique panafricaine de référence",
@@ -1565,15 +1752,17 @@ const _sfc_main$5 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut aq-media--wide"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, {
-                a: eco.value[0]
+              _push2(ssrRenderComponent(_sfc_main$e, {
+                a: eco.value[0],
+                sizes: "(min-width: 992px) 58vw, 100vw"
               }, null, _parent2, _scopeId));
               _push2(`</div><div class="aq-lead__info"${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(eco.value[0].country))}</span><h3 class="aq-lead__title"${_scopeId}>${ssrInterpolate(unref(fr)(eco.value[0].title))}</h3><p class="aq-lead__text"${_scopeId}>${ssrInterpolate(unref(fr)(eco.value[0].chapo))}</p></div>`);
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut aq-media--wide" }, [
-                  createVNode(_sfc_main$c, {
-                    a: eco.value[0]
+                  createVNode(_sfc_main$e, {
+                    a: eco.value[0],
+                    sizes: "(min-width: 992px) 58vw, 100vw"
                   }, null, 8, ["a"])
                 ]),
                 createVNode("div", { class: "aq-lead__info" }, [
@@ -1588,7 +1777,7 @@ const _sfc_main$5 = {
         }, _parent));
         _push(`</article><div class="col-lg-6 aq-hlist"><!--[-->`);
         ssrRenderList(eco.value.slice(1, 5), (a) => {
-          _push(ssrRenderComponent(_sfc_main$b, {
+          _push(ssrRenderComponent(_sfc_main$d, {
             key: a.id,
             a,
             h: ""
@@ -1599,7 +1788,7 @@ const _sfc_main$5 = {
         _push(`<!---->`);
       }
       _push(`</section><section class="aq-section aq-section--white aq-below" id="societe" aria-labelledby="h-societe"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$j, {
         id: "societe",
         title: "Société",
         tagline: "La société africaine en mouvement",
@@ -1608,7 +1797,7 @@ const _sfc_main$5 = {
       }, null, _parent));
       _push(`<div class="row g-4 g-xl-5"><!--[-->`);
       ssrRenderList(soc.value.slice(0, 3), (a) => {
-        _push(ssrRenderComponent(_sfc_main$b, {
+        _push(ssrRenderComponent(_sfc_main$d, {
           key: a.id,
           a,
           col: "col-md-4"
@@ -1617,7 +1806,7 @@ const _sfc_main$5 = {
       _push(`<!--]--></div></div></section><section class="aq-section aq-section--ink aq-culture aq-below" id="culture" aria-labelledby="h-culture">`);
       if (cul.value.length) {
         _push(`<div class="container-xl">`);
-        _push(ssrRenderComponent(_sfc_main$h, {
+        _push(ssrRenderComponent(_sfc_main$j, {
           id: "culture",
           title: "Culture",
           tagline: "Vivez au rythme de la culture africaine",
@@ -1631,15 +1820,17 @@ const _sfc_main$5 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut aq-media--wide"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, {
-                a: cul.value[0]
+              _push2(ssrRenderComponent(_sfc_main$e, {
+                a: cul.value[0],
+                sizes: "(min-width: 992px) 58vw, 100vw"
               }, null, _parent2, _scopeId));
               _push2(`</div><div class="aq-lead__info"${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(unref(kicker)(cul.value[0])))}</span><h3 class="aq-lead__title"${_scopeId}>${ssrInterpolate(unref(fr)(cul.value[0].title))}</h3><p class="aq-lead__text"${_scopeId}>${ssrInterpolate(unref(fr)(cul.value[0].chapo))}</p></div>`);
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut aq-media--wide" }, [
-                  createVNode(_sfc_main$c, {
-                    a: cul.value[0]
+                  createVNode(_sfc_main$e, {
+                    a: cul.value[0],
+                    sizes: "(min-width: 992px) 58vw, 100vw"
                   }, null, 8, ["a"])
                 ]),
                 createVNode("div", { class: "aq-lead__info" }, [
@@ -1654,7 +1845,7 @@ const _sfc_main$5 = {
         }, _parent));
         _push(`</article><div class="col-lg-5 aq-hlist"><!--[-->`);
         ssrRenderList(cul.value.slice(1, 5), (a) => {
-          _push(ssrRenderComponent(_sfc_main$b, {
+          _push(ssrRenderComponent(_sfc_main$d, {
             key: a.id,
             a,
             h: ""
@@ -1667,7 +1858,7 @@ const _sfc_main$5 = {
       _push(`</section><section class="aq-section aq-section--white aq-below" id="sports" aria-labelledby="h-sports">`);
       if (spo.value.length) {
         _push(`<div class="container-xl">`);
-        _push(ssrRenderComponent(_sfc_main$h, {
+        _push(ssrRenderComponent(_sfc_main$j, {
           id: "sports",
           title: "Sports",
           tagline: "La passion du sport africain est contagieuse",
@@ -1681,15 +1872,17 @@ const _sfc_main$5 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut aq-media--wide"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, {
-                a: spo.value[0]
+              _push2(ssrRenderComponent(_sfc_main$e, {
+                a: spo.value[0],
+                sizes: "(min-width: 992px) 58vw, 100vw"
               }, null, _parent2, _scopeId));
               _push2(`</div><div class="aq-lead__info"${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(spo.value[0].country))}</span><h3 class="aq-lead__title"${_scopeId}>${ssrInterpolate(unref(fr)(spo.value[0].title))}</h3><p class="aq-lead__text"${_scopeId}>${ssrInterpolate(unref(fr)(spo.value[0].chapo))}</p></div>`);
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut aq-media--wide" }, [
-                  createVNode(_sfc_main$c, {
-                    a: spo.value[0]
+                  createVNode(_sfc_main$e, {
+                    a: spo.value[0],
+                    sizes: "(min-width: 992px) 58vw, 100vw"
                   }, null, 8, ["a"])
                 ]),
                 createVNode("div", { class: "aq-lead__info" }, [
@@ -1704,7 +1897,7 @@ const _sfc_main$5 = {
         }, _parent));
         _push(`</article><div class="col-lg-5 aq-hlist"><!--[-->`);
         ssrRenderList(spo.value.slice(1, 5), (a) => {
-          _push(ssrRenderComponent(_sfc_main$b, {
+          _push(ssrRenderComponent(_sfc_main$d, {
             key: a.id,
             a,
             h: ""
@@ -1715,7 +1908,7 @@ const _sfc_main$5 = {
         _push(`<!---->`);
       }
       _push(`</section><section class="aq-section aq-section--stone aq-below" id="portraits" aria-labelledby="h-portraits"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$j, {
         id: "portraits",
         title: "Portraits",
         tagline: "Celles et ceux qui font l’Afrique d’aujourd’hui",
@@ -1731,12 +1924,12 @@ const _sfc_main$5 = {
             var _a2, _b2, _c2, _d, _e, _f;
             if (_push2) {
               _push2(`<div class="aq-portrait__visual"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, { a }, null, _parent2, _scopeId));
+              _push2(ssrRenderComponent(_sfc_main$e, { a }, null, _parent2, _scopeId));
               _push2(`</div><h3 class="aq-portrait__name"${_scopeId}>${ssrInterpolate((_a2 = a.person) == null ? void 0 : _a2.name)}</h3><p class="aq-portrait__role"${_scopeId}>${ssrInterpolate(unref(fr)((((_b2 = a.person) == null ? void 0 : _b2.role) || "") + ", " + (((_c2 = a.person) == null ? void 0 : _c2.city) || "") + " (" + a.country + ")"))}</p><p class="aq-portrait__chapo"${_scopeId}>${ssrInterpolate(unref(fr)(a.chapo))}</p>`);
             } else {
               return [
                 createVNode("div", { class: "aq-portrait__visual" }, [
-                  createVNode(_sfc_main$c, { a }, null, 8, ["a"])
+                  createVNode(_sfc_main$e, { a }, null, 8, ["a"])
                 ]),
                 createVNode("h3", { class: "aq-portrait__name" }, toDisplayString((_d = a.person) == null ? void 0 : _d.name), 1),
                 createVNode("p", { class: "aq-portrait__role" }, toDisplayString(unref(fr)((((_e = a.person) == null ? void 0 : _e.role) || "") + ", " + (((_f = a.person) == null ? void 0 : _f.city) || "") + " (" + a.country + ")")), 1),
@@ -1749,7 +1942,7 @@ const _sfc_main$5 = {
         _push(`</article>`);
       });
       _push(`<!--]--></div></div></section><section class="aq-section aq-section--orange aq-below" id="opinion" aria-labelledby="h-opinion"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$j, {
         id: "opinion",
         title: "Opinion/Tribune",
         tagline: "Afriquinfos vous invite au débat",
@@ -1808,7 +2001,7 @@ const _sfc_main$5 = {
         _push(`</article>`);
       });
       _push(`<!--]--></div></div></section><section class="aq-section aq-section--white aq-below" id="tips" aria-labelledby="h-tips"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$j, {
         id: "tips",
         title: "Tips",
         tagline: "Conseils pratiques pour voyager, entreprendre et mieux vivre",
@@ -1824,12 +2017,12 @@ const _sfc_main$5 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, { a }, null, _parent2, _scopeId));
+              _push2(ssrRenderComponent(_sfc_main$e, { a }, null, _parent2, _scopeId));
               _push2(`</div><div class="aq-tip__body"${_scopeId}><i class="${ssrRenderClass([a.icon || "bi-lightbulb", "bi"])}" aria-hidden="true"${_scopeId}></i><h3${_scopeId}>${ssrInterpolate(unref(fr)(a.title))}</h3><p${_scopeId}>${ssrInterpolate(unref(fr)(a.chapo))}</p></div>`);
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut" }, [
-                  createVNode(_sfc_main$c, { a }, null, 8, ["a"])
+                  createVNode(_sfc_main$e, { a }, null, 8, ["a"])
                 ]),
                 createVNode("div", { class: "aq-tip__body" }, [
                   createVNode("i", {
@@ -1847,7 +2040,7 @@ const _sfc_main$5 = {
         _push(`</article>`);
       });
       _push(`<!--]--></div></div></section><section class="aq-section aq-section--white aq-below" id="agenda" aria-labelledby="h-agenda"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$j, {
         id: "agenda",
         title: "Agenda",
         tagline: "Les rendez-vous à ne pas manquer",
@@ -1857,7 +2050,7 @@ const _sfc_main$5 = {
       if (__props.events.length) {
         _push(`<div class="aq-agenda-row"><!--[-->`);
         ssrRenderList(__props.events.slice(0, 3), (e) => {
-          _push(ssrRenderComponent(_sfc_main$f, {
+          _push(ssrRenderComponent(_sfc_main$h, {
             key: e.slug,
             e
           }, null, _parent));
@@ -1867,7 +2060,7 @@ const _sfc_main$5 = {
         _push(`<p class="aq-empty">Aucun événement à venir pour le moment.</p>`);
       }
       _push(`</div></section>`);
-      _push(ssrRenderComponent(_sfc_main$a, null, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$c, null, null, _parent));
       _push(`</div>`);
     };
   }
@@ -1878,7 +2071,7 @@ _sfc_main$5.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Home.vue");
   return _sfc_setup$5 ? _sfc_setup$5(props, ctx) : void 0;
 };
-const __vite_glob_0_5 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const __vite_glob_0_6 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   default: _sfc_main$5
 }, Symbol.toStringTag, { value: "Module" }));
@@ -1897,10 +2090,10 @@ const _sfc_main$4 = {
     ];
     return (_ctx, _push, _parent, _attrs) => {
       _push(`<div${ssrRenderAttrs(mergeProps({ class: "container-xl aq-page-head" }, _attrs))}>`);
-      _push(ssrRenderComponent(_sfc_main$g, {
+      _push(ssrRenderComponent(_sfc_main$i, {
         items: [{ label: __props.title }]
       }, null, _parent));
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$j, {
         title: __props.title,
         tagline: "Informations juridiques et protection de vos données",
         level: 1
@@ -2023,7 +2216,7 @@ _sfc_main$4.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Legal.vue");
   return _sfc_setup$4 ? _sfc_setup$4(props, ctx) : void 0;
 };
-const __vite_glob_0_6 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const __vite_glob_0_7 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   default: _sfc_main$4
 }, Symbol.toStringTag, { value: "Module" }));
@@ -2032,6 +2225,7 @@ const _sfc_main$3 = {
   __ssrInlineRender: true,
   props: {
     articles: { type: Array, default: () => [] },
+    pagination: { type: Object, default: null },
     tagline: { type: String, default: "" }
   },
   setup(__props) {
@@ -2050,8 +2244,8 @@ const _sfc_main$3 = {
     const list = computed(() => filter.value === "all" ? props.articles : props.articles.filter((a) => a.region === filter.value));
     return (_ctx, _push, _parent, _attrs) => {
       _push(`<!--[--><div class="aq-pagehero"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$g, { items: [{ label: "Portraits" }] }, null, _parent));
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$i, { items: [{ label: "Portraits" }] }, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$j, {
         title: "Portraits",
         tagline: __props.tagline,
         level: 1
@@ -2070,12 +2264,12 @@ const _sfc_main$3 = {
             var _a2, _b, _c, _d, _e, _f;
             if (_push2) {
               _push2(`<div class="aq-portrait__visual"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, { a }, null, _parent2, _scopeId));
+              _push2(ssrRenderComponent(_sfc_main$e, { a }, null, _parent2, _scopeId));
               _push2(`</div><h3 class="aq-portrait__name"${_scopeId}>${ssrInterpolate((_a2 = a.person) == null ? void 0 : _a2.name)}</h3><p class="aq-portrait__role"${_scopeId}>${ssrInterpolate(unref(fr)((((_b = a.person) == null ? void 0 : _b.role) || "") + ", " + (((_c = a.person) == null ? void 0 : _c.city) || "") + " (" + a.country + ")"))}</p><p class="aq-portrait__chapo"${_scopeId}>${ssrInterpolate(unref(fr)(a.chapo))}</p>`);
             } else {
               return [
                 createVNode("div", { class: "aq-portrait__visual" }, [
-                  createVNode(_sfc_main$c, { a }, null, 8, ["a"])
+                  createVNode(_sfc_main$e, { a }, null, 8, ["a"])
                 ]),
                 createVNode("h3", { class: "aq-portrait__name" }, toDisplayString((_d = a.person) == null ? void 0 : _d.name), 1),
                 createVNode("p", { class: "aq-portrait__role" }, toDisplayString(unref(fr)((((_e = a.person) == null ? void 0 : _e.role) || "") + ", " + (((_f = a.person) == null ? void 0 : _f.city) || "") + " (" + a.country + ")")), 1),
@@ -2087,8 +2281,10 @@ const _sfc_main$3 = {
         }, _parent));
         _push(`</article>`);
       });
-      _push(`<!--]--></div></div>`);
-      _push(ssrRenderComponent(_sfc_main$a, null, null, _parent));
+      _push(`<!--]--></div>`);
+      _push(ssrRenderComponent(_sfc_main$a, { pagination: __props.pagination }, null, _parent));
+      _push(`</div>`);
+      _push(ssrRenderComponent(_sfc_main$c, null, null, _parent));
       _push(`<!--]-->`);
     };
   }
@@ -2099,7 +2295,7 @@ _sfc_main$3.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Portraits.vue");
   return _sfc_setup$3 ? _sfc_setup$3(props, ctx) : void 0;
 };
-const __vite_glob_0_7 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const __vite_glob_0_8 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   default: _sfc_main$3
 }, Symbol.toStringTag, { value: "Module" }));
@@ -2166,7 +2362,7 @@ const _sfc_main$2 = {
     });
     return (_ctx, _push, _parent, _attrs) => {
       _push(`<div${ssrRenderAttrs(mergeProps({ class: "container-xl aq-page-head mb-5" }, _attrs))}>`);
-      _push(ssrRenderComponent(_sfc_main$g, { items: [{ label: "Recherche" }] }, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$i, { items: [{ label: "Recherche" }] }, null, _parent));
       _push(`<h1 class="visually-hidden">Rechercher sur Afriquinfos</h1><form role="search"><label class="visually-hidden" for="bigq">Rechercher sur Afriquinfos</label><div class="aq-bigsearch"><i class="bi bi-search" aria-hidden="true"></i><input id="bigq" name="q" type="search" autocomplete="off" placeholder="Un pays, un sujet, une personnalité…"${ssrRenderAttr("value", query.value)}></div></form><p class="fw-semibold" role="status">${ssrInterpolate(query.value.trim() ? results.value.length + " résultat" + (results.value.length > 1 ? "s" : "") + " pour « " + query.value.trim() + " »" : "Toute l’actualité, de la plus récente à la plus ancienne")}</p>`);
       if (results.value.length) {
         _push(`<div class="aq-filters" role="group" aria-label="Filtrer par rubrique"><button type="button"${ssrRenderAttr("aria-pressed", rubFilter.value === "all")}>Tout<small>${ssrInterpolate(results.value.length)}</small></button><!--[-->`);
@@ -2187,7 +2383,7 @@ const _sfc_main$2 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, { a }, null, _parent2, _scopeId));
+              _push2(ssrRenderComponent(_sfc_main$e, { a }, null, _parent2, _scopeId));
               _push2(`</div><div${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(unref(kicker)(a, "rub")))}</span><h3${_scopeId}><!--[-->`);
               ssrRenderList(parts(a.title), (p, i) => {
                 _push2(`<!--[-->`);
@@ -2212,7 +2408,7 @@ const _sfc_main$2 = {
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut" }, [
-                  createVNode(_sfc_main$c, { a }, null, 8, ["a"])
+                  createVNode(_sfc_main$e, { a }, null, 8, ["a"])
                 ]),
                 createVNode("div", null, [
                   createVNode("span", { class: "aq-card__place" }, toDisplayString(unref(fr)(unref(kicker)(a, "rub"))), 1),
@@ -2263,11 +2459,10 @@ _sfc_main$2.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Recherche.vue");
   return _sfc_setup$2 ? _sfc_setup$2(props, ctx) : void 0;
 };
-const __vite_glob_0_8 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const __vite_glob_0_9 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   default: _sfc_main$2
 }, Symbol.toStringTag, { value: "Module" }));
-const PAGE_SIZE = 6;
 const _sfc_main$1 = {
   __name: "Rubrique",
   __ssrInlineRender: true,
@@ -2278,6 +2473,8 @@ const _sfc_main$1 = {
     title: { type: String, required: true },
     tagline: { type: String, default: "" },
     articles: { type: Array, default: () => [] },
+    pagination: { type: Object, default: null },
+    filter: { type: Object, default: null },
     top: { type: Array, default: () => [] }
   },
   setup(__props) {
@@ -2285,28 +2482,39 @@ const _sfc_main$1 = {
     const nav = usePage().props.nav;
     const rubLabels = Object.fromEntries(((nav == null ? void 0 : nav.rubriques) || []).map((r) => [r.slug, r.label]));
     rubLabels.portraits = "Portraits";
+    rubLabels.international = rubLabels.international || "International";
     const regionLabels = Object.fromEntries(((nav == null ? void 0 : nav.regions) || []).map((r) => [r.slug, r.label]));
+    const baseUrl = computed(() => props.mode === "rubrique" ? "/rubrique/" + props.slug : props.mode === "region" ? "/afriques/" + props.slug : "/afriques");
     const crumb = computed(() => {
       if (props.mode === "region") return [{ label: "Les Afriques", href: "/afriques" }, { label: props.title }];
       return [{ label: props.title }];
     });
-    const flash = computed(() => props.articles.slice(0, 5).map((a) => ({ text: a.title, url: a.url })));
-    const filterKey = computed(() => props.mode === "rubrique" ? "region" : "rub");
-    const filterLabel = (v) => (filterKey.value === "region" ? regionLabels[v] : rubLabels[v]) || v;
+    const filterLabel = (v) => {
+      var _a;
+      return (((_a = props.filter) == null ? void 0 : _a.key) === "region" ? regionLabels[v] : rubLabels[v]) || v;
+    };
     const chips = computed(() => {
-      const seen = [];
-      props.articles.forEach((a) => {
-        const v = a[filterKey.value];
-        if (v && !seen.includes(v)) seen.push(v);
-      });
-      return seen.map((v) => ({ value: v, label: filterLabel(v), count: props.articles.filter((a) => a[filterKey.value] === v).length }));
+      var _a;
+      return (((_a = props.filter) == null ? void 0 : _a.options) || []).map((o) => ({
+        ...o,
+        label: filterLabel(o.value),
+        href: baseUrl.value + "?" + props.filter.key + "=" + encodeURIComponent(o.value)
+      }));
     });
-    const filter = ref("all");
-    const shown = ref(0);
-    const current = computed(() => filter.value === "all" ? props.articles : props.articles.filter((a) => a[filterKey.value] === filter.value));
-    const lead = computed(() => current.value[0]);
-    const grid = computed(() => current.value.slice(1, 1 + shown.value + PAGE_SIZE));
-    const moreLeft = computed(() => current.value.length - 1 > grid.value.length);
+    const shown = ref(props.articles);
+    const loadingMore = ref(false);
+    let pendingBase = null;
+    watch(() => props.articles, (list) => {
+      shown.value = pendingBase ? pendingBase.concat(list) : list;
+      pendingBase = null;
+    });
+    const flash = computed(() => props.articles.slice(0, 5).map((a) => ({ text: a.title, url: a.url })));
+    const lead = computed(() => shown.value[0]);
+    const grid = computed(() => shown.value.slice(1));
+    const nextUrl = computed(() => {
+      var _a;
+      return ((_a = props.pagination) == null ? void 0 : _a.next) || null;
+    });
     const top5 = computed(() => (props.articles.length >= 3 ? props.articles : props.top).slice().sort((a, b) => b.views - a.views).slice(0, 5));
     const kickerMode = computed(() => props.mode === "rubrique" ? null : "rub");
     return (_ctx, _push, _parent, _attrs) => {
@@ -2317,19 +2525,55 @@ const _sfc_main$1 = {
         _push(`<!---->`);
       }
       _push(`<div class="aq-pagehero"><div class="container-xl">`);
-      _push(ssrRenderComponent(_sfc_main$g, { items: crumb.value }, null, _parent));
-      _push(ssrRenderComponent(_sfc_main$h, {
+      _push(ssrRenderComponent(_sfc_main$i, { items: crumb.value }, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$j, {
         title: __props.title,
         tagline: __props.tagline,
         level: 1
       }, null, _parent));
       _push(`</div></div><div class="container-xl"><div class="row g-5"><div class="col-lg-8">`);
       if (chips.value.length > 1) {
-        _push(`<div class="aq-filters" role="group" aria-label="Filtrer"><button type="button"${ssrRenderAttr("aria-pressed", filter.value === "all")}>Tout<small>${ssrInterpolate(__props.articles.length)}</small></button><!--[-->`);
+        _push(`<nav class="aq-filters" aria-label="Filtrer">`);
+        _push(ssrRenderComponent(unref(Link), {
+          href: baseUrl.value,
+          "aria-current": !__props.filter.value ? "page" : null,
+          "preserve-scroll": ""
+        }, {
+          default: withCtx((_, _push2, _parent2, _scopeId) => {
+            if (_push2) {
+              _push2(`Tout<small${_scopeId}>${ssrInterpolate(__props.filter.total)}</small>`);
+            } else {
+              return [
+                createTextVNode("Tout"),
+                createVNode("small", null, toDisplayString(__props.filter.total), 1)
+              ];
+            }
+          }),
+          _: 1
+        }, _parent));
+        _push(`<!--[-->`);
         ssrRenderList(chips.value, (c) => {
-          _push(`<button type="button"${ssrRenderAttr("aria-pressed", filter.value === c.value)}>${ssrInterpolate(c.label)}<small>${ssrInterpolate(c.count)}</small></button>`);
+          _push(ssrRenderComponent(unref(Link), {
+            key: c.value,
+            href: c.href,
+            "aria-current": __props.filter.value === c.value ? "page" : null,
+            rel: "nofollow",
+            "preserve-scroll": ""
+          }, {
+            default: withCtx((_, _push2, _parent2, _scopeId) => {
+              if (_push2) {
+                _push2(`${ssrInterpolate(c.label)}<small${_scopeId}>${ssrInterpolate(c.count)}</small>`);
+              } else {
+                return [
+                  createTextVNode(toDisplayString(c.label), 1),
+                  createVNode("small", null, toDisplayString(c.count), 1)
+                ];
+              }
+            }),
+            _: 2
+          }, _parent));
         });
-        _push(`<!--]--></div>`);
+        _push(`<!--]--></nav>`);
       } else {
         _push(`<!---->`);
       }
@@ -2341,12 +2585,18 @@ const _sfc_main$1 = {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
               _push2(`<div class="aq-media aq-media--cut aq-media--wide"${_scopeId}>`);
-              _push2(ssrRenderComponent(_sfc_main$c, { a: lead.value }, null, _parent2, _scopeId));
+              _push2(ssrRenderComponent(_sfc_main$e, {
+                a: lead.value,
+                sizes: "(min-width: 1200px) 760px, (min-width: 992px) 66vw, 100vw"
+              }, null, _parent2, _scopeId));
               _push2(`</div><div class="aq-lead__info"${_scopeId}><span class="aq-card__place"${_scopeId}>${ssrInterpolate(unref(fr)(unref(kicker)(lead.value, kickerMode.value)))}</span><h2 class="aq-lead__title"${_scopeId}>${ssrInterpolate(unref(fr)(lead.value.title))}</h2><p class="aq-lead__text"${_scopeId}>${ssrInterpolate(unref(fr)(lead.value.chapo))}</p></div>`);
             } else {
               return [
                 createVNode("div", { class: "aq-media aq-media--cut aq-media--wide" }, [
-                  createVNode(_sfc_main$c, { a: lead.value }, null, 8, ["a"])
+                  createVNode(_sfc_main$e, {
+                    a: lead.value,
+                    sizes: "(min-width: 1200px) 760px, (min-width: 992px) 66vw, 100vw"
+                  }, null, 8, ["a"])
                 ]),
                 createVNode("div", { class: "aq-lead__info" }, [
                   createVNode("span", { class: "aq-card__place" }, toDisplayString(unref(fr)(unref(kicker)(lead.value, kickerMode.value))), 1),
@@ -2364,7 +2614,7 @@ const _sfc_main$1 = {
       }
       _push(`<div class="row g-4 mt-1" aria-live="polite"><!--[-->`);
       ssrRenderList(grid.value, (a) => {
-        _push(ssrRenderComponent(_sfc_main$b, {
+        _push(ssrRenderComponent(_sfc_main$d, {
           key: a.id,
           a,
           col: "col-md-6 aq-fade",
@@ -2372,12 +2622,14 @@ const _sfc_main$1 = {
         }, null, _parent));
       });
       _push(`<!--]--></div><div class="aq-loadmore">`);
-      if (moreLeft.value) {
-        _push(`<button type="button" class="aq-btn aq-btn--outline">Afficher plus d’articles</button>`);
+      if (nextUrl.value) {
+        _push(`<button type="button" class="aq-btn aq-btn--outline"${ssrIncludeBooleanAttr(loadingMore.value) ? " disabled" : ""}>${ssrInterpolate(loadingMore.value ? "Chargement…" : "Afficher plus d’articles")}</button>`);
       } else {
         _push(`<!---->`);
       }
-      _push(`</div></div><aside class="col-lg-4"><div class="aq-sticky"><div class="aq-side-box"><h2>Les plus lus</h2><ol class="aq-top5"><!--[-->`);
+      _push(`</div>`);
+      _push(ssrRenderComponent(_sfc_main$a, { pagination: __props.pagination }, null, _parent));
+      _push(`</div><aside class="col-lg-4"><div class="aq-sticky"><div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Les plus lus</p><ol class="aq-top5"><!--[-->`);
       ssrRenderList(top5.value, (a) => {
         _push(`<li>`);
         _push(ssrRenderComponent(unref(Link), {
@@ -2397,16 +2649,16 @@ const _sfc_main$1 = {
         _push(`</li>`);
       });
       _push(`<!--]--></ol></div>`);
-      _push(ssrRenderComponent(_sfc_main$d, {
+      _push(ssrRenderComponent(_sfc_main$f, {
         slot: "pave",
         variant: "pave"
       }, null, _parent));
-      _push(ssrRenderComponent(_sfc_main$d, {
+      _push(ssrRenderComponent(_sfc_main$f, {
         slot: "sky",
         variant: "sky"
       }, null, _parent));
       _push(`</div></aside></div></div>`);
-      _push(ssrRenderComponent(_sfc_main$a, null, null, _parent));
+      _push(ssrRenderComponent(_sfc_main$c, null, null, _parent));
       _push(`<!--]-->`);
     };
   }
@@ -2417,7 +2669,7 @@ _sfc_main$1.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Rubrique.vue");
   return _sfc_setup$1 ? _sfc_setup$1(props, ctx) : void 0;
 };
-const __vite_glob_0_9 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const __vite_glob_0_10 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   default: _sfc_main$1
 }, Symbol.toStringTag, { value: "Module" }));
@@ -2515,7 +2767,7 @@ const _sfc_main = {
     });
     return (_ctx, _push, _parent, _attrs) => {
       var _a, _b, _c, _d;
-      _push(`<!--[--><a class="visually-hidden-focusable aq-skip" href="#contenu" data-v-eda5d07c>Aller au contenu</a><div class="aq-top" data-v-eda5d07c><div class="container-xl" data-v-eda5d07c><span class="aq-top__date" data-v-eda5d07c>${ssrInterpolate(unref(today))}</span><nav aria-label="Liens utiles" data-v-eda5d07c>`);
+      _push(`<!--[--><a class="visually-hidden-focusable aq-skip" href="#contenu" data-v-eeec7c1e>Aller au contenu</a><div class="aq-top" data-v-eeec7c1e><div class="container-xl" data-v-eeec7c1e><span class="aq-top__date" data-v-eeec7c1e>${ssrInterpolate(unref(today))}</span><nav aria-label="Liens utiles" data-v-eeec7c1e>`);
       _push(ssrRenderComponent(unref(Link), {
         class: "d-none d-sm-inline",
         href: "/portraits",
@@ -2564,22 +2816,22 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`<a class="d-none d-md-inline" href="/rss.xml" data-v-eda5d07c><i class="bi bi-rss" aria-hidden="true" data-v-eda5d07c></i> RSS</a><span class="aq-social aq-social--top d-none d-lg-flex" data-v-eda5d07c>${social}</span><button class="aq-theme" type="button"${ssrRenderAttr("aria-pressed", isDark.value)} data-v-eda5d07c><i class="${ssrRenderClass([isDark.value ? "bi-sun" : "bi-moon-stars", "bi"])}" aria-hidden="true" data-v-eda5d07c></i><span data-v-eda5d07c>${ssrInterpolate(isDark.value ? "Clair" : "Sombre")}</span></button></nav></div></div>`);
+      _push(`<a class="d-none d-md-inline" href="/rss.xml" data-v-eeec7c1e><i class="bi bi-rss" aria-hidden="true" data-v-eeec7c1e></i> RSS</a><span class="aq-social aq-social--top d-none d-lg-flex" data-v-eeec7c1e>${social}</span><button class="aq-theme" type="button"${ssrRenderAttr("aria-pressed", isDark.value)} data-v-eeec7c1e><i class="${ssrRenderClass([isDark.value ? "bi-sun" : "bi-moon-stars", "bi"])}" aria-hidden="true" data-v-eeec7c1e></i><span data-v-eeec7c1e>${ssrInterpolate(isDark.value ? "Clair" : "Sombre")}</span></button></nav></div></div>`);
       if (hasTopAd.value) {
-        _push(ssrRenderComponent(_sfc_main$d, {
+        _push(ssrRenderComponent(_sfc_main$f, {
           slot: "top",
           variant: "top",
           class: { "aq-ad--top-desktop": hasMobileAd.value }
         }, null, _parent));
       } else {
-        _push(`<div class="aq-ad aq-ad--top aq-ad--top-desktop aq-ad--house" role="complementary" aria-label="Publicité" data-v-eda5d07c>`);
+        _push(`<div class="aq-ad aq-ad--top aq-ad--top-desktop aq-ad--house" role="complementary" aria-label="Publicité" data-v-eeec7c1e>`);
         _push(ssrRenderComponent(unref(Link), {
           class: "aq-ad__text",
           href: "/contact?sujet=publicite"
         }, {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
-              _push2(`<strong data-v-eda5d07c${_scopeId}>Votre marque ici</strong><small data-v-eda5d07c${_scopeId}>Bannière 970 × 90 sur toutes les pages — contactez notre régie</small>`);
+              _push2(`<strong data-v-eeec7c1e${_scopeId}>Votre marque ici</strong><small data-v-eeec7c1e${_scopeId}>Bannière 970 × 90 sur toutes les pages — contactez notre régie</small>`);
             } else {
               return [
                 createVNode("strong", null, "Votre marque ici"),
@@ -2591,7 +2843,7 @@ const _sfc_main = {
         }, _parent));
         _push(`</div>`);
       }
-      _push(`<header class="aq-head" data-v-eda5d07c><div class="container-xl aq-head__row" data-v-eda5d07c><button class="aq-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Ouvrir le menu" data-v-eda5d07c><i class="bi bi-list" aria-hidden="true" data-v-eda5d07c></i></button>`);
+      _push(`<header class="aq-head" data-v-eeec7c1e><div class="container-xl aq-head__row" data-v-eeec7c1e><button class="aq-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Ouvrir le menu" data-v-eeec7c1e><i class="bi bi-list" aria-hidden="true" data-v-eeec7c1e></i></button>`);
       _push(ssrRenderComponent(unref(Link), {
         class: "aq-head__brand",
         href: "/",
@@ -2599,7 +2851,7 @@ const _sfc_main = {
       }, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
-            _push2(`<picture class="aq-logo--light" data-v-eda5d07c${_scopeId}><img${ssrRenderAttr("src", logoAsset("assets/img/logo-afriquinfos.png"))} alt="Afriquinfos — Ni totems, ni tabous" width="600" height="214" data-v-eda5d07c${_scopeId}></picture><picture class="aq-logo--dark" data-v-eda5d07c${_scopeId}><img${ssrRenderAttr("src", logoAsset("assets/img/logo-afriquinfos-negatif.png"))} alt="Afriquinfos — Ni totems, ni tabous" width="600" height="214" loading="lazy" data-v-eda5d07c${_scopeId}></picture>`);
+            _push2(`<picture class="aq-logo--light" data-v-eeec7c1e${_scopeId}><img${ssrRenderAttr("src", logoAsset("assets/img/logo-afriquinfos.png"))} alt="Afriquinfos — Ni totems, ni tabous" width="600" height="214" data-v-eeec7c1e${_scopeId}></picture><picture class="aq-logo--dark" data-v-eeec7c1e${_scopeId}><img${ssrRenderAttr("src", logoAsset("assets/img/logo-afriquinfos-negatif.png"))} alt="Afriquinfos — Ni totems, ni tabous" width="600" height="214" loading="lazy" data-v-eeec7c1e${_scopeId}></picture>`);
           } else {
             return [
               createVNode("picture", { class: "aq-logo--light" }, [
@@ -2624,7 +2876,7 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`<form class="aq-searchbar d-none d-lg-block" action="/recherche" role="search" data-v-eda5d07c><i class="bi bi-search" aria-hidden="true" data-v-eda5d07c></i><label class="visually-hidden" for="hq" data-v-eda5d07c>Rechercher</label><input id="hq" name="q" type="search" placeholder="Rechercher une actualité, un pays, un sujet…" data-v-eda5d07c></form><a class="aq-btn aq-btn--primary aq-head__cta d-none d-lg-inline-flex" href="/#newsletter" data-v-eda5d07c><i class="bi bi-envelope" aria-hidden="true" data-v-eda5d07c></i>Recevoir le brief</a>`);
+      _push(`<form class="aq-searchbar d-none d-lg-block" action="/recherche" role="search" data-v-eeec7c1e><i class="bi bi-search" aria-hidden="true" data-v-eeec7c1e></i><label class="visually-hidden" for="hq" data-v-eeec7c1e>Rechercher</label><input id="hq" name="q" type="search" placeholder="Rechercher une actualité, un pays, un sujet…" data-v-eeec7c1e></form><a class="aq-btn aq-btn--primary aq-head__cta d-none d-lg-inline-flex" href="/#newsletter" data-v-eeec7c1e><i class="bi bi-envelope" aria-hidden="true" data-v-eeec7c1e></i>Recevoir le brief</a>`);
       _push(ssrRenderComponent(unref(Link), {
         class: "aq-icon d-lg-none",
         href: "/recherche",
@@ -2632,7 +2884,7 @@ const _sfc_main = {
       }, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
-            _push2(`<i class="bi bi-search" aria-hidden="true" data-v-eda5d07c${_scopeId}></i>`);
+            _push2(`<i class="bi bi-search" aria-hidden="true" data-v-eeec7c1e${_scopeId}></i>`);
           } else {
             return [
               createVNode("i", {
@@ -2645,11 +2897,11 @@ const _sfc_main = {
         _: 1
       }, _parent));
       _push(`</div></header>`);
-      _push(ssrRenderComponent(_sfc_main$d, {
+      _push(ssrRenderComponent(_sfc_main$f, {
         slot: "mobile",
         variant: "mobile"
       }, null, _parent));
-      _push(`<nav class="aq-mainnav" id="mainNav" aria-label="Rubriques" data-v-eda5d07c><div class="container-xl" data-v-eda5d07c>`);
+      _push(`<nav class="aq-mainnav" id="mainNav" aria-label="Rubriques" data-v-eeec7c1e><div class="container-xl" data-v-eeec7c1e>`);
       _push(ssrRenderComponent(unref(Link), {
         class: "aq-mainnav__mini",
         href: "/",
@@ -2657,7 +2909,7 @@ const _sfc_main = {
       }, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
-            _push2(`<img${ssrRenderAttr("src", logoAsset("assets/img/logo-compact-negatif.png"))} alt="" width="600" height="158" loading="lazy" data-v-eda5d07c${_scopeId}>`);
+            _push2(`<img${ssrRenderAttr("src", logoAsset("assets/img/logo-compact-negatif.png"))} alt="" width="600" height="158" loading="lazy" data-v-eeec7c1e${_scopeId}>`);
           } else {
             return [
               createVNode("img", {
@@ -2672,9 +2924,9 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`<ul class="aq-menu d-none d-lg-flex" data-v-eda5d07c><!--[-->`);
+      _push(`<ul class="aq-menu d-none d-lg-flex" data-v-eeec7c1e><!--[-->`);
       ssrRenderList(menuRubs.value, (r) => {
-        _push(`<li data-v-eda5d07c>`);
+        _push(`<li data-v-eeec7c1e>`);
         _push(ssrRenderComponent(unref(Link), {
           href: urlRub(r.slug),
           "aria-current": cur(r.slug)
@@ -2692,11 +2944,11 @@ const _sfc_main = {
         }, _parent));
         _push(`</li>`);
       });
-      _push(`<!--]--><li class="dropdown" data-v-eda5d07c><a href="/afriques" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" role="button"${ssrRenderAttr("aria-current", cur("afriques"))} data-v-eda5d07c>Les Afriques <i class="bi bi-chevron-down" aria-hidden="true" data-v-eda5d07c></i></a><ul class="dropdown-menu aq-dropdown" data-v-eda5d07c><li data-v-eda5d07c><a class="dropdown-item dropdown-item--all" href="/afriques" data-v-eda5d07c>Toutes les Afriques</a></li><!--[-->`);
+      _push(`<!--]--><li class="dropdown" data-v-eeec7c1e><a href="/afriques" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" role="button"${ssrRenderAttr("aria-current", cur("afriques"))} data-v-eeec7c1e>Les Afriques <i class="bi bi-chevron-down" aria-hidden="true" data-v-eeec7c1e></i></a><ul class="dropdown-menu aq-dropdown" data-v-eeec7c1e><li data-v-eeec7c1e><a class="dropdown-item dropdown-item--all" href="/afriques" data-v-eeec7c1e>Toutes les Afriques</a></li><!--[-->`);
       ssrRenderList(((_a = nav.value) == null ? void 0 : _a.regions) || [], (g) => {
-        _push(`<li data-v-eda5d07c><a class="dropdown-item"${ssrRenderAttr("href", urlRegion(g.slug))}${ssrRenderAttr("aria-current", url.value === urlRegion(g.slug) ? "page" : null)} data-v-eda5d07c>${ssrInterpolate(g.label)}</a></li>`);
+        _push(`<li data-v-eeec7c1e><a class="dropdown-item"${ssrRenderAttr("href", urlRegion(g.slug))}${ssrRenderAttr("aria-current", url.value === urlRegion(g.slug) ? "page" : null)} data-v-eeec7c1e>${ssrInterpolate(g.label)}</a></li>`);
       });
-      _push(`<!--]--></ul></li><li data-v-eda5d07c>`);
+      _push(`<!--]--></ul></li><li data-v-eeec7c1e>`);
       _push(ssrRenderComponent(unref(Link), {
         href: "/rubrique/tips",
         "aria-current": cur("tips")
@@ -2712,7 +2964,7 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`</li></ul><div class="aq-menu-scroll d-lg-none" data-v-eda5d07c><!--[-->`);
+      _push(`</li></ul><div class="aq-menu-scroll d-lg-none" data-v-eeec7c1e><!--[-->`);
       ssrRenderList(menuRubs.value, (r) => {
         _push(ssrRenderComponent(unref(Link), {
           key: r.slug,
@@ -2771,7 +3023,7 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`</div><div class="aq-mainnav__tools ms-auto" data-v-eda5d07c>`);
+      _push(`</div><div class="aq-mainnav__tools ms-auto" data-v-eeec7c1e>`);
       _push(ssrRenderComponent(unref(Link), {
         class: "aq-icon aq-icon--light aq-mainnav__search",
         href: "/recherche",
@@ -2779,7 +3031,7 @@ const _sfc_main = {
       }, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
-            _push2(`<i class="bi bi-search" aria-hidden="true" data-v-eda5d07c${_scopeId}></i>`);
+            _push2(`<i class="bi bi-search" aria-hidden="true" data-v-eeec7c1e${_scopeId}></i>`);
           } else {
             return [
               createVNode("i", {
@@ -2791,7 +3043,7 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`</div></div></nav><div class="offcanvas offcanvas-start aq-offcanvas" tabindex="-1" id="menu" aria-labelledby="menuTitre" data-v-eda5d07c><div class="offcanvas-header" data-v-eda5d07c><h2 class="visually-hidden" id="menuTitre" data-v-eda5d07c>Menu</h2><img${ssrRenderAttr("src", logoAsset("assets/img/logo-compact-negatif.png"))} alt="Afriquinfos" width="129" height="34" loading="lazy" data-v-eda5d07c><button type="button" class="aq-icon aq-icon--light" data-bs-dismiss="offcanvas" aria-label="Fermer le menu" data-v-eda5d07c><i class="bi bi-x-lg" aria-hidden="true" data-v-eda5d07c></i></button></div><div class="offcanvas-body" data-v-eda5d07c><form class="aq-searchbar mb-3" action="/recherche" role="search" data-v-eda5d07c><i class="bi bi-search" aria-hidden="true" data-v-eda5d07c></i><label class="visually-hidden" for="mq" data-v-eda5d07c>Rechercher</label><input id="mq" name="q" type="search" placeholder="Rechercher…" data-v-eda5d07c></form><nav class="aq-offcanvas__nav" aria-label="Rubriques" data-v-eda5d07c><!--[-->`);
+      _push(`</div></div></nav><div class="offcanvas offcanvas-start aq-offcanvas" tabindex="-1" id="menu" aria-labelledby="menuTitre" data-v-eeec7c1e><div class="offcanvas-header" data-v-eeec7c1e><p class="visually-hidden" id="menuTitre" data-v-eeec7c1e>Menu</p><img${ssrRenderAttr("src", logoAsset("assets/img/logo-compact-negatif.png"))} alt="Afriquinfos" width="129" height="34" loading="lazy" data-v-eeec7c1e><button type="button" class="aq-icon aq-icon--light" data-bs-dismiss="offcanvas" aria-label="Fermer le menu" data-v-eeec7c1e><i class="bi bi-x-lg" aria-hidden="true" data-v-eeec7c1e></i></button></div><div class="offcanvas-body" data-v-eeec7c1e><form class="aq-searchbar mb-3" action="/recherche" role="search" data-v-eeec7c1e><i class="bi bi-search" aria-hidden="true" data-v-eeec7c1e></i><label class="visually-hidden" for="mq" data-v-eeec7c1e>Rechercher</label><input id="mq" name="q" type="search" placeholder="Rechercher…" data-v-eeec7c1e></form><nav class="aq-offcanvas__nav" aria-label="Rubriques" data-v-eeec7c1e><!--[-->`);
       ssrRenderList(menuRubs.value, (r) => {
         _push(ssrRenderComponent(unref(Link), {
           key: r.slug,
@@ -2854,7 +3106,7 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`</nav><p class="aq-offcanvas__label" data-v-eda5d07c>Afriquinfos</p><nav class="aq-offcanvas__nav" aria-label="Liens utiles" data-v-eda5d07c>`);
+      _push(`</nav><p class="aq-offcanvas__label" data-v-eeec7c1e>Afriquinfos</p><nav class="aq-offcanvas__nav" aria-label="Liens utiles" data-v-eeec7c1e>`);
       _push(ssrRenderComponent(unref(Link), {
         class: "is-sub",
         href: "/portraits"
@@ -2900,9 +3152,9 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`<a class="is-sub" href="/rss.xml" data-v-eda5d07c>Flux RSS</a></nav><div class="aq-social mt-4" data-v-eda5d07c>${social}</div></div></div><main id="contenu" tabindex="-1" data-v-eda5d07c>`);
+      _push(`<a class="is-sub" href="/rss.xml" data-v-eeec7c1e>Flux RSS</a></nav><div class="aq-social mt-4" data-v-eeec7c1e>${social}</div></div></div><main id="contenu" tabindex="-1" data-v-eeec7c1e>`);
       ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
-      _push(`</main><footer class="aq-footer" data-v-eda5d07c><div class="container-xl" data-v-eda5d07c><div class="aq-footer__top" data-v-eda5d07c><img${ssrRenderAttr("src", logoAsset("assets/img/logo-afriquinfos-negatif.png"))} alt="Afriquinfos — Ni totems, ni tabous. L’actualité panafricaine" width="600" height="214" loading="lazy" data-v-eda5d07c><div class="aq-social" data-v-eda5d07c><a href="https://www.facebook.com/afriquinfoscom/" aria-label="Afriquinfos sur Facebook" rel="noopener" data-v-eda5d07c><i class="bi bi-facebook" aria-hidden="true" data-v-eda5d07c></i></a><a href="https://x.com/AfriquinfosActu" aria-label="Afriquinfos sur X" rel="noopener" data-v-eda5d07c><i class="bi bi-twitter-x" aria-hidden="true" data-v-eda5d07c></i></a><a href="/rss.xml" aria-label="Flux RSS" data-v-eda5d07c><i class="bi bi-rss" aria-hidden="true" data-v-eda5d07c></i></a></div></div><div class="row g-4" data-v-eda5d07c><nav class="col-6 col-md-3" aria-label="Rubriques" data-v-eda5d07c><h2 data-v-eda5d07c>Rubriques</h2><!--[-->`);
+      _push(`</main><footer class="aq-footer" data-v-eeec7c1e><div class="container-xl" data-v-eeec7c1e><div class="aq-footer__top" data-v-eeec7c1e><img${ssrRenderAttr("src", logoAsset("assets/img/logo-afriquinfos-negatif.png"))} alt="Afriquinfos — Ni totems, ni tabous. L’actualité panafricaine" width="600" height="214" loading="lazy" data-v-eeec7c1e><div class="aq-social" data-v-eeec7c1e><a href="https://www.facebook.com/afriquinfoscom/" aria-label="Afriquinfos sur Facebook" rel="noopener" data-v-eeec7c1e><i class="bi bi-facebook" aria-hidden="true" data-v-eeec7c1e></i></a><a href="https://x.com/AfriquinfosActu" aria-label="Afriquinfos sur X" rel="noopener" data-v-eeec7c1e><i class="bi bi-twitter-x" aria-hidden="true" data-v-eeec7c1e></i></a><a href="/rss.xml" aria-label="Flux RSS" data-v-eeec7c1e><i class="bi bi-rss" aria-hidden="true" data-v-eeec7c1e></i></a></div></div><div class="row g-4" data-v-eeec7c1e><nav class="col-6 col-md-3" aria-label="Rubriques" data-v-eeec7c1e><p class="aq-footer__title" role="heading" aria-level="2" data-v-eeec7c1e>Rubriques</p><!--[-->`);
       ssrRenderList(((_c = nav.value) == null ? void 0 : _c.rubriques) || [], (r) => {
         _push(ssrRenderComponent(unref(Link), {
           key: r.slug,
@@ -2920,7 +3172,7 @@ const _sfc_main = {
           _: 2
         }, _parent));
       });
-      _push(`<!--]--></nav><nav class="col-6 col-md-3" aria-label="Les Afriques" data-v-eda5d07c><h2 data-v-eda5d07c>Les Afriques</h2><!--[-->`);
+      _push(`<!--]--></nav><nav class="col-6 col-md-3" aria-label="Les Afriques" data-v-eeec7c1e><p class="aq-footer__title" role="heading" aria-level="2" data-v-eeec7c1e>Les Afriques</p><!--[-->`);
       ssrRenderList(((_d = nav.value) == null ? void 0 : _d.regions) || [], (g) => {
         _push(ssrRenderComponent(unref(Link), {
           key: g.slug,
@@ -2938,7 +3190,7 @@ const _sfc_main = {
           _: 2
         }, _parent));
       });
-      _push(`<!--]--></nav><nav class="col-6 col-md-3" aria-label="Afriquinfos" data-v-eda5d07c><h2 data-v-eda5d07c>Afriquinfos</h2>`);
+      _push(`<!--]--></nav><nav class="col-6 col-md-3" aria-label="Afriquinfos" data-v-eeec7c1e><p class="aq-footer__title" role="heading" aria-level="2" data-v-eeec7c1e>Afriquinfos</p>`);
       _push(ssrRenderComponent(unref(Link), { href: "/portraits" }, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
@@ -2975,7 +3227,7 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`<a href="/rss.xml" data-v-eda5d07c>Flux RSS</a></nav><nav class="col-6 col-md-3" aria-label="Annonceurs" data-v-eda5d07c><h2 data-v-eda5d07c>Annonceurs</h2>`);
+      _push(`<a href="/rss.xml" data-v-eeec7c1e>Flux RSS</a></nav><nav class="col-6 col-md-3" aria-label="Annonceurs" data-v-eeec7c1e><p class="aq-footer__title" role="heading" aria-level="2" data-v-eeec7c1e>Annonceurs</p>`);
       _push(ssrRenderComponent(unref(Link), { href: "/contact?sujet=publicite" }, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
@@ -3012,7 +3264,7 @@ const _sfc_main = {
         }),
         _: 1
       }, _parent));
-      _push(`</nav></div><div class="aq-footer__bottom" data-v-eda5d07c><span data-v-eda5d07c>© ${ssrInterpolate(unref(year))} Afriquinfos. Tous droits réservés.</span><span data-v-eda5d07c>`);
+      _push(`</nav></div><div class="aq-footer__bottom" data-v-eeec7c1e><span data-v-eeec7c1e>© ${ssrInterpolate(unref(year))} Afriquinfos. Tous droits réservés.</span><span data-v-eeec7c1e>`);
       _push(ssrRenderComponent(unref(Link), { href: "/mentions-legales" }, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
@@ -3051,7 +3303,7 @@ const _sfc_main = {
       }, _parent));
       _push(`</span></div></div></footer>`);
       if (!consent.value) {
-        _push(`<div class="aq-consent" role="dialog" aria-label="Consentement aux cookies" aria-describedby="aqConsentTxt" data-v-eda5d07c><div class="aq-consent__txt" data-v-eda5d07c><i class="bi bi-cookie" aria-hidden="true" data-v-eda5d07c></i><p id="aqConsentTxt" data-v-eda5d07c>Afriquinfos utilise des cookies pour assurer le fonctionnement du site, mémoriser vos préférences et mesurer l’audience. `);
+        _push(`<div class="aq-consent" role="dialog" aria-label="Consentement aux cookies" aria-describedby="aqConsentTxt" data-v-eeec7c1e><div class="aq-consent__txt" data-v-eeec7c1e><i class="bi bi-cookie" aria-hidden="true" data-v-eeec7c1e></i><p id="aqConsentTxt" data-v-eeec7c1e>Afriquinfos utilise des cookies pour assurer le fonctionnement du site, mémoriser vos préférences et mesurer l’audience. `);
         _push(ssrRenderComponent(unref(Link), { href: "/cookies" }, {
           default: withCtx((_, _push2, _parent2, _scopeId) => {
             if (_push2) {
@@ -3064,11 +3316,11 @@ const _sfc_main = {
           }),
           _: 1
         }, _parent));
-        _push(`</p></div><div class="aq-consent__btns" data-v-eda5d07c><button type="button" class="aq-consent__btn aq-consent__btn--ghost" data-v-eda5d07c>Tout refuser</button><button type="button" class="aq-consent__btn aq-consent__btn--accept" data-v-eda5d07c>Tout accepter</button></div></div>`);
+        _push(`</p></div><div class="aq-consent__btns" data-v-eeec7c1e><button type="button" class="aq-consent__btn aq-consent__btn--ghost" data-v-eeec7c1e>Tout refuser</button><button type="button" class="aq-consent__btn aq-consent__btn--accept" data-v-eeec7c1e>Tout accepter</button></div></div>`);
       } else {
         _push(`<!---->`);
       }
-      _push(`<button type="button" class="${ssrRenderClass([{ "is-on": showTop.value }, "aq-totop"])}" aria-label="Retour en haut de page" title="Retour en haut" data-v-eda5d07c><i class="bi bi-arrow-up" aria-hidden="true" data-v-eda5d07c></i></button><!--]-->`);
+      _push(`<button type="button" class="${ssrRenderClass([{ "is-on": showTop.value }, "aq-totop"])}" aria-label="Retour en haut de page" title="Retour en haut" data-v-eeec7c1e><i class="bi bi-arrow-up" aria-hidden="true" data-v-eeec7c1e></i></button><!--]-->`);
     };
   }
 };
@@ -3078,13 +3330,13 @@ _sfc_main.setup = (props, ctx) => {
   (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Layouts/SiteLayout.vue");
   return _sfc_setup ? _sfc_setup(props, ctx) : void 0;
 };
-const SiteLayout = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-eda5d07c"]]);
+const SiteLayout = /* @__PURE__ */ _export_sfc(_sfc_main, [["__scopeId", "data-v-eeec7c1e"]]);
 createServer(
   (page) => createInertiaApp({
     page,
     render: renderToString,
     resolve: (name) => {
-      const pages = /* @__PURE__ */ Object.assign({ "./Pages/Admin/AcceptInvite.vue": __vite_glob_0_0, "./Pages/Admin/Login.vue": __vite_glob_0_1, "./Pages/Agendas.vue": __vite_glob_0_2, "./Pages/Article.vue": __vite_glob_0_3, "./Pages/Contact.vue": __vite_glob_0_4, "./Pages/Home.vue": __vite_glob_0_5, "./Pages/Legal.vue": __vite_glob_0_6, "./Pages/Portraits.vue": __vite_glob_0_7, "./Pages/Recherche.vue": __vite_glob_0_8, "./Pages/Rubrique.vue": __vite_glob_0_9 });
+      const pages = /* @__PURE__ */ Object.assign({ "./Pages/Admin/AcceptInvite.vue": __vite_glob_0_0, "./Pages/Admin/Login.vue": __vite_glob_0_1, "./Pages/Agendas.vue": __vite_glob_0_2, "./Pages/Article.vue": __vite_glob_0_3, "./Pages/Auteur.vue": __vite_glob_0_4, "./Pages/Contact.vue": __vite_glob_0_5, "./Pages/Home.vue": __vite_glob_0_6, "./Pages/Legal.vue": __vite_glob_0_7, "./Pages/Portraits.vue": __vite_glob_0_8, "./Pages/Recherche.vue": __vite_glob_0_9, "./Pages/Rubrique.vue": __vite_glob_0_10 });
       const p = pages[`./Pages/${name}.vue`];
       if (p.default.layout === void 0) {
         p.default.layout = name === "Admin/Login" ? void 0 : SiteLayout;

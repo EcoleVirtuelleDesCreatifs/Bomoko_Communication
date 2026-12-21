@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Support\ArticleHtml;
+use App\Support\ArticleSeo;
+use App\Support\ImageVariants;
 use Illuminate\Database\Eloquent\Model;
 
 class Article extends Model
@@ -11,7 +13,7 @@ class Article extends Model
         'slug', 'rubrique_slug', 'region_slug', 'country', 'title', 'chapo',
         'author_name', 'user_id', 'published_at', 'read_time', 'tags', 'body',
         'ph', 'img', 'image_path', 'icon', 'person', 'media_id', 'views', 'is_une',
-        'status', 'meta_desc',
+        'status', 'meta_desc', 'seo_title', 'content_updated_at',
     ];
 
     protected $casts = [
@@ -20,6 +22,8 @@ class Article extends Model
         'person' => 'array',
         'is_une' => 'boolean',
         'published_at' => 'datetime',
+        'content_updated_at' => 'datetime',
+        'image_meta' => 'array',
     ];
 
     public const STATUSES = ['publie', 'programme', 'relecture', 'brouillon', 'corbeille'];
@@ -62,8 +66,12 @@ class Article extends Model
             'country' => $this->country,
             'title' => $this->title,
             'chapo' => $this->chapo,
-            'author' => $this->author_name,
+            'author' => ArticleSeo::authorLabel($this->author_name),
+            'author_url' => ArticleSeo::authorUrl($this->author_name),
             'date' => optional($this->published_at)->toIso8601String(),
+            'modified' => $this->content_updated_at && $this->published_at
+                && $this->content_updated_at->gt($this->published_at->copy()->addMinutes(30))
+                ? $this->content_updated_at->toIso8601String() : null,
             'read' => $this->read_time,
             'tags' => $this->tags ?? [],
             'body' => array_map(fn ($block) => is_string($block) && str_starts_with(ltrim($block), '<')
@@ -71,6 +79,9 @@ class Article extends Model
             'ph' => $this->ph,
             'img' => $this->img,
             'src' => $this->image_path ? asset('storage/'.$this->image_path) : null,
+            'srcset' => ImageVariants::publicSrcset($this->image_meta),
+            'w' => $this->image_meta['w'] ?? null,
+            'h' => $this->image_meta['h'] ?? null,
             'icon' => $this->icon,
             'person' => $this->person,
             'views' => $this->views,

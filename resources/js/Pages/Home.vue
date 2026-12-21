@@ -9,7 +9,7 @@ import ChapterHead from '../Components/ChapterHead.vue';
 import EventItem from '../Components/EventItem.vue';
 import FlashBar from '../Components/FlashBar.vue';
 import Newsletter from '../Components/Newsletter.vue';
-import { createHomeMediaMotion, fr, initials, kicker, rel } from '../utils';
+import { createHomeMediaMotion, ensureCsrf, fr, initials, kicker, rel, xsrfToken } from '../utils';
 
 const props = defineProps({
     articles: { type: Array, required: true },
@@ -96,7 +96,19 @@ const voted = ref(props.debate?.voted || null);
 const voting = ref(false);
 const voteError = ref('');
 const counts = ref(props.debate?.base || null);
-watch(() => props.debate, (debate) => { counts.value = debate?.base || null; voted.value = debate?.voted || null; voteError.value = ''; });
+watch(() => props.debate, (debate) => { counts.value = debate?.base || null; voted.value = debate?.voted || null; voteError.value = ''; loadMyVote(); });
+// La page d'accueil est la même pour tous (cache) : le choix du visiteur est demandé après affichage.
+async function loadMyVote() {
+    if (typeof window === 'undefined' || !props.debate?.id) return;
+    try {
+        const r = await fetch('/debat/' + props.debate.id + '/mon-vote', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (!r.ok) return;
+        const data = await r.json();
+        counts.value = { pour: data.pour, contre: data.contre };
+        if (data.side && !voted.value) voted.value = data.side;
+    } catch (e) { /* le vote reste possible, le serveur refuse les doublons */ }
+}
+onMounted(loadMyVote);
 const poll = computed(() => {
     if (!counts.value) return null;
     const pour = Number(counts.value.pour), contre = Number(counts.value.contre), total = pour + contre;
@@ -108,9 +120,10 @@ async function vote(side) {
     if (!props.debate?.open || voted.value || voting.value) return;
     voting.value = true; voteError.value = '';
     try {
+        await ensureCsrf();
         const response = await fetch('/debat/' + props.debate.id + '/vote', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '') },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': xsrfToken() },
             body: JSON.stringify({ side }), credentials: 'same-origin',
         });
         const data = await response.json();
@@ -172,7 +185,7 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
     </div>
     <div class="aq-afr" aria-live="polite">
       <article v-if="regionList[0]" class="aq-afr__lead"><Link :href="regionList[0].url">
-        <div class="aq-media aq-media--cut"><AqMedia :a="regionList[0]" /></div>
+        <div class="aq-media aq-media--cut"><AqMedia :a="regionList[0]" sizes="(min-width: 992px) 58vw, 100vw" /></div>
         <div class="aq-afr__body"><span class="aq-card__place">{{ fr(kicker(regionList[0], 'rub')) }}</span><h3 class="aq-afr__title">{{ fr(regionList[0].title) }}</h3><time class="aq-card__meta" :datetime="regionList[0].date">{{ rel(regionList[0].date) }}</time></div></Link></article>
       <div class="aq-afr__grid"><ArticleCard v-for="a in regionList.slice(1)" :key="a.id" :a="a" col="aq-fade" kicker-mode="rub" /></div>
       <p v-if="!regionList.length" class="aq-empty">Aucun article récent pour cette région.</p>
@@ -183,7 +196,7 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
     <ChapterHead id="politique" title="Politique" tagline="Les arcanes de la politique africaine" href="/rubrique/politique" more="Toute la rubrique" />
     <div class="row g-5">
       <article class="col-lg-7 aq-lead"><Link :href="pol[0].url">
-        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="pol[0]" /></div>
+        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="pol[0]" sizes="(min-width: 992px) 58vw, 100vw" /></div>
         <div class="aq-lead__info"><span class="aq-card__place">{{ fr(kicker(pol[0])) }}</span><h3 class="aq-lead__title">{{ fr(pol[0].title) }}</h3><p class="aq-lead__text">{{ fr(pol[0].chapo) }}</p></div></Link></article>
       <div class="col-lg-5 aq-hlist">
         <ArticleCard v-for="a in pol.slice(1, 5)" :key="a.id" :a="a" h />
@@ -197,7 +210,7 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
     <ChapterHead id="economie" title="Économie" tagline="L’information économique panafricaine de référence" href="/rubrique/economie" more="Toute la rubrique" />
     <div class="row g-5">
       <article class="col-lg-6 aq-lead"><Link :href="eco[0].url">
-        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="eco[0]" /></div>
+        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="eco[0]" sizes="(min-width: 992px) 58vw, 100vw" /></div>
         <div class="aq-lead__info"><span class="aq-card__place">{{ fr(eco[0].country) }}</span><h3 class="aq-lead__title">{{ fr(eco[0].title) }}</h3><p class="aq-lead__text">{{ fr(eco[0].chapo) }}</p></div></Link></article>
       <div class="col-lg-6 aq-hlist"><ArticleCard v-for="a in eco.slice(1, 5)" :key="a.id" :a="a" h /></div>
     </div>
@@ -212,7 +225,7 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
     <ChapterHead id="culture" title="Culture" tagline="Vivez au rythme de la culture africaine" href="/rubrique/culture" more="Toute la rubrique" />
     <div class="row g-5">
       <article class="col-lg-7 aq-lead"><Link :href="cul[0].url">
-        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="cul[0]" /></div>
+        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="cul[0]" sizes="(min-width: 992px) 58vw, 100vw" /></div>
         <div class="aq-lead__info"><span class="aq-card__place">{{ fr(kicker(cul[0])) }}</span><h3 class="aq-lead__title">{{ fr(cul[0].title) }}</h3><p class="aq-lead__text">{{ fr(cul[0].chapo) }}</p></div></Link></article>
       <div class="col-lg-5 aq-hlist">
         <ArticleCard v-for="a in cul.slice(1, 5)" :key="a.id" :a="a" h />
@@ -224,7 +237,7 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
     <ChapterHead id="sports" title="Sports" tagline="La passion du sport africain est contagieuse" href="/rubrique/sports" more="Toute la rubrique" />
     <div class="row g-5">
       <article class="col-lg-7 aq-lead"><Link :href="spo[0].url">
-        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="spo[0]" /></div>
+        <div class="aq-media aq-media--cut aq-media--wide"><AqMedia :a="spo[0]" sizes="(min-width: 992px) 58vw, 100vw" /></div>
         <div class="aq-lead__info"><span class="aq-card__place">{{ fr(spo[0].country) }}</span><h3 class="aq-lead__title">{{ fr(spo[0].title) }}</h3><p class="aq-lead__text">{{ fr(spo[0].chapo) }}</p></div></Link></article>
       <div class="col-lg-5 aq-hlist">
         <ArticleCard v-for="a in spo.slice(1, 5)" :key="a.id" :a="a" h />

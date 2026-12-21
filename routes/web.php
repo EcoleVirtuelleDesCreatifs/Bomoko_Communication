@@ -8,7 +8,11 @@ use App\Http\Controllers\FrontController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SiteAssetController;
 use App\Http\Middleware\EnsureActiveMember;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', [FrontController::class, 'home'])->name('home');
 Route::get('/rubrique/{slug}', [FrontController::class, 'rubrique'])->name('rubrique');
@@ -18,6 +22,7 @@ Route::get('/portraits', [FrontController::class, 'portraits'])->name('portraits
 Route::get('/agendas', [FrontController::class, 'agendas'])->name('agendas');
 Route::get('/recherche', [FrontController::class, 'recherche'])->name('recherche');
 Route::get('/contact', [FrontController::class, 'contact'])->name('contact');
+Route::get('/auteur/{slug}', [FrontController::class, 'author'])->where('slug', '[a-z0-9-]+')->name('author');
 Route::get('/mentions-legales', [FrontController::class, 'legal'])->defaults('page', 'mentions-legales')->name('legal.mentions');
 Route::get('/confidentialite', [FrontController::class, 'legal'])->defaults('page', 'confidentialite')->name('legal.confidentialite');
 Route::get('/cookies', [FrontController::class, 'legal'])->defaults('page', 'cookies')->name('legal.cookies');
@@ -28,28 +33,41 @@ Route::post('/contact', [FormController::class, 'contact'])->middleware('throttl
 Route::post('/newsletter', [FormController::class, 'newsletter'])->middleware('throttle:10,1,newsletter')->name('newsletter');
 Route::get('/desinscription', [FormController::class, 'unsubscribe'])->middleware('signed')->name('unsubscribe');
 Route::post('/debat/{debate}/vote', [FormController::class, 'vote'])->middleware('throttle:10,1,vote')->name('debate.vote');
-Route::post('/ad-event', [FormController::class, 'adEvent'])->middleware('throttle:120,1,ad-event')->name('ad.event');
-Route::post('/flash-event', [FormController::class, 'flashEvent'])->middleware('throttle:120,1,flash-event')->name('flash.event');
+
+// Mesures d'audience et état du vote : appelées après affichage d'une page servie depuis le cache.
+// Sans session ni jeton CSRF (aucune donnée de compte), pour ne pas ouvrir une session par visiteur.
+Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, HandleInertiaRequests::class])
+    ->group(function () {
+        Route::post('/ad-event', [FormController::class, 'adEvent'])->middleware('throttle:120,1,ad-event')->name('ad.event');
+        Route::post('/flash-event', [FormController::class, 'flashEvent'])->middleware('throttle:120,1,flash-event')->name('flash.event');
+        Route::post('/article/{slug}/vue', [FrontController::class, 'view'])->middleware('throttle:120,1,article-view')->name('article.view');
+        Route::get('/debat/{debate}/mon-vote', [FormController::class, 'myVote'])->middleware('throttle:60,1,debate-state')->name('debate.mine');
+        // CSS, scripts et logos versionnés : fichiers immuables, sans cookie pour rester en cache
+        Route::get('/site-assets/{version}/{file}/content', [SiteAssetController::class, 'show'])
+            ->where(['version' => '[a-f0-9]{20}', 'file' => '[a-zA-Z0-9_.-]+'])->name('site.asset');
+    });
+Route::get('/session/csrf', [FormController::class, 'csrf'])->middleware('throttle:30,1,csrf')->name('csrf');
 Route::post('/article/{article}/commentaire', [FormController::class, 'comment'])
     ->middleware('throttle:5,1,comment')->name('article.comment');
 
-Route::get('/site-assets/{version}/{file}/content', [SiteAssetController::class, 'show'])
-    ->where(['version' => '[a-f0-9]{20}', 'file' => '[a-zA-Z0-9_.-]+'])->name('site.asset');
 Route::get('/sitemaps/pages.xml', [SeoController::class, 'pages'])->name('sitemap.pages');
 Route::get('/sitemaps/articles-{page}.xml', [SeoController::class, 'articles'])->whereNumber('page')->name('sitemap.articles');
 Route::get('/rss.xml', [SeoController::class, 'rss'])->name('rss');
 Route::get('/feed', [SeoController::class, 'rss']);
-Route::get('/news-sitemap.xml', [SeoController::class, 'news'])->name('sitemap.news');
+Route::get('/sitemaps/news.xml', [SeoController::class, 'news'])->name('sitemap.news');
+Route::get('/news-sitemap.xml', fn () => redirect()->route('sitemap.news', status: 301));
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 // Anciennes pages de la maquette : redirections 301 vers les URLs canoniques
 Route::get('/article.html', function () {
     $id = request('id');
+
     return redirect()->to(is_string($id) && $id !== '' ? '/article/'.rawurlencode($id) : '/', 301);
 });
 Route::get('/rubrique.html', function () {
     $r = request('r');
+
     return redirect()->to(is_string($r) && $r !== '' ? '/rubrique/'.rawurlencode($r) : '/', 301);
 });
 Route::get('/afriques.html', fn () => redirect('/afriques', 301));
@@ -58,6 +76,7 @@ Route::get('/agendas.html', fn () => redirect('/agendas', 301));
 Route::get('/contact.html', fn () => redirect('/contact', 301));
 Route::get('/recherche.html', function () {
     $q = request('q');
+
     return redirect()->to('/recherche'.(is_string($q) && $q !== '' ? '?q='.rawurlencode($q) : ''), 301);
 });
 Route::get('/communique.html', fn () => redirect('/', 301));

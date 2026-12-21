@@ -13,3 +13,5 @@ Schedule::command('newsletter:send-due --limit=100')->everyMinute()->withoutOver
 Schedule::call(fn () => DB::table('article_view_fingerprints')
     ->where('day', '<', now()->subDays(60)->toDateString())->delete())
     ->daily()->name('prune-view-fingerprints')->withoutOverlapping();
+// Variantes WebP / og:image des articles qui n'en ont pas encore (archive traitée par lots, récents d'abord)
+Schedule::command('images:variants --limit=200')->everyTenMinutes()->withoutOverlapping(30);

@@ -19,6 +19,15 @@
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function slugify(s) { var x = String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); if (x.length > 70) { x = x.slice(0, 70); var i = x.lastIndexOf('-'); if (i > 30) x = x.slice(0, i); } return x; }
+  // Adresse d'article (audit SEO 12/2026) : coupée à la fin d'un mot, sans mot vide final (de, des, en, sur…).
+  // Mêmes règles que App\Support\ArticleSeo::slug côté serveur.
+  var SLUG_STOP = ['a', 'au', 'aux', 'avec', 'ce', 'ces', 'd', 'dans', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'leur', 'leurs', 'ou', 'par', 'pour', 'qu', 'que', 'qui', 'sa', 'se', 'ses', 'son', 'sur', 'un', 'une', 'vers', 'apres', 'avant', 'chez', 'contre', 'entre', 'sans', 'sous', 'est', 'sont', 'il', 'elle', 'ils', 'elles', 'nous', 'vous', 'y', 'ne', 'pas', 'plus', 'mais'];
+  function articleSlug(s) {
+    var words = String(s).replace(/(^|[^a-zà-ÿ])(l|d|qu|j|n|s|c|m|t|jusqu|lorsqu|puisqu)['’]/gi, '$1').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').split('-').filter(Boolean), out = [];
+    for (var i = 0; i < words.length; i++) { if ((out.concat(words[i])).join('-').length > 70) break; out.push(words[i]); }
+    while (out.length > 1 && SLUG_STOP.indexOf(out[out.length - 1]) >= 0) out.pop();
+    return out.join('-') || 'article';
+  }
   function initials(n) { return String(n || '?').split(/[\s,]+/).filter(Boolean).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join(''); }
   function plural(n, one, many) { return n + ' ' + (n > 1 ? many : one); }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -320,6 +329,21 @@
         S.weekdayStats = j.weekdayStats || S.weekdayStats; S.flashMetrics = j.flashMetrics || S.flashMetrics;
         if (sent.users) ME = S.users.filter(function (u) { return u.id === ME.id; })[0] || ME;
         finishArticleSubmission(dirty, false);
+        // adresse modifiée (redirection 301 créée côté serveur) : suivre le nouvel identifiant localement
+        var renamed = false;
+        (j.articles || []).forEach(function (row) {
+          var local = art(row.id);
+          if (local && row.read) local.read = row.read;
+          if (!row.slug || row.slug === row.id || !local) return;
+          local.id = local.slug = row.slug; delete local.renameSlug;
+          SYNCED[row.slug] = SYNCED[row.id]; delete SYNCED[row.id];
+          (S.flash || []).forEach(function (f) { if (f.articleId === row.id) f.articleId = row.slug; });
+          (S.comments || []).forEach(function (c) { if (c.articleId === row.id) c.articleId = row.slug; });
+          if (editing === row.id) editing = row.slug;
+          toast('Nouvelle adresse enregistrée : l’ancienne redirige automatiquement vers /article/' + row.slug, 'info');
+          renamed = true;
+        });
+        if (renamed) setTimeout(save, 0); // les liens Flash info suivent la nouvelle adresse
         if (indicator && document.contains(indicator)) indicator.textContent = hasPendingChanges() ? 'Envoi confirmé ; des modifications plus récentes restent à enregistrer.' : 'Sauvegarde confirmée par le serveur à ' + fmtTime.format(new Date());
         toast('Sauvegarde confirmée par le serveur', 'success');
         (j.warnings || []).forEach(function (message) { toast(message, 'info'); });
@@ -1215,6 +1239,22 @@
 
   /* ===================== Éditeur ===================== */
   function wordCount(s) { return (String(s).match(/[\wÀ-ÿ’'-]+/g) || []).length; }
+  // texte lu seul : sans balises, légendes ni images encodées (temps de lecture = mots ÷ 230)
+  function bodyText(x) {
+    var root = document.createElement('div');
+    if (typeof x === 'string') root.innerHTML = x; else root.innerHTML = x.innerHTML;
+    root.querySelectorAll('figure, figcaption, img, script, style').forEach(function (n) { n.remove(); });
+    return root.textContent.replace(/\[img:[^\]]*\]/g, ' ');
+  }
+  function isPublicStatus(st) { return st === 'publie' || st === 'programme'; }
+  function normTitle(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ''); }
+  function metaError(meta, title) {
+    var len = meta.trim().length;
+    if (!len) return 'Rédigez la description pour les moteurs de recherche (120 à 160 caractères) avant de publier.';
+    if (normTitle(meta) === normTitle(title)) return 'La description ne doit pas reprendre le titre : résumez l’article en 120 à 160 caractères.';
+    if (len < 120 || len > 160) return 'La description doit faire entre 120 et 160 caractères (actuellement ' + len + ').';
+    return '';
+  }
   VIEWS.editeur = function (v) {
     var isNew = !editing || !art(editing);
     var src = isNew ? null : art(editing);
@@ -1236,7 +1276,7 @@
     var a = src ? clone(src) : { id: '', rub: editorPreset || 'politique', region: '', country: '', ph: PH[Math.floor(Math.random() * PH.length)], img: '', caption: '', views: 0, title: '', chapo: '', author: ME.name, date: new Date().toISOString(), updated: new Date().toISOString(), read: 1, tags: [], body: [], status: 'brouillon', meta: '', slug: '', une: false };
     if (editorPreset === 'portraits' && isNew) a.person = { name: '', initials: '', role: '', city: '', field: '', since: new Date().getFullYear() };
     editorPreset = null; dirty = false;
-    var slugTouched = !!a.slug;
+    var slugTouched = !!a.slug, slugEdited = false;
     TITLES.editeur = isNew ? 'Nouvel article' : 'Modifier l’article';
     $('#crumb').innerHTML = 'Administration <span aria-hidden="true">/</span> <a href="#articles">Articles</a> <span aria-hidden="true">/</span> <b>' + (isNew ? 'Nouvel article' : 'Modifier') + '</b>';
 
@@ -1278,8 +1318,9 @@
             field('edCaption', 'Légende', '<input class="ad-input" id="edCaption" value="' + esc(a.caption || a.img) + '" placeholder="Décrivez l’image">', 'La légende sert aussi de texte alternatif.') + '</div></section>' +
           '<section class="ad-panel"><div class="ad-panel__head"><h2>Référencement</h2></div><div class="ad-panel__body">' +
             '<div class="ad-serp" aria-label="Aperçu dans les résultats de recherche"><div class="ad-serp__url" id="serpUrl"></div><div class="ad-serp__title" id="serpTitle"></div><div class="ad-serp__desc" id="serpDesc"></div></div>' +
-            field('edSlug', 'Adresse de la page', '<input class="ad-input" id="edSlug" value="' + esc(a.slug) + '">') +
-            '<div class="ad-field"><label for="edMeta">Description pour les moteurs de recherche</label><textarea class="ad-textarea" id="edMeta" rows="3">' + esc(a.meta) + '</textarea><p class="ad-count" id="edMetaCount"></p></div>' +
+            '<div class="ad-field"><label for="edSeoTitle">Titre pour les moteurs de recherche</label><input class="ad-input" id="edSeoTitle" maxlength="60" value="' + esc(a.seoTitle || '') + '" placeholder="Facultatif : reprend le titre de l’article"><p class="ad-count" id="edSeoTitleCount"></p><p class="ad-hint">60 caractères au plus. « — Afriquinfos » est ajouté seulement s’il reste de la place.</p><p class="ad-error" id="edSeoTitleErr"></p></div>' +
+            field('edSlug', 'Adresse de la page', '<input class="ad-input" id="edSlug" value="' + esc(a.slug) + '">', isNew ? 'Générée depuis le titre pour les moteurs, coupée à la fin d’un mot.' : 'Modifier l’adresse d’un article publié crée automatiquement une redirection depuis l’ancienne.') +
+            '<div class="ad-field"><label for="edMeta">Description pour les moteurs de recherche <span class="ad-hint">(obligatoire pour publier)</span></label><textarea class="ad-textarea" id="edMeta" rows="3" placeholder="Résumez l’article en 120 à 160 caractères, sans reprendre le titre.">' + esc(a.meta) + '</textarea><p class="ad-count" id="edMetaCount"></p><p class="ad-error" id="edMetaErr"></p></div>' +
           '</div></section>' +
           (!isNew ? '<button type="button" class="ad-btn ad-btn--ghost" id="edTrash"><i class="bi bi-trash3" aria-hidden="true"></i>Mettre à la corbeille</button>' : '') +
         '</aside>' +
@@ -1417,7 +1458,7 @@
     });
 
     function stats() {
-      var w = wordCount($('#edBody').textContent), r = Math.max(1, Math.round(w / 220));
+      var w = wordCount(bodyText($('#edBody'))), r = Math.max(1, Math.round(w / 230));
       $('#edWords').textContent = plural(w, 'mot', 'mots'); $('#edRead').textContent = r + ' min de lecture';
     }
     function serp() {
@@ -1426,11 +1467,15 @@
         tc.textContent = tl + ' caractères — recommandé : 60 à 90 pour le SEO';
         tc.className = 'ad-titlecount' + (tl > 90 ? ' is-over' : tl > 0 && tl < 60 ? ' is-short' : ' is-ok');
       }
-      if (!slugTouched) $('#edSlug').value = slugify($('#edTitle').value);
+      if (!slugTouched) $('#edSlug').value = articleSlug($('#edSeoTitle').value || $('#edTitle').value);
       $('#serpUrl').textContent = 'afriquinfos.com › ' + rubLabel($('#edRub').value).toLowerCase() + ' › ' + ($('#edSlug').value || 'adresse-de-la-page');
-      $('#serpTitle').textContent = ($('#edTitle').value || 'Titre de l’article') + ' — Afriquinfos';
-      var m = $('#edMeta').value || $('#edChapo').value; $('#serpDesc').textContent = m.length > 160 ? m.slice(0, 157) + '…' : (m || 'La description apparaîtra ici.');
-      var c = $('#edMeta').value.length, cnt = $('#edMetaCount'); cnt.textContent = c + ' / 160 caractères'; cnt.classList.toggle('is-over', c > 160);
+      var seoBase = ($('#edSeoTitle').value.trim() || $('#edTitle').value.trim() || 'Titre de l’article');
+      $('#serpTitle').textContent = seoBase.length + 15 <= 60 ? seoBase + ' — Afriquinfos' : seoBase;
+      var st = $('#edSeoTitle').value.trim().length, stc = $('#edSeoTitleCount');
+      stc.textContent = st ? st + ' / 60 caractères' : 'Vide : le titre de l’article (' + $('#edTitle').value.trim().length + ' caractères) sera utilisé';
+      stc.classList.toggle('is-over', st > 60 || (!st && $('#edTitle').value.trim().length > 60));
+      var m = $('#edMeta').value; $('#serpDesc').textContent = m.length > 160 ? m.slice(0, 157) + '…' : (m || 'Rédigez la description : elle apparaît sous le titre dans Google.');
+      var c = $('#edMeta').value.trim().length, cnt = $('#edMetaCount'); cnt.textContent = c + ' / 160 caractères — recommandé : 120 à 160'; cnt.classList.toggle('is-over', c > 160 || (c > 0 && c < 120));
     }
     function publishLabel() {
       var st = $('#edStatus').value, future = new Date($('#edDate').value) > new Date();
@@ -1456,7 +1501,7 @@
       if (pv && !pv.hidden) { collect(); pv.innerHTML = previewHtml(a); }
     }
     form.addEventListener('input', function (e) {
-      if (e.target.id === 'edSlug') slugTouched = true;
+      if (e.target.id === 'edSlug') { slugTouched = true; slugEdited = true; }
       if (e.target.id !== 'edTagIn') markDirty();
       if (e.target.id === 'edBody') stats();
       serp(); publishLabel(); flashPrev(); livePrev();
@@ -1471,8 +1516,11 @@
       a.body = richBlocks($('#edBody'));
       a.rub = $('#edRub').value; a.region = $('#edReg').value || null; a.country = $('#edCountry').value.trim(); a.author = $('#edAuthor').value;
       a.une = $('#edUne').checked; a.caption = $('#edCaption').value.trim(); a.img = a.caption || a.img;
-      a.slug = slugify($('#edSlug').value || a.title); a.meta = $('#edMeta').value.trim();
-      a.read = Math.max(1, Math.round(wordCount(a.body.join(' ')) / 220));
+      // l'adresse d'un article existant ne change que si elle a été modifiée à la main (redirection 301 côté serveur)
+      if (isNew || slugEdited) a.slug = articleSlug($('#edSlug').value || $('#edSeoTitle').value || a.title);
+      a.renameSlug = !isNew && slugEdited && a.slug !== a.id;
+      a.meta = $('#edMeta').value.trim(); a.seoTitle = $('#edSeoTitle').value.trim();
+      a.read = Math.max(1, Math.round(wordCount(bodyText(a.body.join(' '))) / 230));
       var dateInput = $('#edDate').value, d = new Date(dateInput);
       if (!isNaN(d) && (!a.date || toLocalInput(a.date) !== dateInput)) a.date = d.toISOString();
       if (a.rub === 'portraits') { a.person = { name: $('#pName').value.trim(), role: $('#pRole').value.trim(), city: $('#pCity').value.trim(), field: $('#pField').value.trim(), since: $('#pSince').value.trim(), initials: initials($('#pName').value) }; }
@@ -1483,6 +1531,9 @@
       ok = setErr(form, 'edDate', Number.isFinite(Date.parse($('#edDate').value)) ? '' : 'Choisissez une date et une heure valides.') && ok;
       ok = setErr(form, 'edChapo', a.chapo.length >= 20 ? '' : 'Ajoutez un chapô d’au moins 20 caractères.') && ok;
       ok = setErr(form, 'edBody', a.body.length ? '' : 'Le texte de l’article est vide.') && ok;
+      ok = setErr(form, 'edSeoTitle', a.seoTitle.length <= 60 ? '' : 'Le titre pour les moteurs de recherche ne doit pas dépasser 60 caractères.') && ok;
+      // meta obligatoire à la mise en ligne ; un article déjà publié dont la meta ne change pas n'est pas bloqué
+      if (isNew || !isPublicStatus(src.status) || a.meta !== (src.meta || '')) ok = setErr(form, 'edMeta', metaError(a.meta, a.title)) && ok;
       if (a.rub === 'portraits') ok = setErr(form, 'pName', a.person.name ? '' : 'Indiquez le nom de la personne.') && ok;
       return ok;
     }
@@ -2335,7 +2386,7 @@
           return '<tr><td><div class="d-flex align-items-center gap-3"><span class="ad-avatar ad-avatar--sm" aria-hidden="true">' + initials(u.name) + '</span><div class="ad-title-cell" style="min-width:180px">' + (isAdmin ? '<label class="visually-hidden" for="name' + u.id + '">Nom de ' + esc(u.name) + '</label><input class="ad-input" id="name' + u.id + '" data-uname="' + u.id + '" value="' + esc(u.name) + '" style="max-width:240px">' + (me ? ' <span class="ad-muted fw-normal">(vous)</span>' : '') : '<strong>' + esc(u.name) + (me ? ' <span class="ad-muted fw-normal">(vous)</span>' : '') + '</strong>') + (isAdmin ? '<label class="visually-hidden" for="mail' + u.id + '">E-mail de ' + esc(u.name) + '</label><input class="ad-input" id="mail' + u.id + '" type="email" data-umail="' + u.id + '" value="' + esc(u.email) + '" style="max-width:240px;margin-top:.35rem">' : '<small>' + esc(u.email) + '</small>') + '</div></div></td>' +
             '<td><label class="visually-hidden" for="role' + u.id + '">Rôle de ' + esc(u.name) + '</label><select class="ad-select" style="min-width:170px" id="role' + u.id + '" data-role="' + u.id + '"' + (me || !isAdmin ? ' disabled' : '') + '>' + options(Object.keys(ROLES).map(function (k) { return { value: k, label: ROLES[k] }; }), u.role) + '</select></td>' +
             '<td class="tnum">' + n + '</td><td class="tnum">' + (nj || '—') + '</td><td class="tnum">' + stats.logins + '</td><td class="ad-muted">' + (u.last ? rel(u.last) : 'Jamais connecté') + '</td><td><span class="ad-status ad-status--' + (u.status === 'invite' ? 'invite' : 'active') + '">' + (u.status === 'invite' ? 'Invitation envoyée' : u.status === 'suspendu' ? 'Suspendu' : 'Actif') + '</span></td>' +
-            '<td class="actions"><div class="d-flex gap-1 justify-content-end">' + (!isAdmin ? '' : (u.status === 'invite' ? '<button type="button" class="ad-iconbtn ad-iconbtn--sm" data-rmi="' + u.id + '" title="Renvoyer l’invitation" aria-label="Renvoyer l’invitation à ' + esc(u.name) + '"><i class="bi bi-envelope-paper" aria-hidden="true"></i></button>' : '') + (me ? '' : '<button type="button" class="ad-iconbtn ad-iconbtn--sm ad-iconbtn--danger" data-rmu="' + u.id + '" title="Suspendre l’accès" aria-label="Suspendre l’accès de ' + esc(u.name) + '"><i class="bi bi-person-dash" aria-hidden="true"></i></button><button type="button" class="ad-iconbtn ad-iconbtn--sm ad-iconbtn--danger" data-rmd="' + u.id + '" title="Supprimer le compte" aria-label="Supprimer le compte de ' + esc(u.name) + '"><i class="bi bi-trash3" aria-hidden="true"></i></button>')) + '</div></td></tr>';
+            '<td class="actions"><div class="d-flex gap-1 justify-content-end">' + (!isAdmin ? '' : '<button type="button" class="ad-iconbtn ad-iconbtn--sm" data-rmp="' + u.id + '" title="Profil public" aria-label="Profil public de ' + esc(u.name) + '"><i class="bi bi-person-vcard" aria-hidden="true"></i></button>') + (!isAdmin ? '' : (u.status === 'invite' ? '<button type="button" class="ad-iconbtn ad-iconbtn--sm" data-rmi="' + u.id + '" title="Renvoyer l’invitation" aria-label="Renvoyer l’invitation à ' + esc(u.name) + '"><i class="bi bi-envelope-paper" aria-hidden="true"></i></button>' : '') + (me ? '' : '<button type="button" class="ad-iconbtn ad-iconbtn--sm ad-iconbtn--danger" data-rmu="' + u.id + '" title="Suspendre l’accès" aria-label="Suspendre l’accès de ' + esc(u.name) + '"><i class="bi bi-person-dash" aria-hidden="true"></i></button><button type="button" class="ad-iconbtn ad-iconbtn--sm ad-iconbtn--danger" data-rmd="' + u.id + '" title="Supprimer le compte" aria-label="Supprimer le compte de ' + esc(u.name) + '"><i class="bi bi-trash3" aria-hidden="true"></i></button>')) + '</div></td></tr>';
         }).join('') + '</tbody>';
     }
     v.addEventListener('change', function (e) {
@@ -2353,6 +2404,8 @@
       }
     });
     v.addEventListener('click', function (e) {
+      var pb = e.target.closest('[data-rmp]');
+      if (pb) { profileForm(S.users.filter(function (x) { return x.id === pb.getAttribute('data-rmp'); })[0]); return; }
       var b = e.target.closest('[data-rmu],[data-rmd],[data-rmi]'); if (!b) return;
       var u = S.users.filter(function (x) { return x.id === b.getAttribute('data-rmu') || x.id === b.getAttribute('data-rmd') || x.id === b.getAttribute('data-rmi'); })[0];
       if (b.hasAttribute('data-rmi')) {
@@ -2363,6 +2416,30 @@
       }
       confirmBox('Suspendre l’accès de ' + u.name + ' ?', 'Le compte, son historique et ses articles seront conservés.', 'Suspendre l’accès', function () { u.status = 'suspendu'; log('a suspendu l’accès de ' + u.name); save(); draw(); toast('Suspension en attente de confirmation serveur'); });
     });
+    // Profil public de l'auteur (page /auteur/{slug}) : biographie, spécialités, photo
+    function profileForm(u) {
+      var photo = u.photo || '';
+      openDrawer('Profil public — ' + u.name,
+        '<p class="ad-hint">Affiché sur la page auteur liée à la signature de ses articles (audit SEO : identité et expertise des journalistes).</p>' +
+        field('pfBio', 'Biographie', '<textarea class="ad-textarea" id="pfBio" rows="5" maxlength="1500">' + esc(u.bio || '') + '</textarea>', 'Parcours, rubriques suivies, langues… 2 à 4 phrases.') +
+        field('pfSpec', 'Spécialités', '<input class="ad-input" id="pfSpec" maxlength="255" value="' + esc(u.specialties || '') + '">', 'Séparées par des virgules, par exemple : Économie, Afrique de l’Ouest, Énergie') +
+        '<div class="ad-field"><span class="ad-label">Photo</span><div class="d-flex align-items-center gap-3"><span id="pfPhoto">' + (photo ? '<img src="' + esc(photo) + '" alt="" width="64" height="64" style="border-radius:50%;object-fit:cover">' : '<span class="ad-muted">Aucune photo</span>') + '</span><button type="button" class="ad-btn ad-btn--outline ad-btn--sm" id="pfPick">Choisir dans la médiathèque</button><button type="button" class="ad-btn ad-btn--ghost ad-btn--sm" id="pfClear">Retirer</button></div></div>' +
+        '<button type="button" class="ad-btn ad-btn--primary w-100" id="pfOk">Enregistrer le profil</button>',
+        function (b, close) {
+          function show() { $('#pfPhoto', b).innerHTML = photo ? '<img src="' + esc(photo) + '" alt="" width="64" height="64" style="border-radius:50%;object-fit:cover">' : '<span class="ad-muted">Aucune photo</span>'; }
+          $('#pfPick', b).addEventListener('click', function () {
+            pickMedia(function (m) {
+              if (/^data:/.test(m.data || '')) { toast('Enregistrez d’abord cette photo dans la médiathèque, puis choisissez-la à nouveau.', 'error'); return; }
+              photo = m.data || ''; show();
+            });
+          });
+          $('#pfClear', b).addEventListener('click', function () { photo = ''; show(); });
+          $('#pfOk', b).addEventListener('click', function () {
+            u.bio = $('#pfBio', b).value.trim(); u.specialties = $('#pfSpec', b).value.trim(); u.photo = photo;
+            log('a mis à jour le profil public de ' + u.name); save(); close(); toast('Profil de ' + u.name + ' en attente de confirmation serveur');
+          });
+        });
+    }
     $('#tmInvite').addEventListener('click', function () {
       if (ME.role !== 'admin') { toast('Seul un administrateur peut inviter un membre', 'error'); return; }
       openDrawer('Inviter un membre', field('ivN', 'Nom', '<input class="ad-input" id="ivN">') + field('ivE', 'Adresse e-mail', '<input class="ad-input" type="email" id="ivE">') + field('ivR', 'Rôle', '<select class="ad-select" id="ivR">' + options(Object.keys(ROLES).map(function (k) { return { value: k, label: ROLES[k] }; }), 'journaliste') + '</select>') + '<button type="button" class="ad-btn ad-btn--primary w-100" id="ivOk">Envoyer l’invitation</button>', function (b, close) {

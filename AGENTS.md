@@ -45,6 +45,15 @@ Compte admin de démo (local uniquement, le seeder est refusé en production) : 
 
 Metas par page rendues côté serveur + SSR complet, JSON-LD (NewsArticle, BreadcrumbList, NewsMediaOrganization), canonical, OG/Twitter, sitemap.xml, rss.xml, robots.txt.
 
+## Audit SEO 12/2026 (voir `docs/audit-seo-2026-12.md`)
+
+- HTML public anonyme cacheable par le CDN (`PublicPageCache`, 2 min + 10 min de revalidation) et **sans cookie**. Ne rien rendre de propre au visiteur dans une page publique : ce qui dépend du visiteur passe par un appel après affichage, sans session (`/article/{slug}/vue`, `/debat/{id}/mon-vote`, `/ad-event`, `/flash-event`, `/site-assets`). Les formulaires appellent `ensureCsrf()` (resources/js/utils.js) avant l’envoi.
+- CSP publique sans `'unsafe-inline'` pour les scripts : tout script en ligne passe par `App\Support\InlineScripts` (empreinte SHA-256 ajoutée automatiquement). Pas de nonce : il serait figé dans les pages en cache.
+- Règles éditoriales centralisées dans `App\Support\ArticleSeo` (titre de page, meta, slug, temps de lecture, auteurs) ; `admin.js` reprend les mêmes règles (`articleSlug`, `metaError`).
+- `content_updated_at` = dernière modification éditoriale (lastmod, `dateModified`, « Mis à jour le ») ; ne jamais l’alimenter depuis un traitement technique. `updated_at` reste le contrôle de version de l’admin.
+- Images : `App\Support\ImageVariants` écrit sous `storage/app/public/medias/variants/` (noms à empreinte, servis en `immutable`) et renseigne `articles.image_meta`.
+- Listes paginées en vraies URL (`?page=N`, 20 articles) ; les filtres (`?region=`, `?rub=`) sont `noindex, follow` avec canonical vers la liste.
+
 ## Vérifications et sécurité des données
 
 - `php artisan test` utilise SQLite `:memory:` via `phpunit.xml`, indépendamment de la base MySQL locale.

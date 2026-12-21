@@ -15,8 +15,11 @@ use App\Models\Subscriber;
 use App\Models\User;
 use App\Models\UserEvent;
 use App\Support\ArticleHtml;
+use App\Support\ArticleSeo;
+use App\Support\CloudflarePurge;
 use App\Support\EditorialStats;
 use App\Support\GoogleAnalytics;
+use App\Support\ImageVariants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +30,9 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class AdminStateController extends Controller
 {
+    /** Articles dont les variantes d'image et le cache CDN sont à mettre à jour après la transaction. */
+    private array $touchedArticles = [];
+
     private const BLOB_KEYS = ['flash', 'medias', 'ads', 'campaigns', 'slots', 'settings', 'log', 'history'];
 
     public function app(Request $request)
@@ -82,7 +88,7 @@ class AdminStateController extends Controller
         $rows = $rows
             ->get(['id', 'slug', 'rubrique_slug', 'region_slug', 'country', 'ph', 'img',
                 'image_path', 'views', 'title', 'chapo', 'author_name', 'published_at',
-                'updated_at', 'read_time', 'tags', 'status', 'meta_desc', 'is_une',
+                'updated_at', 'read_time', 'tags', 'status', 'meta_desc', 'seo_title', 'is_une',
                 'person', 'icon', 'media_id', 'user_id']);
 
         return response()->json($rows->map(fn ($a) => $this->articleItem($a))->all());
@@ -110,6 +116,7 @@ class AdminStateController extends Controller
             'tags' => $a->tags ?? [],
             'status' => $a->status,
             'meta' => $a->meta_desc,
+            'seoTitle' => $a->seo_title,
             'une' => (bool) $a->is_une,
             'person' => $a->person,
             'icon' => $a->icon,
@@ -133,6 +140,10 @@ class AdminStateController extends Controller
                 'role' => $u->role ?? 'journaliste',
                 'status' => $u->status ?? 'actif',
                 'last' => optional($u->last_login_at)->toIso8601String(),
+                // profil public (page /auteur/{slug})
+                'bio' => $u->bio ?? '',
+                'specialties' => $u->specialties ?? '',
+                'photo' => $u->photo_path ? asset('storage/'.$u->photo_path) : '',
             ])->values()->all(),
             'sessions' => UserEvent::with('user:id,name,email')
                 ->latest('created_at')->limit(300)->get()
@@ -153,7 +164,7 @@ class AdminStateController extends Controller
             'articles' => $this->visibleArticles()->orderByDesc('published_at')->limit(1500)
                 ->get(['id', 'slug', 'rubrique_slug', 'region_slug', 'country', 'ph', 'img',
                     'image_path', 'views', 'title', 'chapo', 'author_name', 'published_at',
-                    'updated_at', 'read_time', 'tags', 'status', 'meta_desc', 'is_une',
+                    'updated_at', 'read_time', 'tags', 'status', 'meta_desc', 'seo_title', 'is_une',
                     'person', 'icon', 'media_id', 'user_id'])
                 ->map(fn ($a) => $this->articleItem($a))->values()->all(),
             'agenda' => Event::all()->map(fn ($e) => [
@@ -425,6 +436,8 @@ class AdminStateController extends Controller
             'articles.*.date' => 'nullable|date', 'articles.*.body' => 'sometimes|array',
             'articles.*.body.*' => 'string', 'articles.*.rub' => 'required|exists:rubriques,slug',
             'articles.*.region' => 'nullable|exists:regions,slug', 'revisions' => 'present|array',
+            'articles.*.seoTitle' => 'nullable|string|max:'.ArticleSeo::TITLE_MAX, 'articles.*.meta' => 'nullable|string|max:300',
+            'articles.*.slug' => 'nullable|string|max:255', 'articles.*.renameSlug' => 'sometimes|boolean',
             'users.*.id' => 'required|string', 'users.*.name' => 'required|string|max:255',
             'users.*.email' => 'required|email|max:255', 'users.*.role' => 'required|in:admin,chef,journaliste,contributeur',
             'users.*.status' => 'required|in:actif,invite,suspendu',
@@ -508,11 +521,34 @@ class AdminStateController extends Controller
             return response()->json(['ok' => false, 'error' => 'Sauvegarde annulée. Consultez le journal serveur.'], 500);
         }
         $this->sendInvitations();
+        $this->afterArticlesSaved();
         $state = $this->state(remote: false);
 
         return response()->json(['ok' => true, 'articles' => $saved, 'revisions' => $state['revisions'],
             'resources' => array_intersect_key($state, array_diff_key($s, ['articles' => true, 'revisions' => true, 'protocol' => true])),
             'log' => $state['log'], 'teamStats' => $state['teamStats'], 'publishedToday' => $state['publishedToday'], 'topMine' => $state['topMine'], 'publicationStats' => $state['publicationStats'], 'dashboardStats' => $state['dashboardStats'], 'warnings' => $this->warnings]);
+    }
+
+    /** Hors transaction : variantes d'image (WebP, og:image) et purge du cache CDN. */
+    private function afterArticlesSaved(): void
+    {
+        foreach ($this->touchedArticles as $id => $info) {
+            $article = Article::with(['rubrique', 'region'])->find($id);
+            if (! $article) {
+                continue;
+            }
+            if ($article->image_path && (($article->image_meta['v'] ?? null) !== ImageVariants::VERSION || $info['imageChanged'])) {
+                try {
+                    ImageVariants::refresh($article);
+                } catch (\Throwable $e) {
+                    report($e); // l'article reste publié avec l'image d'origine
+                }
+            }
+            if ($info['public']) {
+                CloudflarePurge::article($article, $info['oldSlug']);
+            }
+        }
+        $this->touchedArticles = [];
     }
 
     private function audit(string $action): void
@@ -622,6 +658,20 @@ class AdminStateController extends Controller
                 $a['date'] = $scheduledAt->toIso8601String();
             }
             $oldStatus = $existing?->status;
+            $publishing = in_array($a['status'], ['publie', 'programme'], true);
+            $wasPublic = in_array($oldStatus, ['publie', 'programme'], true);
+            // meta description obligatoire à la mise en ligne (120–160 car., distincte du titre) ;
+            // une simple mise à jour d'un ancien article déjà en ligne n'est pas bloquée si la meta ne change pas
+            if ($publishing && (! $wasPublic || trim((string) ($a['meta'] ?? '')) !== trim((string) $existing?->meta_desc))
+                && ($error = ArticleSeo::metaError($a['meta'] ?? null, $a['title'] ?? ''))) {
+                abort(422, '« '.($a['title'] ?? 'Article').' » : '.$error);
+            }
+            // image principale : 1 200 px de large au minimum pour les grands aperçus (Google Discover)
+            if ($publishing && $media && isset($media['path']) && ($a['mediaId'] ?? null) !== $existing?->media_id) {
+                $dims = ImageVariants::dimensions($media['path']);
+                abort_if($dims && $dims['w'] < 1200, 422, '« '.($a['title'] ?? 'Article').' » : l’image principale fait '.$dims['w']
+                    .' px de large. Choisissez une image d’au moins 1 200 px pour la publication.');
+            }
             $authors = $editor ? User::where('name', $a['author'] ?? '')->get(['id']) : collect();
             $owner = $editor ? ($authors->count() === 1 ? $authors->first()->id : null) : auth()->id();
             $article = $existing ?? new Article(['slug' => $slug, 'user_id' => $owner]);
@@ -650,7 +700,8 @@ class AdminStateController extends Controller
                 'views' => $article->views ?? 0,
                 'is_une' => ! empty($a['une']),
                 'status' => $a['status'] ?? 'brouillon',
-                'meta_desc' => $a['meta'] ?? null,
+                'meta_desc' => ($a['meta'] ?? '') !== '' ? trim($a['meta']) : null,
+                'seo_title' => ($a['seoTitle'] ?? '') !== '' ? trim($a['seoTitle']) : null,
             ]);
             if (array_key_exists('body', $a)) {
                 $article->body = collect($a['body'])->map(function ($b) use ($mediaMap, $mediaSources) {
@@ -664,6 +715,11 @@ class AdminStateController extends Controller
                     return $b;
                 })->all();
             }
+            // temps de lecture calculé sur le texte seul (mots ÷ 230), jamais sur le HTML ou les images encodées
+            if (array_key_exists('body', $a) || ! $existing) {
+                $article->read_time = ArticleSeo::readTime($article->body);
+            }
+            $oldImage = $article->image_path;
             if (($a['removeCover'] ?? false) === true) {
                 $article->image_path = null;
                 $article->media_id = null;
@@ -675,12 +731,53 @@ class AdminStateController extends Controller
             if ($existing && $article->updated_at->lte($existing->getOriginal('updated_at'))) {
                 $article->updated_at = Carbon::parse($existing->getOriginal('updated_at'))->addSecond();
             }
+            // date de modification éditoriale (lastmod, dateModified) : seulement si le contenu change
+            if (! $existing || ! $article->content_updated_at) {
+                $article->content_updated_at = $article->published_at ?? now();
+            } elseif ($article->isDirty(['title', 'seo_title', 'chapo', 'body', 'meta_desc', 'image_path'])) {
+                $article->content_updated_at = now()->startOfSecond();
+            }
+            if ($article->published_at && $article->content_updated_at->lt($article->published_at)) {
+                $article->content_updated_at = $article->published_at;
+            }
+            $oldSlug = null;
+            if ($existing && ($a['renameSlug'] ?? false) === true) {
+                $oldSlug = $this->renameSlug($article, (string) ($a['slug'] ?? ''));
+            }
+            $imageChanged = $article->image_path !== $oldImage || $article->isDirty('image_path');
             $article->save();
+            $this->touchedArticles[$article->id] = ['imageChanged' => $imageChanged || ! $existing,
+                'public' => $publishing || $wasPublic, 'oldSlug' => $oldSlug];
             $this->audit('Article « '.$article->title.' » — '.($oldStatus ?? 'nouveau').' → '.$article->status.' — sauvegarde confirmée');
-            $saved[] = ['id' => $slug, 'updated' => $article->updated_at->toIso8601String()];
+            $saved[] = array_filter(['id' => $slug, 'updated' => $article->updated_at->toIso8601String(),
+                'slug' => $article->slug !== $slug ? $article->slug : null, 'read' => $article->read_time]);
         }
 
         return $saved;
+    }
+
+    /**
+     * Modifie l'adresse d'un article déjà enregistré et crée la redirection 301 depuis l'ancienne.
+     * Renvoie l'ancien slug, ou null si rien ne change.
+     */
+    private function renameSlug(Article $article, string $requested): ?string
+    {
+        $old = $article->getOriginal('slug');
+        $new = ArticleSeo::slug($requested);
+        if ($new === $old || $new === '') {
+            return null;
+        }
+        abort_unless(preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $new), 422, 'Adresse de page invalide.');
+        abort_if(Article::where('slug', $new)->whereKeyNot($article->id)->exists(), 422,
+            'L’adresse « '.$new.' » est déjà utilisée par un autre article.');
+        // l'ancienne adresse redirige vers la nouvelle ; les redirections plus anciennes sont raccourcies
+        DB::table('slug_redirects')->where('old_slug', $new)->delete();
+        DB::table('slug_redirects')->where('new_slug', $old)->update(['new_slug' => $new, 'updated_at' => now()]);
+        DB::table('slug_redirects')->updateOrInsert(['old_slug' => $old], ['new_slug' => $new, 'updated_at' => now(), 'created_at' => now()]);
+        $article->slug = $new;
+        $this->audit('Adresse modifiée : '.$old.' → '.$new.' (redirection 301 créée)');
+
+        return $old;
     }
 
     private function mergeFlash(array $items, ?string $loadedAt): array
@@ -867,6 +964,17 @@ class AdminStateController extends Controller
                 'role' => $u['role'] ?? 'journaliste',
                 'status' => $u['status'] ?? 'actif',
             ];
+            // profil public de l'auteur : biographie, spécialités, photo de la médiathèque
+            if (array_key_exists('bio', $u)) {
+                $data['bio'] = mb_substr(trim(strip_tags((string) $u['bio'])), 0, 1500) ?: null;
+            }
+            if (array_key_exists('specialties', $u)) {
+                $data['specialties'] = mb_substr(trim(strip_tags((string) $u['specialties'])), 0, 255) ?: null;
+            }
+            if (array_key_exists('photo', $u)) {
+                $path = parse_url((string) $u['photo'], PHP_URL_PATH) ?: '';
+                $data['photo_path'] = str_starts_with($path, '/storage/') && ! str_contains($path, '..') ? substr($path, 9) : null;
+            }
             if (preg_match('/^u(\d+)$/', $u['id'] ?? '', $m) && ($row = User::find($m[1]))) {
                 abort_if($row->id === $me?->id && ($data['role'] !== $row->role || $data['status'] !== 'actif'), 422,
                     'Vous ne pouvez pas retirer votre propre accès administrateur.');

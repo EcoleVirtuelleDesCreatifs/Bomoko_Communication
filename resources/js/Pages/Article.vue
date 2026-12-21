@@ -7,7 +7,7 @@ import ArticleCard from '../Components/ArticleCard.vue';
 import ChapterHead from '../Components/ChapterHead.vue';
 import Crumbs from '../Components/Crumbs.vue';
 import Newsletter from '../Components/Newsletter.vue';
-import { asset, fmtLongDate, fr, initials, inline, kicker, rel, store, toast } from '../utils';
+import { asset, ensureCsrf, fmtLongDate, fmtLongDateTime, fr, initials, inline, kicker, rel, store, toast } from '../utils';
 
 const props = defineProps({
     article: { type: Object, required: true },
@@ -103,6 +103,9 @@ function shareNative() {
 }
 
 onMounted(() => {
+    // lecture comptée après affichage : la page elle-même peut être servie depuis le cache
+    fetch('/article/' + encodeURIComponent(a.id) + '/vue', { method: 'POST', keepalive: true, credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(() => {});
     canShareNative.value = !!navigator.share;
     size.value = normalizeReadingSize(store('aq-size'));
     applySize();
@@ -118,7 +121,8 @@ onBeforeUnmount(() => {
 const page = usePage();
 const cform = useForm({ author: '', email: '', text: '', website: '' });
 const flashMsg = computed(() => page.props.flash?.success);
-function sendComment() {
+async function sendComment() {
+    await ensureCsrf();
     cform.post('/article/' + a.id + '/commentaire', {
         preserveScroll: true,
         onSuccess: () => cform.reset('text'),
@@ -128,16 +132,17 @@ function sendComment() {
 
 <template>
   <div class="aq-progress" ref="bar" aria-hidden="true"></div>
-  <article class="aq-article" itemscope itemtype="https://schema.org/NewsArticle"><div class="container-xl">
+  <article class="aq-article"><div class="container-xl">
     <Crumbs :items="crumb" />
     <div class="row g-5"><div class="col-lg-8">
       <Link class="aq-tag" :href="urlRub(a.rub)">{{ a.rub_label }}</Link>
-      <h1 class="aq-article__title" itemprop="headline">{{ fr(a.title) }}</h1>
-      <p class="aq-article__chapo" itemprop="description">{{ fr(a.chapo) }}</p>
+      <h1 class="aq-article__title">{{ fr(a.title) }}</h1>
+      <p class="aq-article__chapo">{{ fr(a.chapo) }}</p>
       <div class="aq-article__bar">
         <div class="aq-byline"><span class="aq-avatar" aria-hidden="true">{{ initials(a.author) }}</span>
-          <div><strong itemprop="author">Par {{ a.author }}</strong>
-          <time :datetime="a.date" itemprop="datePublished">{{ fmtLongDate(a.date) }}</time>, {{ a.read }} min de lecture</div></div>
+          <div><strong>Par <a class="aq-byline__author" :href="a.author_url" rel="author">{{ a.author }}</a></strong>
+          <time :datetime="a.date">{{ fmtLongDate(a.date) }}</time>, {{ a.read }} min de lecture
+          <span v-if="a.modified" class="aq-byline__updated">· Mis à jour le <time :datetime="a.modified">{{ fmtLongDateTime(a.modified) }}</time></span></div></div>
         <div class="aq-tools">
           <button class="aq-icon" type="button" aria-label="Réduire la taille du texte" :disabled="size <= -2" @click="bumpSize(-1)"><span class="aq-tools__size">A-</span></button>
           <button class="aq-icon" type="button" aria-label="Agrandir la taille du texte" :disabled="size >= 3" @click="bumpSize(1)"><span class="aq-tools__size">A+</span></button>
@@ -162,7 +167,7 @@ function sendComment() {
       <figure class="aq-figure"><div class="aq-media aq-media--cut"><AqMedia :a="a" :alt="true" :priority="true" sizes="(min-width: 992px) 760px, 100vw" /></div>
         <figcaption>{{ fr(a.img) }}<template v-if="!a.src">. Photo de démonstration.</template></figcaption></figure>
 
-      <div class="aq-prose" itemprop="articleBody" ref="prose">
+      <div class="aq-prose" ref="prose">
         <template v-for="(b, i) in blocks" :key="i">
           <h2 v-if="b.t === 'h2'" v-html="inline(b.x)"></h2>
           <blockquote v-else-if="b.t === 'quote'" v-html="inline(b.x)"></blockquote>
@@ -178,10 +183,10 @@ function sendComment() {
       <div class="aq-tags" aria-label="Mots-clés"><Link v-for="t in a.tags" :key="t" :href="'/recherche?q=' + encodeURIComponent(t)">{{ t }}</Link></div>
 
       <div class="aq-author"><span class="aq-avatar" aria-hidden="true">{{ initials(a.author) }}</span>
-        <p><strong>{{ a.author }}</strong><br>{{ a.rub === 'opinion' ? 'Les tribunes publiées n’engagent que leurs auteurs.' : 'Journaliste à la rédaction d’Afriquinfos.' }}</p></div>
+        <p><strong><a :href="a.author_url" rel="author">{{ a.author }}</a></strong><br>{{ a.rub === 'opinion' ? 'Les tribunes publiées n’engagent que leurs auteurs.' : 'Journaliste à la rédaction d’Afriquinfos.' }}</p></div>
 
       <section class="aq-comments" aria-labelledby="hComments">
-        <h2 id="hComments">Commentaires <small v-if="comments.length">({{ comments.length }})</small></h2>
+        <p class="aq-comments__title" id="hComments" role="heading" aria-level="2">Commentaires <small v-if="comments.length">({{ comments.length }})</small></p>
         <div v-if="flashMsg" class="aq-success" role="status">{{ flashMsg }}</div>
         <ol class="aq-comments__list" v-if="comments.length">
           <li v-for="(c, i) in comments" :key="i" class="aq-comment">
@@ -217,13 +222,13 @@ function sendComment() {
       </nav>
     </div>
     <aside class="col-lg-4"><div class="aq-sticky">
-      <div class="aq-ra"><h2 class="aq-ra__title"><span class="aq-ra__slash" aria-hidden="true"></span>À lire aussi</h2>
+      <div class="aq-ra"><p class="aq-ra__title" role="heading" aria-level="2"><span class="aq-ra__slash" aria-hidden="true"></span>À lire aussi</p>
         <ol class="aq-ra__list"><li v-for="(x, i) in related" :key="x.id" class="aq-ra__item">
-          <Link class="aq-ra__link" :href="x.url"><span class="aq-ra__thumb" aria-hidden="true"><AqMedia :a="x" /><span class="aq-ra__num">{{ String(i + 1).padStart(2, '0') }}</span></span>
+          <Link class="aq-ra__link" :href="x.url"><span class="aq-ra__thumb" aria-hidden="true"><AqMedia :a="x" sizes="120px" /><span class="aq-ra__num">{{ String(i + 1).padStart(2, '0') }}</span></span>
           <span class="aq-ra__body"><span class="aq-ra__kind">{{ fr(kicker(x)) }}</span><span class="aq-ra__headline">{{ fr(x.title) }}</span></span></Link>
         </li></ol>
       </div>
-      <div class="aq-side-box"><h2>Les plus lus</h2>
+      <div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Les plus lus</p>
         <ol class="aq-top5"><li v-for="x in top" :key="x.id"><Link :href="x.url"><span>{{ fr(x.title) }}</span></Link></li></ol>
       </div>
       <AqAd slot="pave" variant="pave" />

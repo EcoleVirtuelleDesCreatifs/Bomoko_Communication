@@ -1,5 +1,13 @@
+# Fichier de la maquette statique : il doit rester identique à /robots.txt servi par Laravel
+# (SeoController::robots). Si le serveur le sert à la place de la route, il masque celle-ci.
 User-agent: *
-Disallow: /admin/
-Disallow: /recherche.html
+Allow: /
+Disallow: /admin
+Disallow: /recherche
+Disallow: /*?sujet=
+Disallow: /*?_=
+Disallow: /admin/api
+Disallow: /session/
+Disallow: /debat/
 
 Sitemap: https://afriquinfos.com/sitemap.xml
