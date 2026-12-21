@@ -113,3 +113,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::get('/{rubrique}/{slug}', [FrontController::class, 'legacyArticle'])
     ->where(['rubrique' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])
     ->name('article.legacy');
+
+// Toute autre adresse : page introuvable dans la mise en page du site (statut 404)
+Route::fallback([FrontController::class, 'notFound']);

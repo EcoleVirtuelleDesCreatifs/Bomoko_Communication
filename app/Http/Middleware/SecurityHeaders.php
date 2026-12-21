@@ -35,12 +35,13 @@ class SecurityHeaders
         $scripts = $admin ? ["'unsafe-inline'", 'https://cdn.jsdelivr.net'] : InlineScripts::hashes();
         $response->headers->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",
-            'script-src '.implode(' ', ["'self'", ...$scripts, 'https://www.googletagmanager.com']),
+            // static.cloudflareinsights.com : Cloudflare Web Analytics (injecté par Cloudflare)
+            'script-src '.implode(' ', ["'self'", ...$scripts, 'https://www.googletagmanager.com', 'https://static.cloudflareinsights.com']),
             // attributs style générés par Vue (:style) : 'unsafe-inline' reste nécessaire pour les styles
             "style-src 'self' 'unsafe-inline'".($admin ? ' https://fonts.googleapis.com https://cdn.jsdelivr.net' : ''),
             "font-src 'self'".($admin ? ' https://fonts.gstatic.com https://cdn.jsdelivr.net' : ''),
             "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
-            "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+            "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com",
             "object-src 'none'",
             "frame-ancestors 'self'",
             "form-action 'self'",

@@ -98,8 +98,23 @@ const consent = ref(store('aq-consent'));
 function setConsent(v) {
     consent.value = v;
     store('aq-consent', v);
-    document.cookie = 'aq_consent=' + v + ';max-age=' + 60 * 60 * 24 * 180 + ';path=/;samesite=lax';
+    document.cookie = 'aq_consent=' + v + ';max-age=' + 60 * 60 * 24 * 180 + ';path=/;samesite=lax' + (location.protocol === 'https:' ? ';secure' : '');
+    if (v === 'all') {
+        // mesure d'audience seulement après acceptation : chargement de gtag.js et page vue courante
+        window.aqLoadGA?.();
+        window.gtag?.('event', 'page_view', { send_to: window.AQ_GA_ID, page_title: document.title, page_location: location.href });
+    } else {
+        // refus (ou retrait) : plus d'envoi, cookies _ga supprimés
+        window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
+        document.cookie.split(';').map((c) => c.trim().split('=')[0]).filter((n) => /^_ga/.test(n)).forEach((n) => {
+            const host = location.hostname.replace(/^www\./, '');
+            document.cookie = n + '=;max-age=0;path=/';
+            document.cookie = n + '=;max-age=0;path=/;domain=.' + host;
+        });
+    }
 }
+// « Gérer mes cookies » (pied de page) : rouvre le bandeau pour revenir sur son choix
+function reopenConsent() { consent.value = null; }
 
 onUnmounted(() => { window.removeEventListener('scroll', onScroll); revealObs?.disconnect(); });
 </script>
@@ -175,7 +190,7 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); revealObs?.d
       <nav class="col-6 col-md-3" aria-label="Les Afriques"><p class="aq-footer__title" role="heading" aria-level="2">Les Afriques</p><Link v-for="g in nav?.regions || []" :key="g.slug" :href="urlRegion(g.slug)">{{ g.label }}</Link></nav>
       <nav class="col-6 col-md-3" aria-label="Afriquinfos"><p class="aq-footer__title" role="heading" aria-level="2">Afriquinfos</p><Link href="/portraits">Portraits</Link><Link href="/agendas">Agendas</Link><Link href="/contact">Contact</Link><a href="/rss.xml">Flux RSS</a></nav>
       <nav class="col-6 col-md-3" aria-label="Annonceurs"><p class="aq-footer__title" role="heading" aria-level="2">Annonceurs</p><Link href="/contact?sujet=publicite">Kit média</Link><Link href="/contact?sujet=publicite">Publicité</Link><Link href="/contact?sujet=publicite">Contenus de marque</Link></nav>
-    </div><div class="aq-footer__bottom"><span>© {{ year }} Afriquinfos. Tous droits réservés.</span><span><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/cookies">Cookies</Link></span></div></div>
+    </div><div class="aq-footer__bottom"><span>© {{ year }} Afriquinfos. Tous droits réservés.</span><span><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/cookies">Cookies</Link><button type="button" class="aq-footer__consent" @click="reopenConsent">Gérer mes cookies</button></span></div></div>
   </footer>
 
   <div v-if="!consent" class="aq-consent" role="dialog" aria-label="Consentement aux cookies" aria-describedby="aqConsentTxt">
@@ -241,15 +256,16 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); revealObs?.d
 .aq-consent__txt { display: flex; align-items: flex-start; gap: .65rem; flex: 1 1 24rem; font-size: .8125rem; line-height: 1.45; }
 .aq-consent__txt i { font-size: 1.4rem; color: var(--orange, #de5011); flex-shrink: 0; margin-top: .1rem; }
 .aq-consent__txt p { margin: 0; }
-.aq-consent__txt a { color: var(--orange, #de5011); text-decoration: underline; }
+.aq-consent__txt a { color: #ff8a4c; text-decoration: underline; } /* 7,5:1 sur le fond sombre (l'orange du site : 4,4:1) */
 .aq-consent__btns { display: flex; gap: .5rem; flex-shrink: 0; margin-left: auto; }
 .aq-consent__btn { border: 0; border-radius: .45rem; padding: .5rem 1rem; font-size: .8125rem; font-weight: 600; cursor: pointer; transition: background .15s ease; }
-.aq-consent__btn--accept { background: var(--orange, #de5011); color: #fff; }
-.aq-consent__btn--accept:hover { background: var(--orange-600, #c44310); }
+.aq-consent__btn--accept { background: var(--orange, #de5011); color: #030304; } /* blanc sur orange : 4:1, noir : 5,2:1 */
+.aq-consent__btn--accept:hover { background: #f27a28; }
 .aq-consent__btn--ghost { background: transparent; color: #f4f1ec; border: 1px solid rgba(255, 255, 255, .3); }
 .aq-consent__btn--ghost:hover { border-color: #f4f1ec; }
 @media (max-width: 575.98px) {
   .aq-consent { flex-direction: column; align-items: stretch; }
+  .aq-consent__txt { flex: 0 0 auto; } /* sinon la base 24rem devient une hauteur en colonne */
   .aq-consent__btns { margin-left: 0; }
   .aq-consent__btn { flex: 1; }
 }

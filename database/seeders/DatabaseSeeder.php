@@ -12,6 +12,7 @@ use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -112,9 +113,13 @@ class DatabaseSeeder extends Seeder
             'start_date' => now()->subDays(2), 'end_date' => now()->addDays(4), 'is_current' => true,
         ]);
 
-        User::create(['name' => 'Awa Koné', 'email' => 'awa.kone@afriquinfos.com', 'password' => Hash::make('afriquinfos'), 'role' => 'admin', 'email_verified_at' => now()]);
-        User::create(['name' => 'Moussa Diop', 'email' => 'moussa.diop@afriquinfos.com', 'password' => Hash::make('afriquinfos'), 'role' => 'chef', 'email_verified_at' => now()]);
-        User::create(['name' => 'Jean-Baptiste Mbarga', 'email' => 'jb.mbarga@afriquinfos.com', 'password' => Hash::make('afriquinfos'), 'role' => 'journaliste', 'email_verified_at' => now()]);
+        // Comptes de démonstration : mot de passe connu seulement en local et en test.
+        // Ailleurs (production, préproduction), mot de passe aléatoire jamais affiché :
+        // passer par « Mot de passe oublié » ou une invitation depuis l'admin.
+        $demoPassword = app()->environment('local', 'testing') ? 'afriquinfos' : Str::random(40);
+        User::create(['name' => 'Awa Koné', 'email' => 'awa.kone@afriquinfos.com', 'password' => Hash::make($demoPassword), 'role' => 'admin', 'email_verified_at' => now()]);
+        User::create(['name' => 'Moussa Diop', 'email' => 'moussa.diop@afriquinfos.com', 'password' => Hash::make($demoPassword), 'role' => 'chef', 'email_verified_at' => now()]);
+        User::create(['name' => 'Jean-Baptiste Mbarga', 'email' => 'jb.mbarga@afriquinfos.com', 'password' => Hash::make($demoPassword), 'role' => 'journaliste', 'email_verified_at' => now()]);
 
         $names = ['Kouassi Yao', 'Aminata Traoré', 'Ibrahim Sow', 'Grace Mensah', 'Youssef Benali', 'Claire Mukendi', 'Samuel Okafor', 'Mariam Diallo'];
         $texts = ['Article très clair, merci pour ce décryptage.', 'Il manque le point de vue des syndicats dans cette analyse.', 'Enfin un média qui parle de ce sujet sans détour.', 'Gagnez de l’argent facilement, cliquez ici !!!', 'Pouvez-vous préciser la source du chiffre cité au deuxième paragraphe ?', 'Très bon article, à partager.', 'Je ne suis pas d’accord avec la conclusion.', 'Promo exceptionnelle sur nos produits, visitez notre site.'];

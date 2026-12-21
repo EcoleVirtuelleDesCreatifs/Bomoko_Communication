@@ -138,7 +138,9 @@ class EditorialServicesTest extends TestCase
         $flash = ['id' => 'f1', 'articleId' => '', 'text' => 'Flash test', 'active' => false,
             'start' => now()->subDay()->toDateString(), 'end' => now()->addDay()->toDateString()];
         DB::table('admin_data')->insert(['key' => 'flash', 'value' => json_encode([$flash])]);
-        $this->postJson('/flash-event', ['flash' => 'f1', 'type' => 'imp'])->assertStatus(422);
+        // flash inactif : rien n'est compté, sans erreur 422 dans la console du lecteur
+        $this->postJson('/flash-event', ['flash' => 'f1', 'type' => 'imp'])->assertNoContent();
+        $this->assertDatabaseMissing('flash_metrics', ['flash_key' => 'f1']);
         $flash['active'] = true;
         DB::table('admin_data')->where('key', 'flash')->update(['value' => json_encode([$flash])]);
         $this->postJson('/flash-event', ['flash' => 'f1', 'type' => 'imp'])->assertNoContent();
@@ -146,7 +148,8 @@ class EditorialServicesTest extends TestCase
         $this->assertDatabaseHas('flash_metrics', ['flash_key' => 'f1', 'impressions' => 1, 'clicks' => 1]);
         $flash['end'] = now()->subDay()->toDateString();
         DB::table('admin_data')->where('key', 'flash')->update(['value' => json_encode([$flash])]);
-        $this->postJson('/flash-event', ['flash' => 'f1', 'type' => 'imp'])->assertStatus(422);
+        $this->postJson('/flash-event', ['flash' => 'f1', 'type' => 'imp'])->assertNoContent();
+        $this->assertDatabaseHas('flash_metrics', ['flash_key' => 'f1', 'impressions' => 1, 'clicks' => 1]);
     }
 
     public function test_newsletter_scheduling_is_idempotent_and_dispatch_does_not_resend(): void

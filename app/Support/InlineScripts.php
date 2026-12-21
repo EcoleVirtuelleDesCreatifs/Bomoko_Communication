@@ -14,6 +14,11 @@ class InlineScripts
         return "try{var t=localStorage.getItem('aq-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}";
     }
 
+    /**
+     * Google Analytics chargé seulement avec le consentement du visiteur (cookie aq_consent=all,
+     * posé par le bandeau). Sans consentement, ni gtag.js ni aucune requête vers Google.
+     * Les pages vues sont envoyées par resources/js/app.js à chaque navigation.
+     */
     public static function analytics(?string $id): ?string
     {
         if (! $id) {
@@ -21,7 +26,11 @@ class InlineScripts
         }
         $js = json_encode($id, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
-        return 'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.AQ_GA_ID='.$js.';gtag(\'js\',new Date());gtag(\'config\','.$js.');';
+        return 'window.AQ_GA_ID='.$js.';'
+            .'window.aqLoadGA=function(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];'
+            .'window.gtag=function(){dataLayer.push(arguments)};gtag(\'js\',new Date());gtag(\'config\','.$js.',{send_page_view:false});'
+            .'var s=document.createElement(\'script\');s.async=true;s.src=\'https://www.googletagmanager.com/gtag/js?id=\'+encodeURIComponent('.$js.');document.head.appendChild(s)};'
+            .'if(/(?:^|;\\s*)aq_consent=all(?:;|$)/.test(document.cookie))window.aqLoadGA();';
     }
 
     public static function analyticsId(): ?string

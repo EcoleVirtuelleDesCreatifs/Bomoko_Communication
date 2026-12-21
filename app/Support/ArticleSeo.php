@@ -42,7 +42,8 @@ class ArticleSeo
     public static function cleanLead(?string $text): string
     {
         $text = trim(html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        $text = preg_replace('/^[^()\n]{0,60}\(\s*(?:©|\(c\)|&copy;)?\s*(?:\d{4}\s*)?Afriquinfos\s*\)\s*[-–—:]+\s*/iu', '', $text) ?? $text;
+        // « Abidjan (© 2026 Afriquinfos)- », « Paris (@Afriquinfos 2026) - », « (Afriquinfos) : »…
+        $text = preg_replace('/^[^()\n]{0,60}\(\s*(?:©|@|\(c\)|&copy;)?\s*(?:\d{4}\s*)?@?\s*Afriquinfos(?:\.com)?\s*(?:\d{4})?\s*\)\s*[-–—:]+\s*/iu', '', $text) ?? $text;
 
         return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }

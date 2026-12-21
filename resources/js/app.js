@@ -15,6 +15,7 @@ document.addEventListener('focusin', (e) => {
 
 import SiteLayout from './Layouts/SiteLayout.vue';
 
+// window.gtag n'existe qu'après consentement (voir App\\Support\\InlineScripts::analytics)
 router.on('navigate', () => {
     if (window.AQ_GA_ID && typeof window.gtag === 'function') {
         window.gtag('event', 'page_view', {
