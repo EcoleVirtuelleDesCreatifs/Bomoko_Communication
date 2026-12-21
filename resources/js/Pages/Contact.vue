@@ -1,4 +1,5 @@
 <script setup>
+import { ensureCsrf } from '../utils';
 import { useForm, usePage } from '@inertiajs/vue3';
 import ChapterHead from '../Components/ChapterHead.vue';
 import Crumbs from '../Components/Crumbs.vue';
@@ -18,7 +19,8 @@ const form = useForm({
     name: '', email: '', subject: props.sujet || '', message: '', consent: false,
 });
 
-function submit() {
+async function submit() {
+    await ensureCsrf();
     form.post('/contact', {
         preserveScroll: true,
         onSuccess: () => form.reset(),
@@ -57,8 +59,8 @@ function submit() {
       </form>
     </div>
     <aside class="col-lg-5">
-      <div class="aq-side-box"><h2>Rédaction</h2><p class="aq-serif"><strong>Afriquinfos</strong><br>Directeur de la publication : Gadegbeku Edem<br><a href="mailto:redaction@afriquinfos.com">redaction@afriquinfos.com</a></p></div>
-      <div class="aq-side-box"><h2>Suivez-nous</h2><div class="aq-social">
+      <div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Rédaction</p><p class="aq-serif"><strong>Afriquinfos</strong><br>Directeur de la publication : Gadegbeku Edem<br><a href="mailto:redaction@afriquinfos.com">redaction@afriquinfos.com</a></p></div>
+      <div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Suivez-nous</p><div class="aq-social">
         <a href="https://www.facebook.com/afriquinfoscom/" aria-label="Afriquinfos sur Facebook" rel="noopener"><i class="bi bi-facebook" aria-hidden="true"></i></a>
         <a href="https://x.com/AfriquinfosActu" aria-label="Afriquinfos sur X" rel="noopener"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></div></div>
     </aside></div>

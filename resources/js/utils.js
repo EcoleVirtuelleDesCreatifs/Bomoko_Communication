@@ -31,6 +31,8 @@ const fmtMonth = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeri
 
 export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const fmtLongDate = (iso) => cap(fmtLong.format(new Date(iso)));
+const fmtLongTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Abidjan' });
+export const fmtLongDateTime = (iso) => fmtLongTime.format(new Date(iso)).replace(':', ' h ');
 export const todayLong = () => cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Abidjan' }).format(new Date()));
 
 function dayKey(d) { return d.toISOString().slice(0, 10); }
@@ -159,4 +161,19 @@ export function createHomeMediaMotion(root, browser = typeof window !== 'undefin
             else preference.removeListener(refresh);
         },
     };
+}
+
+// Session et jeton XSRF à la demande : les pages publiques mises en cache n'en déposent pas.
+export function hasCsrf() {
+    return typeof document !== 'undefined' && /(?:^|;\s*)XSRF-TOKEN=/.test(document.cookie);
+}
+let csrfPromise = null;
+export function ensureCsrf() {
+    if (typeof window === 'undefined' || hasCsrf()) return Promise.resolve();
+    csrfPromise ||= fetch('/session/csrf', { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .catch(() => {}).finally(() => { csrfPromise = null; });
+    return csrfPromise;
+}
+export function xsrfToken() {
+    return decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
 }

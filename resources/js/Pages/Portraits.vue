@@ -5,10 +5,12 @@ import AqMedia from '../Components/AqMedia.vue';
 import ChapterHead from '../Components/ChapterHead.vue';
 import Crumbs from '../Components/Crumbs.vue';
 import Newsletter from '../Components/Newsletter.vue';
+import Pager from '../Components/Pager.vue';
 import { fr } from '../utils';
 
 const props = defineProps({
     articles: { type: Array, default: () => [] },
+    pagination: { type: Object, default: null },
     tagline: { type: String, default: '' },
 });
 
@@ -41,6 +43,7 @@ const list = computed(() => filter.value === 'all' ? props.articles : props.arti
         <p class="aq-portrait__role">{{ fr((a.person?.role || '') + ', ' + (a.person?.city || '') + ' (' + a.country + ')') }}</p>
         <p class="aq-portrait__chapo">{{ fr(a.chapo) }}</p></Link></article>
     </div>
+    <Pager :pagination="pagination" />
   </div>
   <Newsletter />
 </template>

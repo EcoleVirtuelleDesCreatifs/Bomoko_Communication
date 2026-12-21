@@ -40,7 +40,7 @@ const grouped = computed(() => {
         <p v-if="!grouped.length" class="aq-empty">Aucun événement à venir dans ce thème.</p>
       </div>
     </div>
-    <aside class="col-lg-4"><div class="aq-sticky"><div class="aq-side-box"><h2>Vous organisez un événement ?</h2>
+    <aside class="col-lg-4"><div class="aq-sticky"><div class="aq-side-box"><p class="aq-side-box__title" role="heading" aria-level="2">Vous organisez un événement ?</p>
       <p class="mb-3 aq-serif">Proposez-le à la rédaction pour figurer dans l’agenda.</p>
       <Link class="aq-btn aq-btn--primary" href="/contact?sujet=agenda">Proposer un événement</Link></div>
     </div></aside></div>

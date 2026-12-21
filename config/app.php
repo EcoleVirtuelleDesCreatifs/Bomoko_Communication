@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Strict-Transport-Security: max-age=2 ans; includeSubDomains; preload (audit SEO 12/2026).
+    // Ne désactiver que si un sous-domaine n'est pas encore servi en HTTPS.
+    'hsts' => (bool) env('HSTS_ENABLED', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

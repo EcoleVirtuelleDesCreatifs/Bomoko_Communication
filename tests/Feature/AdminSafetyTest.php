@@ -12,6 +12,9 @@ use Tests\TestCase;
 
 class AdminSafetyTest extends TestCase
 {
+    /** Meta description valide (120 à 160 caractères), obligatoire pour publier depuis l'audit SEO 12/2026. */
+    private const META = 'Résumé de test pour les moteurs de recherche : il décrit l’article en une phrase complète, distincte du titre et assez longue.';
+
     use RefreshDatabase;
 
     public function test_preview_content_is_loaded_separately_and_respects_article_ownership_without_writes(): void
@@ -54,6 +57,7 @@ class AdminSafetyTest extends TestCase
         $item = collect($this->actingAs($chief)->getJson('/admin/api/state')->assertOk()->json('articles'))->firstWhere('id', $article->slug);
         $item['baseUpdated'] = $item['updated'];
         $item['status'] = 'publie';
+        $item['meta'] = self::META;
         $this->postJson('/admin/api/state', ['protocol' => 2, 'revisions' => [], 'articles' => [$item]])->assertOk();
         $this->get('/rubrique/international')->assertOk()->assertSee($article->slug, false);
     }
@@ -103,7 +107,7 @@ class AdminSafetyTest extends TestCase
 
         return Article::create(['slug' => 'article-test', 'title' => 'Article original',
             'rubrique_slug' => 'culture', 'status' => 'publie', 'views' => 75, 'body' => ['Texte conservé'],
-            'published_at' => now()->subDay(), 'updated_at' => now()->subMinute()]);
+            'meta_desc' => self::META, 'published_at' => now()->subDay(), 'updated_at' => now()->subMinute()]);
     }
 
     public function test_article_save_is_confirmed_audited_and_preserves_views_and_body(): void
@@ -237,7 +241,7 @@ class AdminSafetyTest extends TestCase
         $other = User::factory()->create(['role' => 'journaliste', 'status' => 'actif']);
         $item = ['id' => 'programme-journaliste', 'title' => 'Article programmé par son auteur', 'rub' => 'culture',
             'status' => 'programme', 'date' => now()->addHour()->toIso8601String(), 'body' => ['Texte conservé'],
-            'author' => $other->name, 'userId' => 'u'.$other->id];
+            'meta' => self::META, 'author' => $other->name, 'userId' => 'u'.$other->id];
         $this->actingAs($user)->postJson('/admin/api/state', ['protocol' => 2, 'revisions' => [], 'articles' => [$item]])->assertOk();
         $article = Article::where('slug', $item['id'])->firstOrFail();
         $this->assertSame($user->id, $article->user_id);

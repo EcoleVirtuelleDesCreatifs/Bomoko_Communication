@@ -205,8 +205,11 @@ class EditorialServicesTest extends TestCase
         $this->assertSame(1, $state['dashboardStats']['published']);
         $this->assertSame(1, array_sum(array_column($state['publicationStats'], 'count')));
         $this->assertSame('u'.$user->id, $state['publicationStats'][0]['member']);
+        // la page peut être servie depuis le cache : la lecture est comptée par l'appel envoyé après affichage
         $this->get('/article/'.$article->slug)->assertOk();
-        $this->get('/article/'.$article->slug)->assertOk();
+        $this->assertSame(0, $article->fresh()->views);
+        $this->post('/article/'.$article->slug.'/vue')->assertNoContent();
+        $this->post('/article/'.$article->slug.'/vue')->assertNoContent();
         $this->assertSame(1, $article->fresh()->views);
         $this->assertDatabaseHas('article_daily_views', ['day' => now()->toDateString(), 'views' => 1]);
     }

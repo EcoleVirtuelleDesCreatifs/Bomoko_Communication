@@ -41,4 +41,11 @@ return [
         ],
     ],
 
+    // Purge du cache HTML à la publication (voir App\Support\CloudflarePurge).
+    // Jeton API limité à la permission « Zone > Cache Purge » de la zone afriquinfos.com.
+    'cloudflare' => [
+        'zone_id' => env('CLOUDFLARE_ZONE_ID'),
+        'api_token' => env('CLOUDFLARE_API_TOKEN'),
+    ],
+
 ];

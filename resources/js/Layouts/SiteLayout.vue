@@ -154,7 +154,7 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); revealObs?.d
   </div></nav>
 
   <div class="offcanvas offcanvas-start aq-offcanvas" tabindex="-1" id="menu" aria-labelledby="menuTitre"><div class="offcanvas-header">
-    <h2 class="visually-hidden" id="menuTitre">Menu</h2><img :src="logoAsset('assets/img/logo-compact-negatif.png')" alt="Afriquinfos" width="129" height="34" loading="lazy">
+    <p class="visually-hidden" id="menuTitre">Menu</p><img :src="logoAsset('assets/img/logo-compact-negatif.png')" alt="Afriquinfos" width="129" height="34" loading="lazy">
     <button type="button" class="aq-icon aq-icon--light" data-bs-dismiss="offcanvas" aria-label="Fermer le menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
     <div class="offcanvas-body"><form class="aq-searchbar mb-3" action="/recherche" role="search"><i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="mq">Rechercher</label><input id="mq" name="q" type="search" placeholder="Rechercher…"></form>
     <nav class="aq-offcanvas__nav" aria-label="Rubriques">
@@ -171,10 +171,10 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); revealObs?.d
     <img :src="logoAsset('assets/img/logo-afriquinfos-negatif.png')" alt="Afriquinfos — Ni totems, ni tabous. L’actualité panafricaine" width="600" height="214" loading="lazy">
     <div class="aq-social"><a href="https://www.facebook.com/afriquinfoscom/" aria-label="Afriquinfos sur Facebook" rel="noopener"><i class="bi bi-facebook" aria-hidden="true"></i></a><a href="https://x.com/AfriquinfosActu" aria-label="Afriquinfos sur X" rel="noopener"><i class="bi bi-twitter-x" aria-hidden="true"></i></a><a href="/rss.xml" aria-label="Flux RSS"><i class="bi bi-rss" aria-hidden="true"></i></a></div></div>
     <div class="row g-4">
-      <nav class="col-6 col-md-3" aria-label="Rubriques"><h2>Rubriques</h2><Link v-for="r in nav?.rubriques || []" :key="r.slug" :href="urlRub(r.slug)">{{ r.label }}</Link></nav>
-      <nav class="col-6 col-md-3" aria-label="Les Afriques"><h2>Les Afriques</h2><Link v-for="g in nav?.regions || []" :key="g.slug" :href="urlRegion(g.slug)">{{ g.label }}</Link></nav>
-      <nav class="col-6 col-md-3" aria-label="Afriquinfos"><h2>Afriquinfos</h2><Link href="/portraits">Portraits</Link><Link href="/agendas">Agendas</Link><Link href="/contact">Contact</Link><a href="/rss.xml">Flux RSS</a></nav>
-      <nav class="col-6 col-md-3" aria-label="Annonceurs"><h2>Annonceurs</h2><Link href="/contact?sujet=publicite">Kit média</Link><Link href="/contact?sujet=publicite">Publicité</Link><Link href="/contact?sujet=publicite">Contenus de marque</Link></nav>
+      <nav class="col-6 col-md-3" aria-label="Rubriques"><p class="aq-footer__title" role="heading" aria-level="2">Rubriques</p><Link v-for="r in nav?.rubriques || []" :key="r.slug" :href="urlRub(r.slug)">{{ r.label }}</Link></nav>
+      <nav class="col-6 col-md-3" aria-label="Les Afriques"><p class="aq-footer__title" role="heading" aria-level="2">Les Afriques</p><Link v-for="g in nav?.regions || []" :key="g.slug" :href="urlRegion(g.slug)">{{ g.label }}</Link></nav>
+      <nav class="col-6 col-md-3" aria-label="Afriquinfos"><p class="aq-footer__title" role="heading" aria-level="2">Afriquinfos</p><Link href="/portraits">Portraits</Link><Link href="/agendas">Agendas</Link><Link href="/contact">Contact</Link><a href="/rss.xml">Flux RSS</a></nav>
+      <nav class="col-6 col-md-3" aria-label="Annonceurs"><p class="aq-footer__title" role="heading" aria-level="2">Annonceurs</p><Link href="/contact?sujet=publicite">Kit média</Link><Link href="/contact?sujet=publicite">Publicité</Link><Link href="/contact?sujet=publicite">Contenus de marque</Link></nav>
     </div><div class="aq-footer__bottom"><span>© {{ year }} Afriquinfos. Tous droits réservés.</span><span><Link href="/mentions-legales">Mentions légales</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/cookies">Cookies</Link></span></div></div>
   </footer>
 

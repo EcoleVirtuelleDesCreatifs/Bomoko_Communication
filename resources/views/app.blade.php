@@ -15,8 +15,11 @@
   <meta property="og:description" content="{{ $meta['description'] ?? 'Afriquinfos, le média panafricain : politique, économie, sports, société, culture, opinion et l’actualité des six régions d’Afrique.' }}">
   <meta property="og:url" content="{{ $meta['canonical'] ?? url()->current() }}">
   <meta property="og:image" content="{{ $meta['image'] ?? asset('assets/img/og-default.jpg') }}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  @if(empty($meta['image']) || (! empty($meta['image_w']) && ! empty($meta['image_h'])))
+  {{-- dimensions réelles de l'image déclarée (jamais 1200×630 par défaut pour une autre image) --}}
+  <meta property="og:image:width" content="{{ $meta['image_w'] ?? 1200 }}">
+  <meta property="og:image:height" content="{{ $meta['image_h'] ?? 630 }}">
+  @endif
   <meta property="og:image:alt" content="{{ $meta['image_alt'] ?? 'Afriquinfos — Ni totems, ni tabous. L’actualité panafricaine' }}">
   @foreach(($meta['extra'] ?? []) as $property => $content)
   <meta property="{{ $property }}" content="{{ $content }}">
@@ -28,14 +31,16 @@
   <link rel="apple-touch-icon" href="{{ asset('assets/img/apple-touch-icon.png') }}">
   <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
   <link rel="alternate" type="application/rss+xml" title="Afriquinfos" href="{{ url('/rss.xml') }}">
-  <script>try{var t=localStorage.getItem('aq-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  @if(! empty($meta['prev']))<link rel="prev" href="{{ $meta['prev'] }}">@endif
+  @if(! empty($meta['next']))<link rel="next" href="{{ $meta['next'] }}">@endif
+  {{-- script en ligne autorisé par empreinte dans la CSP (App\Support\InlineScripts) --}}
+  <script>{!! \App\Support\InlineScripts::theme() !!}</script>
+  @if(! empty($meta['preload']))
+  {{-- image principale (LCP) demandée avant le CSS et le JavaScript --}}
+  <link rel="preload" as="image" href="{{ $meta['preload']['src'] }}" @if(! empty($meta['preload']['srcset'])) imagesrcset="{{ $meta['preload']['srcset'] }}" imagesizes="{{ $meta['preload']['sizes'] }}" @endif fetchpriority="high">
+  @endif
+  {{-- polices, Bootstrap allégé et icônes servis depuis le site (resources/css/site.scss) --}}
+  @vite(['resources/css/site.scss'])
   <link href="{{ \App\Support\SiteAssets::url('afriquinfos.css') }}" rel="stylesheet">
   @if(request()->is('admin*'))<link href="{{ \App\Support\SiteAssets::url('admin.css') }}" rel="stylesheet">@endif
   <link href="{{ \App\Support\SiteAssets::url('afriquinfos-print.css') }}" rel="stylesheet" media="print">
@@ -43,20 +48,13 @@
   <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
   @endforeach
   @vite(['resources/js/app.js'])
-  @if(! request()->is('admin*') && ($gaId = config('services.google_analytics.measurement_id')))
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    window.AQ_GA_ID = {{ Illuminate\Support\Js::from($gaId) }};
-    gtag('js', new Date());
-    gtag('config', {{ Illuminate\Support\Js::from($gaId) }});
-  </script>
+  @if(! request()->is('admin*') && ($gaId = \App\Support\InlineScripts::analyticsId()))
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ urlencode($gaId) }}"></script>
+  <script>{!! \App\Support\InlineScripts::analytics($gaId) !!}</script>
   @endif
   @inertiaHead
 </head>
 <body>
   @inertia
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 </body>
 </html>

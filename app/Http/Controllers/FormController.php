@@ -105,6 +105,26 @@ class FormController extends Controller
             : 'Commentaire publié. Merci pour votre contribution !');
     }
 
+    /** Choix du visiteur pour le débat affiché : demandé après affichage, jamais mis en cache. */
+    public function myVote(Request $request, Debate $debate)
+    {
+        $token = $request->cookie('aq-voter') ?: ($request->hasSession() ? $request->session()->get('debate_voter') : null);
+        $side = is_string($token) && Str::isUuid($token)
+            ? DB::table('debate_votes')->where('debate_id', $debate->id)->where('voter_hash', hash('sha256', $token))->value('side')
+            : null;
+
+        return response()->json(['side' => $side, 'pour' => $debate->votes_pour, 'contre' => $debate->votes_contre]);
+    }
+
+    /** Démarre la session et dépose le cookie XSRF-TOKEN avant un premier envoi de formulaire. */
+    public function csrf(Request $request)
+    {
+        // le middleware de session et la vérification CSRF déposent les cookies sur cette réponse
+        $request->session()->token();
+
+        return response()->noContent();
+    }
+
     public function vote(Request $request, Debate $debate)
     {
         $data = $request->validate(['side' => 'required|in:pour,contre']);

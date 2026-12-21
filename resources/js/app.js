@@ -1,5 +1,18 @@
 import { createApp, h } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
+// Bootstrap : seuls le menu déroulant et le panneau latéral sont utilisés (attributs data-bs-*)
+import Dropdown from 'bootstrap/js/dist/dropdown';
+import Offcanvas from 'bootstrap/js/dist/offcanvas';
+import { ensureCsrf } from './utils';
+
+window.bootstrap = { Dropdown, Offcanvas };
+
+// Les pages publiques sont servies depuis le cache, sans cookie de session : la session et le
+// jeton XSRF sont demandés au premier champ de formulaire touché ; chaque envoi l'attend aussi.
+document.addEventListener('focusin', (e) => {
+    if (e.target?.closest?.('form') && !e.target.closest('[role="search"]')) ensureCsrf();
+});
+
 import SiteLayout from './Layouts/SiteLayout.vue';
 
 router.on('navigate', () => {
