@@ -383,6 +383,7 @@ class AdminStateController extends Controller
                 ['id' => 'habillage', 'name' => 'Habillage accueil', 'where' => 'Fond de page de l’accueil', 'w' => 1920, 'h' => 1080, 'format' => '1920 × 1080'],
                 ['id' => 'mobile', 'name' => 'Bannière mobile', 'where' => 'Haut des pages sur téléphone', 'w' => 320, 'h' => 100, 'format' => '320 × 100'],
                 ['id' => 'newsletter', 'name' => 'Bannière newsletter', 'where' => 'Le brief panafricain', 'w' => 600, 'h' => 200, 'format' => '600 × 200'],
+                ['id' => 'top', 'name' => 'Bannière haut de page', 'where' => 'Sous la barre du haut, toutes les pages', 'w' => 970, 'h' => 90, 'format' => '970 × 90'],
             ],
             'flash' => Article::published()->orderByDesc('published_at')->limit(5)->get()
                 ->map(fn ($a) => ['id' => 'f'.$a->id, 'articleId' => $a->slug, 'text' => $a->title, 'auto' => true, 'active' => true])
