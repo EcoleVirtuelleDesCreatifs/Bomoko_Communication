@@ -100,9 +100,12 @@ a.aq-flash__item:hover { text-decoration: underline; }
   .aq-flash__ritem { font-size: .95rem; font-weight: 600; line-height: 1.35; color: #f3f0eb; text-decoration: none; }
   .aq-flash__ritem::before { content: "⚡"; margin-right: .55rem; color: var(--aq-orange, #e8650f); font-size: .8rem; }
   a.aq-flash__ritem:active { color: #ff9d5c; }
-  .aq-flash__dots { display: flex; gap: .4rem; }
-  .aq-flash__dots button { width: 1.4rem; height: 3px; border: 0; border-radius: 2px; background: rgba(255,255,255,.28); padding: 0; cursor: pointer; transition: background .2s, width .2s; }
-  .aq-flash__dots button.on { background: var(--aq-orange, #e8650f); width: 2rem; }
+  .aq-flash__dots { display: flex; gap: .15rem; }
+  /* zone cliquable de 24 px de haut (accessibilité tactile), trait visible de 3 px */
+  .aq-flash__dots button { position: relative; width: 1.6rem; height: 24px; border: 0; background: none; padding: 0; cursor: pointer; transition: width .2s; }
+  .aq-flash__dots button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: rgba(255,255,255,.28); transition: background .2s; }
+  .aq-flash__dots button.on { width: 2rem; }
+  .aq-flash__dots button.on::before { background: var(--aq-orange, #e8650f); }
 }
 .aqflash-enter-active, .aqflash-leave-active { transition: opacity .32s ease, transform .32s ease; }
 .aqflash-enter-from { opacity: 0; transform: translateY(.9rem); }

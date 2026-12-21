@@ -6,7 +6,7 @@ import ChapterHead from '../Components/ChapterHead.vue';
 import Crumbs from '../Components/Crumbs.vue';
 import Newsletter from '../Components/Newsletter.vue';
 import Pager from '../Components/Pager.vue';
-import { fr } from '../utils';
+import { fr, portraitName, portraitRole } from '../utils';
 
 const props = defineProps({
     articles: { type: Array, default: () => [] },
@@ -39,8 +39,8 @@ const list = computed(() => filter.value === 'all' ? props.articles : props.arti
     <div class="row g-4 mb-5" aria-live="polite">
       <article v-for="a in list" :key="a.id" class="aq-portrait col-sm-6 col-lg-3 aq-fade"><Link :href="a.url">
         <div class="aq-portrait__visual"><AqMedia :a="a" /></div>
-        <h3 class="aq-portrait__name">{{ a.person?.name }}</h3>
-        <p class="aq-portrait__role">{{ fr((a.person?.role || '') + ', ' + (a.person?.city || '') + ' (' + a.country + ')') }}</p>
+        <h3 class="aq-portrait__name">{{ fr(portraitName(a)) }}</h3>
+        <p v-if="portraitRole(a)" class="aq-portrait__role">{{ fr(portraitRole(a)) }}</p>
         <p class="aq-portrait__chapo">{{ fr(a.chapo) }}</p></Link></article>
     </div>
     <Pager :pagination="pagination" />

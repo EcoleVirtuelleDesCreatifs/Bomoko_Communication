@@ -9,7 +9,7 @@ import ChapterHead from '../Components/ChapterHead.vue';
 import EventItem from '../Components/EventItem.vue';
 import FlashBar from '../Components/FlashBar.vue';
 import Newsletter from '../Components/Newsletter.vue';
-import { createHomeMediaMotion, ensureCsrf, fr, initials, kicker, rel, xsrfToken } from '../utils';
+import { createHomeMediaMotion, ensureCsrf, fr, initials, kicker, portraitName, portraitRole, rel, xsrfToken } from '../utils';
 
 const props = defineProps({
     articles: { type: Array, required: true },
@@ -144,7 +144,7 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
   <div class="aq-hero">
     <section v-if="slides.length" class="aq-slider" aria-roledescription="carrousel" aria-label="À la une" @keydown="sliderKey"><div class="container-xl">
       <div class="aq-slider__stage" aria-live="off" @pointerdown="pdown" @pointerup="pup">
-        <article v-for="(a, i) in slides" :key="a.id" class="aq-slide" :class="{ 'is-active': i === cur }" :id="'slide-' + i" role="group" aria-roledescription="diapositive" :aria-label="(i + 1) + ' sur ' + slides.length" :aria-hidden="i === cur ? null : 'true'">
+        <div v-for="(a, i) in slides" :key="a.id" class="aq-slide" :class="{ 'is-active': i === cur }" :id="'slide-' + i" role="group" aria-roledescription="diapositive" :aria-label="(i + 1) + ' sur ' + slides.length" :aria-hidden="i === cur ? null : 'true'">
           <Link class="aq-slide__media" :href="a.url" tabindex="-1" aria-hidden="true"><AqMedia :a="a" :priority="i === 0" sizes="(min-width: 992px) 58vw, 100vw" /></Link>
           <div class="aq-slide__text">
             <span class="aq-slide__kicker">{{ fr(kicker(a, 'rub')) }}</span>
@@ -153,7 +153,7 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
             <p class="aq-slide__meta">Par {{ a.author }}, {{ rel(a.date) }}, {{ a.read }} min de lecture</p>
             <Link class="aq-slide__cta" :href="a.url" :tabindex="i === cur ? null : '-1'">Lire l’article</Link>
           </div>
-        </article>
+        </div>
       </div>
       <div class="aq-slider__nav">
         <div class="aq-slider__tabs" role="tablist" aria-label="Articles à la une">
@@ -250,8 +250,8 @@ const two = (n) => (n < 10 ? '0' + n : String(n));
     <div class="row g-4">
       <article v-for="a in por.slice(0, 4)" :key="a.id" class="aq-portrait col-sm-6 col-lg-3"><Link :href="a.url">
         <div class="aq-portrait__visual"><AqMedia :a="a" /></div>
-        <h3 class="aq-portrait__name">{{ a.person?.name }}</h3>
-        <p class="aq-portrait__role">{{ fr((a.person?.role || '') + ', ' + (a.person?.city || '') + ' (' + a.country + ')') }}</p>
+        <h3 class="aq-portrait__name">{{ fr(portraitName(a)) }}</h3>
+        <p v-if="portraitRole(a)" class="aq-portrait__role">{{ fr(portraitRole(a)) }}</p>
         <p class="aq-portrait__chapo">{{ fr(a.chapo) }}</p></Link></article>
     </div>
   </div></section>

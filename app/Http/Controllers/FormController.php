@@ -185,7 +185,10 @@ class FormController extends Controller
             && ($f['active'] ?? true)
             && (empty($f['start']) || $f['start'] <= $today)
             && (empty($f['end']) || $f['end'] >= $today));
-        abort_unless($live, 422, 'Flash inactif ou inconnu.');
+        // flash inconnu ou retiré (page en cache, flash automatique) : rien à compter, sans erreur côté navigateur
+        if (! $live) {
+            return response()->noContent();
+        }
         $col = $data['type'] === 'imp' ? 'impressions' : 'clicks';
         DB::table('flash_metrics')->insertOrIgnore(['flash_key' => $data['flash'], 'created_at' => now(), 'updated_at' => now()]);
         DB::table('flash_metrics')->where('flash_key', $data['flash'])->increment($col);

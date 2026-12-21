@@ -177,3 +177,14 @@ export function ensureCsrf() {
 export function xsrfToken() {
     return decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
 }
+
+// Portraits : nom de la personne, sinon titre de l'article (jamais de titre vide) ;
+// fonction et lieu sans virgule ni parenthèse orphelines quand un champ manque.
+export function portraitName(a) {
+    return (a?.person?.name || '').trim() || a?.title || '';
+}
+export function portraitRole(a) {
+    const p = a?.person || {};
+    const parts = [p.role, p.city].map((x) => (x || '').trim()).filter(Boolean).join(', ');
+    return [parts, a?.country ? '(' + a.country + ')' : ''].filter(Boolean).join(' ');
+}

@@ -103,9 +103,10 @@ class FrontController extends Controller
             ->selectRaw($column.' as v, COUNT(*) as n')->groupBy($column)->pluck('n', 'v');
         $filter = $this->filterValue($request, $filterKey, $counts->keys()->all());
         $query = $filter ? (clone $opts['query'])->where($column, $filter) : $opts['query'];
-        $data = $this->paginate($query, $request, $opts['url'], [$filterKey => $filter]);
-        $p = $data['pagination'];
+        // total de la liste non filtrée, compté avant la pagination (qui ajoute offset/limit à la requête)
         $total = (clone $opts['query'])->reorder()->count();
+        $data = $this->paginate(clone $query, $request, $opts['url'], [$filterKey => $filter]);
+        $p = $data['pagination'];
 
         return Inertia::render('Rubrique', [
             'mode' => $opts['mode'],
@@ -232,6 +233,8 @@ class FrontController extends Controller
             ] : null,
         ])->withViewData($this->meta([
             'canonical' => url('/'),
+            // image du 1er article à la une (même choix que Home.vue) : demandée avant le CSS et le JS
+            'preload' => $this->heroPreload($articles),
             'jsonld' => [
                 ['@context' => 'https://schema.org', '@type' => 'NewsMediaOrganization', 'name' => 'Afriquinfos', 'url' => url('/'),
                     'logo' => asset('assets/img/logo-afriquinfos.png'), 'slogan' => 'Ni totems, ni tabous',
@@ -287,6 +290,16 @@ class FrontController extends Controller
     {
         return collect(Cache::remember('front.author-names', 600,
             fn () => Article::published()->whereNotNull('author_name')->distinct()->pluck('author_name')->all()));
+    }
+
+    private function heroPreload($articles): ?array
+    {
+        $hero = collect($articles)->filter(fn ($a) => ! empty($a['une']))->sortByDesc('date')->first();
+        if (! $hero || empty($hero['src'])) {
+            return null;
+        }
+
+        return array_filter(['src' => $hero['src'], 'srcset' => $hero['srcset'] ?? null, 'sizes' => '(min-width: 992px) 58vw, 100vw']);
     }
 
     /** Page auteur : identité, biographie, articles paginés, schema ProfilePage + Person. */
@@ -522,6 +535,64 @@ class FrontController extends Controller
             'canonical' => url('/recherche'),
             'robots' => 'noindex',
         ]));
+    }
+
+    /** Adresses qui ne doivent jamais recevoir la page 404 éditoriale (Inertia). */
+    public static function isTechnicalPath(Request $request): bool
+    {
+        return $request->expectsJson() || ! $request->isMethodSafe()
+            || $request->is('admin', 'admin/*', 'storage/*', 'build/*', 'sitemaps/*')
+            || (bool) preg_match('/\.(xml|txt|json|js|css|map|png|jpe?g|webp|avif|gif|svg|ico|woff2?)$/i', $request->path());
+    }
+
+    /**
+     * Page introuvable dans la mise en page du site (statut 404 conservé) : rubrique proche de
+     * l'adresse demandée, articles dont le titre reprend ses mots, derniers articles publiés.
+     */
+    public function notFound(Request $request)
+    {
+        // ressources techniques (assets, sitemaps, admin…) : 404 brute, sans page éditoriale
+        abort_if(self::isTechnicalPath($request), 404);
+
+        $segments = array_values(array_filter(explode('/', strtolower(trim($request->path(), '/')))));
+        $last = (string) (end($segments) ?: '');
+        $suggest = [];
+        // rubrique ou région proche (faute de frappe, adresse tronquée : /rubrique/politi)
+        $places = Rubrique::all(['slug', 'label'])->map(fn ($r) => ['label' => $r->label, 'url' => $r->slug === 'portraits' ? url('/portraits') : url('/rubrique/'.$r->slug), 'slug' => $r->slug])
+            ->concat(Region::all(['slug', 'label'])->map(fn ($r) => ['label' => $r->label, 'url' => url('/afriques/'.$r->slug), 'slug' => $r->slug]));
+        if (strlen($last) >= 3) {
+            foreach ($places as $p) {
+                if (str_starts_with($p['slug'], $last) || str_starts_with($last, $p['slug']) || levenshtein($last, $p['slug']) <= 2) {
+                    $suggest[] = ['label' => $p['label'], 'url' => $p['url']];
+                }
+            }
+        }
+        // articles dont le titre contient les mots les plus longs de l'adresse
+        $words = collect(preg_split('/[-_.]+/', $last))->filter(fn ($w) => mb_strlen($w) >= 4 && ! in_array($w, ArticleSeo::STOP_WORDS, true) && ! ctype_digit($w))
+            ->sortByDesc(fn ($w) => mb_strlen($w))->take(3)->values();
+        $matches = collect();
+        if ($words->count() >= 1 && ! in_array($segments[0] ?? '', ['rubrique', 'afriques', 'admin'], true)) {
+            $q = $this->pub();
+            foreach ($words->take(2) as $w) {
+                $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $w).'%';
+                // le slug (sans accents) rattrape « presidentiel » contre « présidentiel »
+                $q->where(fn ($q) => $q->where('title', 'like', $like)->orWhere('slug', 'like', $like));
+            }
+            $matches = $this->list($q, 4);
+        }
+
+        return Inertia::render('Erreur', [
+            'path' => '/'.implode('/', $segments),
+            'query' => $words->implode(' '),
+            'suggestions' => array_values(array_slice(array_unique($suggest, SORT_REGULAR), 0, 4)),
+            'matches' => $matches,
+            'latest' => $this->list($this->pub(), 6),
+        ])->withViewData($this->meta([
+            'title' => 'Page introuvable — Afriquinfos',
+            'description' => 'Cette adresse n’existe pas ou plus sur Afriquinfos.',
+            'robots' => 'noindex, follow',
+            'canonical' => url('/'),
+        ]))->toResponse($request)->setStatusCode(404);
     }
 
     public function legal(Request $request, string $page)

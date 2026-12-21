@@ -49,7 +49,7 @@
   @endforeach
   @vite(['resources/js/app.js'])
   @if(! request()->is('admin*') && ($gaId = \App\Support\InlineScripts::analyticsId()))
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ urlencode($gaId) }}"></script>
+  {{-- gtag.js n'est chargé qu'après consentement (InlineScripts::analytics) --}}
   <script>{!! \App\Support\InlineScripts::analytics($gaId) !!}</script>
   @endif
   @inertiaHead

@@ -144,8 +144,8 @@ async function sendComment() {
           <time :datetime="a.date">{{ fmtLongDate(a.date) }}</time>, {{ a.read }} min de lecture
           <span v-if="a.modified" class="aq-byline__updated">· Mis à jour le <time :datetime="a.modified">{{ fmtLongDateTime(a.modified) }}</time></span></div></div>
         <div class="aq-tools">
-          <button class="aq-icon" type="button" aria-label="Réduire la taille du texte" :disabled="size <= -2" @click="bumpSize(-1)"><span class="aq-tools__size">A-</span></button>
-          <button class="aq-icon" type="button" aria-label="Agrandir la taille du texte" :disabled="size >= 3" @click="bumpSize(1)"><span class="aq-tools__size">A+</span></button>
+          <button class="aq-icon" type="button" aria-label="A- : réduire la taille du texte" :disabled="size <= -2" @click="bumpSize(-1)"><span class="aq-tools__size">A-</span></button>
+          <button class="aq-icon" type="button" aria-label="A+ : agrandir la taille du texte" :disabled="size >= 3" @click="bumpSize(1)"><span class="aq-tools__size">A+</span></button>
           <span class="aq-tools__sep" aria-hidden="true"></span>
           <a class="aq-icon" :href="'https://www.facebook.com/sharer/sharer.php?u=' + shareUrl" target="_blank" rel="noopener" aria-label="Partager sur Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
           <a class="aq-icon" :href="'https://x.com/intent/post?url=' + shareUrl + '&text=' + shareText" target="_blank" rel="noopener" aria-label="Partager sur X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>
@@ -156,12 +156,12 @@ async function sendComment() {
         </div>
       </div>
 
-      <div v-if="a.person" class="aq-fiche"><div class="aq-fiche__mono" aria-hidden="true">{{ a.person.initials }}</div><dl>
+      <div v-if="a.person?.name" class="aq-fiche"><div class="aq-fiche__mono" aria-hidden="true">{{ a.person.initials }}</div><dl>
         <div><dt>Nom</dt><dd>{{ a.person.name }}</dd></div>
-        <div><dt>Activité</dt><dd>{{ a.person.role }}</dd></div>
-        <div><dt>Ville</dt><dd>{{ a.person.city }}, {{ a.country }}</dd></div>
-        <div><dt>Domaine</dt><dd>{{ a.person.field }}</dd></div>
-        <div><dt>En activité depuis</dt><dd>{{ a.person.since }}</dd></div>
+        <div v-if="a.person.role"><dt>Activité</dt><dd>{{ a.person.role }}</dd></div>
+        <div v-if="a.person.city || a.country"><dt>Ville</dt><dd>{{ [a.person.city, a.country].filter(Boolean).join(', ') }}</dd></div>
+        <div v-if="a.person.field"><dt>Domaine</dt><dd>{{ a.person.field }}</dd></div>
+        <div v-if="a.person.since"><dt>En activité depuis</dt><dd>{{ a.person.since }}</dd></div>
       </dl></div>
 
       <figure class="aq-figure"><div class="aq-media aq-media--cut"><AqMedia :a="a" :alt="true" :priority="true" sizes="(min-width: 992px) 760px, 100vw" /></div>

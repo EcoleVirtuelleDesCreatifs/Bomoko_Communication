@@ -104,17 +104,17 @@
     "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
   },
   "resources/css/site.scss": {
-    "file": "assets/site-DUtxtzhI.css",
+    "file": "assets/site-D1-j2G4J.css",
     "src": "resources/css/site.scss",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-pJLvVyyU.js",
+    "file": "assets/app-a-hyefdC.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-BQVcdjGC.css"
+      "assets/app-Tfl4UC_G.css"
     ]
   }
 }
