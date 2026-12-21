@@ -388,7 +388,12 @@ a.aq-flash__item:hover, a.aq-flash__item:focus-visible { color: #fff; text-decor
 /* Publicité */
 .aq-ad { display: grid; place-items: center; align-content: center; gap: .15rem; background: var(--stone); color: var(--muted); font-size: .75rem; overflow: hidden; }
 .aq-ad b { font-size: .8125rem; font-weight: 600; }
-.aq-ad--billboard { max-width: 970px; aspect-ratio: 970 / 250; margin: 0 auto 5.5rem; }
+.aq-ad--billboard { display: block; max-width: 970px; margin: 0 auto 5.5rem; background: none; }
+/* la mention au-dessus, le visuel à ses proportions réelles : plus de mention rognée ni de bandes grises */
+.aq-ad--billboard > span:first-child { display: block; margin-bottom: .25rem; font-size: .5625rem; letter-spacing: .08em; text-transform: uppercase; text-align: right; }
+.aq-ad--billboard .aq-ad__link, .aq-ad--billboard > .aq-ad__text { width: 100%; height: auto; }
+.aq-ad--billboard img { width: 100%; height: auto; max-height: 250px; object-fit: contain; border-radius: .25rem; }
+.aq-ad--billboard .aq-ad__link > .aq-ad__text, .aq-ad--billboard > .aq-ad__text:not(:has(img)) { min-height: 90px; background: var(--stone); }
 .aq-ad--pave { width: 100%; max-width: 300px; aspect-ratio: 300 / 250; margin-bottom: 1.5rem; }
 .aq-ad--sky { width: 100%; max-width: 160px; aspect-ratio: 160 / 600; margin-bottom: 1.5rem; }
 .aq-ad__link { display: block; width: 100%; height: 100%; }
@@ -730,9 +735,7 @@ main:focus { outline: none; }
     -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .aq-filters::-webkit-scrollbar { display: none; }
 .aq-filters button, .aq-filters a { flex: none; white-space: nowrap; padding-top: .5rem; }
-  .aq-ad--billboard { max-width: 300px; aspect-ratio: 300 / 250; }
-  .aq-ad--billboard .aq-ad__link { width: 100%; height: 250px; }
-  .aq-ad--billboard img { width: 100%; height: 100%; object-fit: contain; }
+  .aq-ad--billboard { margin-bottom: 3rem; }
   .aq-section--related { padding-block: 3rem; }
   /* « Tout voir » remonte à côté du titre : un lien de moins à chercher, une ligne de gagnée */
   .aq-chapter__head { grid-template-columns: 1fr auto; margin-bottom: 1.75rem; }
