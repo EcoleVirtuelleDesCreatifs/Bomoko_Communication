@@ -1,5 +1,7 @@
 # Audit technique & SEO (21/12/2026) — corrections et mise en production
 
+Audit d’origine : [`Audit_Technique_SEO_Afriquinfos_2026-12.pdf`](Audit_Technique_SEO_Afriquinfos_2026-12.pdf).
+
 Correspondance avec le plan d’action de l’audit (p. 8). « Code » = fait dans ce dépôt ;
 « Serveur » = réglage à faire sur Cloudflare / le serveur web, décrit plus bas.
 
