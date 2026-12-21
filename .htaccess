@@ -1,20 +1,6 @@
-# Racine du dépôt = racine web de l'hébergement (public_html).
-# Tout est renvoyé vers public/ : le code, .env, vendor, storage… ne sont jamais servis.
-# Pas de directive « Options » ici : beaucoup d'hébergements l'interdisent (erreur 500).
-
 <IfModule mod_rewrite.c>
     RewriteEngine On
-
-    # fichiers cachés (.env, .git…) : interdits, sauf .well-known
     RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
-
-    # tout le reste passe par public/
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
-
-<FilesMatch "^\.env">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-</FilesMatch>
