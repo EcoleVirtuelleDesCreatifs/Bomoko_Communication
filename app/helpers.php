@@ -118,3 +118,19 @@ if (!function_exists('csv_safe')) {
         return array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v, $row);
     }
 }
+
+if (!function_exists('english_url')) {
+    /** Adresse de la page courante traduite en anglais par Google (service gratuit, sans clé ni cookie déposé par le site). */
+    function english_url(): string
+    {
+        return translated_origin(config('app.url')) . request()->getPathInfo() . '?_x_tr_sl=fr&_x_tr_tl=en&_x_tr_hl=en';
+    }
+}
+
+if (!function_exists('translated_origin')) {
+    /** Origine de la version traduite : autorisée à envoyer les formulaires du site (config/cors.php). */
+    function translated_origin(?string $url): string
+    {
+        return 'https://' . str_replace(['-', '.'], ['--', '-'], (string) parse_url((string) $url, PHP_URL_HOST)) . '.translate.goog';
+    }
+}

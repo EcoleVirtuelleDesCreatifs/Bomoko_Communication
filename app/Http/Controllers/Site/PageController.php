@@ -15,8 +15,8 @@ class PageController extends Controller
     /** Pages fixes : clé SEO => [vue, titre, description, fil d'Ariane]. */
     public const PAGES = [
         'home' => ['pages.index', 'BOMOKO, agence de communication à Abidjan', "Agence de communication à Abidjan : stratégie, communication de crise, relations presse et contenus pour institutions, bailleurs et entreprises en Afrique.", null],
-        'agence' => ['pages.agence', "Agence de communication panafricaine à Abidjan", "Agence de communication panafricaine et multiculturelle basée à Abidjan : la mission de BOMOKO, sa vision et une offre d'accompagnement modulable.", "L'agence"],
-        'expertises' => ['pages.expertises', "Conseil en communication : nos trois expertises", "Conseil en communication à Abidjan : création de sens, communication à impact et production de contenus pour institutions, entreprises et décideurs.", 'Expertises'],
+        'agence' => ['pages.agence', "Agence de communication panafricaine à Abidjan", "Agence de communication panafricaine et multiculturelle basée à Abidjan : la mission de BOMOKO, sa vision, sa présence en Afrique et sa marque.", "L'agence"],
+        'expertises' => ['pages.expertises', "Conseil en communication : nos trois expertises", "Conseil en communication à Abidjan : création de sens, communication à impact et production de contenu pour institutions, entreprises et décideurs.", 'Expertises'],
         'references' => ['pages.references', "Références de l'agence de communication BOMOKO", "Références de l'agence de communication BOMOKO : institutions publiques, coopération internationale, entreprises, territoires, culture et médias.", 'Références'],
         'equipe' => ['pages.equipe', "L'équipe de l'agence de communication BOMOKO", "L'équipe de l'agence de communication BOMOKO, à Abidjan : des profils multiculturels, une expérience sur plusieurs continents, au service de vos projets.", 'Équipe'],
         'contact' => ['pages.contact', 'Contact – Agence de communication à Abidjan', 'Contactez BOMOKO, agence de communication à Abidjan (2 Plateaux) : formulaire, e-mail ou rendez-vous. Décrivez votre projet, nous vous répondons rapidement.', 'Contact'],
@@ -26,9 +26,9 @@ class PageController extends Controller
     ];
 
     public const EXPERTISES = [
-        'creation-de-sens' => ["Création de sens et identité de marque", "Création de sens : audit d'image, positionnement, plateforme de marque, storytelling et personal branding pour institutions et dirigeants, à Abidjan.", 'Création de sens'],
+        'creation-de-sens' => ["Création de sens et identité de marque", "Création de sens : mécénat, réformes et politiques publiques, partenariats public-privé, RSE et patrimoine. L'expertise identité de BOMOKO, à Abidjan.", 'Création de sens'],
         'communication-a-impact' => ['Communication à impact (Image)', "Communication à impact : stratégie, plans de communication, relations presse, communication de crise et campagnes, en Côte d'Ivoire et en Afrique.", 'Communication à impact'],
-        'production-de-contenu' => ['Production de contenu (Influence)', "Production de contenus : rapports, tribunes, vidéos, réseaux sociaux et relations influenceurs pour faire rayonner votre organisation en Afrique.", 'Production de contenu'],
+        'production-de-contenu' => ['Production de contenu (Influence)', "Production de contenu : rapports, tribunes, vidéos, réseaux sociaux et relations influenceurs pour faire rayonner votre organisation en Afrique.", 'Production de contenu'],
     ];
 
     public function home()

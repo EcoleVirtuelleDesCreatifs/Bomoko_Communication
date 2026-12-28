@@ -1,5 +1,5 @@
 @php $p = $prefix; $inline = $inline ?? false; @endphp
-<form class="q-form" id="{{ $p }}Form" method="post" action="{{ route('contact.store') }}" novalidate>
+<form class="q-form" id="{{ $p }}Form" method="post" action="{{ route('contact.store') }}" data-endpoint="{{ route('contact.store') }}" novalidate>
   @csrf
   <input type="hidden" name="shown_at" value="{{ encrypt(time()) }}">
   <input type="hidden" name="source_url" value="{{ url()->current() }}">
@@ -13,7 +13,7 @@
       @endforeach
     </div>
     <label class="form-label mt-4" for="{{ $p }}-exp">Expertise recherchée</label>
-    <select class="form-select" id="{{ $p }}-exp" name="expertise"><option>Création de sens</option><option>Communication à impact</option><option>Conception de contenus</option><option>Communication de crise</option><option>Je ne sais pas encore</option></select>
+    <select class="form-select" id="{{ $p }}-exp" name="expertise">@foreach(\App\Http\Controllers\Site\PageController::EXPERTISES as $slug => [, , $exp])<option value="{{ $exp }}">{{ $exp }}{{ $slug === 'communication-a-impact' ? ' (dont communication de crise)' : '' }}</option>@endforeach<option>Je ne sais pas encore</option></select>
   </fieldset>
   <fieldset class="form-step" data-step="2">
     <legend class="form-label fs-6 mb-3">2 · Votre projet</legend>

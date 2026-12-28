@@ -8,6 +8,8 @@ use App\Models\NewsletterSubscriber;
 use App\Support\AdminNotifier;
 use App\Support\VisitorNotifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 class ContactController extends Controller
 {
@@ -41,6 +43,36 @@ class ContactController extends Controller
             return response()->json(['message' => 'Merci, message reçu.']);
         }
         return back()->with('status', 'Merci, message reçu. Un membre de l\'équipe revient vers vous très vite.');
+    }
+
+    /** Rendez-vous : le visiteur propose un créneau, l'équipe le confirme (page Contact). */
+    public function meeting(Request $request)
+    {
+        $done = "Merci, votre créneau nous est bien parvenu. Nous vous confirmons le rendez-vous par e-mail.";
+        if ($request->filled('website')) {
+            return response()->json(['message' => $done]);
+        }
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d', 'after:today', 'before_or_equal:' . today()->addDays(ContactMessage::MEETING_MAX_DAYS)->toDateString(),
+                fn ($attr, $value, $fail) => rescue(fn () => Carbon::parse($value)->isWeekend(), false, false) ? $fail('Nous recevons du lundi au vendredi : choisissez un autre jour.') : null],
+            'time' => ['required', Rule::in(ContactMessage::MEETING_TIMES)],
+            'meeting_mode' => ['required', Rule::in(array_keys(ContactMessage::MEETING_MODES))],
+            'message' => 'nullable|string|max:2000',
+            'name' => 'required|string|max:120',
+            'email' => 'required|email:rfc|max:160',
+            'phone' => 'nullable|string|max:40',
+            'consent' => 'accepted',
+            'source_url' => 'nullable|url|max:255',
+        ], [], ['time' => 'heure', 'meeting_mode' => 'lieu du rendez-vous', 'message' => 'sujet', 'name' => 'nom', 'email' => 'e-mail', 'consent' => 'accord de recontact']);
+        $msg = ContactMessage::create([
+            'meeting_at' => $data['date'] . ' ' . $data['time'] . ':00',
+            'message' => ($data['message'] ?? null) ?: 'Demande de rendez-vous de 30 minutes.',
+        ] + collect($data)->only(['meeting_mode', 'name', 'email', 'phone', 'source_url'])->all());
+
+        AdminNotifier::contact($msg);
+        VisitorNotifier::contact($msg, $request);
+
+        return $request->expectsJson() ? response()->json(['message' => $done]) : back()->with('status', $done);
     }
 
     public function subscribe(Request $request)

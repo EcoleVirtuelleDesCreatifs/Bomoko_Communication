@@ -43,6 +43,16 @@ class Setting extends Model
         'head_scripts' => '',
     ];
 
+    /** Informations légales attendues dans les mentions légales. */
+    public const LEGAL = ['legal_form' => 'forme juridique', 'capital' => 'capital', 'rccm' => 'RCCM', 'ncc' => 'compte contribuable',
+        'publication_director' => 'directeur de la publication', 'host_info' => 'hébergeur'];
+
+    /** @return array<int, string> libellés encore vides */
+    public static function missingLegal(): array
+    {
+        return array_values(array_filter(self::LEGAL, fn ($label, $key) => !filled(self::get($key)), ARRAY_FILTER_USE_BOTH));
+    }
+
     public static function all_cached(): array
     {
         return Cache::rememberForever('settings.all', function () {

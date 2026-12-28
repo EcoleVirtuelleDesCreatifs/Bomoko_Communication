@@ -52,8 +52,6 @@ class ArticleController extends Controller
             ? [['img' => optional($articles->first() ?? $featured)->cover_image ?? 'unsplash:1573164574308-edcb95e8b261', 'alt' => '', 'kicker' => 'Analyses', 'title' => e($category->name), 'lead' => e($category->description ?: 'Nos décryptages et tribunes sur ce thème.')]]
             : [
                 ['img' => 'assets/img/visuels/cover-analyses-decryptages-1800.webp', 'cover' => 'assets/img/visuels/cover-analyses-decryptages', 'alt' => 'Éditrice annotant des planches photo, un journal à la main', 'kicker' => 'Analyses', 'title' => 'Nos <span class="gold">décryptages</span> et tribunes', 'lead' => 'Deux analyses par mois sur la communication des institutions, des entreprises et des décideurs africains.'],
-                ['img' => 'assets/img/visuels/cover-analyses-crise-1800.webp', 'cover' => 'assets/img/visuels/cover-analyses-crise', 'alt' => 'Deux communicants gèrent une urgence, téléphone et document en main', 'kicker' => 'Communication de crise', 'title' => 'Les 72 premières heures se <span class="gold">préparent</span>.', 'lead' => 'Rumeurs, vidéos virales, mises en cause : nos méthodes pour garder la main.'],
-                ['img' => 'assets/img/visuels/cover-analyses-rse-1800.webp', 'cover' => 'assets/img/visuels/cover-analyses-rse', 'alt' => 'Deux femmes contrôlent la qualité de l\'eau à un point d\'eau villageois', 'kicker' => 'RSE', 'title' => 'Sortir du chèque, <span class="gold">entrer dans la preuve</span>.', 'lead' => 'Ce qu\'une stratégie RSE crédible doit montrer, mesurer et raconter.'],
             ];
 
         return view('pages.analyses', compact('articles', 'categories', 'category', 'featured', 'q', 'seo', 'heroSlides'));

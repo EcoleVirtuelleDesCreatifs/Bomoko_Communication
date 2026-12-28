@@ -24,9 +24,10 @@ class AdminNotifier
     public static function contact(ContactMessage $msg): void
     {
         self::send(self::recipients(), new VisitorRequestMail(
-            subjectLine: 'Nouvelle demande de ' . $msg->name,
-            heading: 'Nouvelle demande de contact',
+            subjectLine: ($msg->meeting_at ? 'Demande de rendez-vous de ' : 'Nouvelle demande de ') . $msg->name,
+            heading: $msg->meeting_at ? 'Rendez-vous à confirmer' : 'Nouvelle demande de contact',
             groups: [
+                'Rendez-vous' => ['Créneau proposé' => $msg->meetingLabel()],
                 'Coordonnées' => [
                     'Nom' => $msg->name,
                     'Structure' => $msg->organization,

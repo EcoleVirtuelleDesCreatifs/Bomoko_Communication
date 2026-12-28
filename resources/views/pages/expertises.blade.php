@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page" aria-roledescription="carrousel" aria-label="Expertises – diaporama">
+<header class="hs page band">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Expertises</li></ol></nav></div></div>
-  <div id="hs2" class="carousel slide carousel-fade" data-bs-interval="7000">
-    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
+  <div id="hs2" class="carousel slide carousel-fade">
+    <div class="carousel-inner"><div class="carousel-item active">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-expertises-piliers-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-expertises-piliers-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-expertises-piliers-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-expertises-piliers-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Deux créatifs composent le moodboard d'une campagne" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Expertises</span>
@@ -13,38 +13,14 @@
     
     
   </div></div>
-</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-expertises-image-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-expertises-image-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-expertises-image-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-expertises-image-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Dirigeante en interview face aux micros" loading="lazy" decoding="async"></picture></div>
-  <div class="container hs-caption"><div class="inner">
-    <span class="kicker anim">Image</span>
-    <h2 class="hs-title anim a2">Une image qui inspire <span class="gold">confiance</span>.</h2>
-    <p class="lead anim a3">Branding personnel, institutionnel et country branding, gestion du changement, communication de crise.</p>
-    
-    
-  </div></div>
-</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-expertises-influence-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-expertises-influence-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-expertises-influence-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-expertises-influence-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Tournage d'un reportage dans l'atelier d'une potière" loading="lazy" decoding="async"></picture></div>
-  <div class="container hs-caption"><div class="inner">
-    <span class="kicker anim">Influence</span>
-    <h2 class="hs-title anim a2">Des contenus qui <span class="gold">démontrent</span>.</h2>
-    <p class="lead anim a3">Storytelling, plaidoyers, contenus pédagogiques, influence digitale, campagnes médias et hors médias.</p>
-    
-    
-  </div></div>
 </div></div>
   </div>
-  <div class="hs-controls"><div class="container">
-  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
-  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Expertises</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Image</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Influence</span></button></div>
-  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
-</div></div>
 </header>
 @endsection
 
 @section('content')
 
 <section class="section pb-3"><div class="container">
-  <div class="pillars rv"><a href="{{ route('expertises.show', 'creation-de-sens') }}"><i class="bi bi-fingerprint" aria-hidden="true"></i><strong>Identité</strong><span>Création de sens</span></a><a href="{{ route('expertises.show', 'communication-a-impact') }}"><i class="bi bi-megaphone" aria-hidden="true"></i><strong>Image</strong><span>Communication à impact</span></a><a href="{{ route('expertises.show', 'production-de-contenu') }}"><i class="bi bi-pen" aria-hidden="true"></i><strong>Influence</strong><span>Production de contenu</span></a></div>
   <div class="exp-row"><div class="row g-4 g-lg-5 align-items-center">
   <div class="col-lg-5 rv"><div class="ph-img ratio-43 tint"><img width="1586" height="992" src="{{ asset('assets/img/visuels/pilier-identite-1000.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-identite-600.webp') }} 600w, {{ asset('assets/img/visuels/pilier-identite-760.webp') }} 760w, {{ asset('assets/img/visuels/pilier-identite-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-identite-1586.webp') }} 1586w" sizes="(min-width: 992px) 42vw, 100vw" alt="Deux professionnels échangent autour d'une maquette d'architecture, vue sur la lagune" loading="lazy" decoding="async"></div></div>
   <div class="col-lg-7 rv d1">
@@ -83,7 +59,7 @@
       <div class="col-lg-5"><p class="sub rv d2 mb-0">Ponctuelle ou continue, notre offre d'accompagnement est adaptable et modulable selon vos objectifs, vos besoins, au moment opportun.</p></div>
     </div>
     <div class="row g-4"><div class="col-lg-4 rv d0"><div class="offer-col">
-  <div class="ico"><i class="bi bi-person-check" aria-hidden="true"></i></div><h3>Accompagnement personnalisé</h3><ul class="offer-list"><li><strong>Détermination du profil client</strong> : audits internes et externes d'image et de réputation</li><li><strong>Analyse situationnelle</strong></li><li><strong>Veille média</strong></li><li><strong>Stratégie de communication et plan d'actions</strong> : définition et mise en place</li><li><strong>Coaching</strong> : communication de crise et personal branding</li></ul></div></div><div class="col-lg-4 rv d1"><div class="offer-col dark">
+  <div class="ico"><i class="bi bi-person-check" aria-hidden="true"></i></div><h3>Accompagnement personnalisé</h3><ul class="offer-list"><li><strong>Détermination du profil client</strong> : audits internes et externes d'image et de réputation</li><li><strong>Analyse situationnelle</strong></li><li><strong>Veille média</strong></li><li><strong>Stratégie de communication et plan d'actions</strong> : définition et mise en place</li><li><strong>Coaching</strong> : communication de crise et branding personnel</li></ul></div></div><div class="col-lg-4 rv d1"><div class="offer-col dark">
   <div class="ico"><i class="bi bi-pen" aria-hidden="true"></i></div><h3>Impact éditorial</h3><ul class="offer-list"><li><strong>Stratégie à court, moyen et long terme</strong> : notes stratégiques, plan de développement, media training</li><li><strong>Tribunes et plaidoyers</strong></li><li><strong>Communiqués et dossiers de presse</strong></li><li><strong>Supports institutionnels</strong> : rapports annuels, rapports RSE, brochures, guides, études</li><li><strong>Contenus tout support</strong> : à caractère promotionnel, informatif ou didactique</li><li><strong>Storytelling</strong> : inspirer les publics ambassadeurs pour mieux faire comprendre l'ADN et les objectifs de nos clients</li></ul></div></div><div class="col-lg-4 rv d2"><div class="offer-col">
   <div class="ico"><i class="bi bi-broadcast" aria-hidden="true"></i></div><h3>Influence & relations publiques</h3><ul class="offer-list"><li><strong>Diffusion et analyse d'impact des messages</strong> : campagnes médias et mobilisation de relais presse</li><li><strong>Animation des réseaux sociaux</strong></li><li><strong>Relation influenceurs et leaders d'opinion</strong></li><li><strong>Revue de presse et analyse de la performance</strong></li><li><strong>Plans de communication</strong> : coordination et déploiement, internes et externes, média et hors média</li></ul></div></div></div>
   </div>

@@ -2,21 +2,21 @@
   Carrousel d'en-tête (même rendu que la maquette).
   $slides : [['img' => 'unsplash:ID' | 'assets/…' | 'uploads/…', 'alt' => '', 'kicker' => '', 'title' => '(HTML)', 'lead' => '']]
   Option 'cover' => racine d'une couverture déclinée en -1200, -1800 et -mobile (.webp), sujet à droite.
-  $crumbs : [[libellé, url|null], …] ; $meta : HTML sous le titre ; $kind : 'page' | 'page compact' | 'full'
+  $crumbs : [[libellé, url|null], …] ; $meta : HTML sous le titre ; $kind : 'page band' (défaut) | 'page band slim' (pages utilitaires) | 'full'
 --}}
 @php
-    $kind = $kind ?? 'page';
+    $kind = $kind ?? 'page band';
     $sid = 'hs' . substr(md5(json_encode($slides)), 0, 6);
     $n = count($slides);
 @endphp
-<header class="hs {{ $kind }}" aria-roledescription="carrousel" aria-label="{{ strip_tags($slides[0]['kicker'] ?? '') }} – diaporama">
+<header class="hs {{ $kind }}"@if($n > 1) aria-roledescription="carrousel" aria-label="{{ strip_tags($slides[0]['kicker'] ?? '') }} – diaporama"@endif>
   @isset($crumbs)
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li>@foreach($crumbs as [$t, $h])@if($h)<li><a href="{{ $h }}">{!! $t !!}</a></li>@else<li aria-current="page">{!! $t !!}</li>@endif @endforeach</ol></nav></div></div>
   @endisset
   <div id="{{ $sid }}" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner">
       @foreach($slides as $i => $s)
-      <div class="carousel-item{{ $i === 0 ? ' active' : '' }}" role="group" aria-roledescription="diapositive" aria-label="{{ $i + 1 }} sur {{ $n }}">
+      <div class="carousel-item{{ $i === 0 ? ' active' : '' }}" @if($n > 1) role="group" aria-roledescription="diapositive" aria-label="{{ $i + 1 }} sur {{ $n }}"@endif>
         <div class="hs-media">
           @if(!empty($s['cover']))
           <picture><source media="(max-width: 767px)" srcset="{{ asset($s['cover'] . '-mobile.webp') }}"><img src="{{ asset($s['cover'] . '-1800.webp') }}" srcset="{{ asset($s['cover'] . '-1200.webp') }} 1200w, {{ asset($s['cover'] . '-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="{{ $s['alt'] ?? '' }}" {!! $i === 0 ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"' !!}></picture>

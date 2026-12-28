@@ -3,6 +3,9 @@
 @section('actions')<a href="{{ route('admin.articles.create') }}" class="btn btn-sm btn-brun"><i class="bi bi-plus-lg me-1"></i>Nouvelle analyse</a>@endsection
 @section('content')
 <p class="text-muted mb-4">Bonjour {{ explode(' ', auth()->user()->name)[0] }}, voici l'activité du site sur les 30 derniers jours.</p>
+@if($legal = \App\Models\Setting::missingLegal())
+<div class="alert alert-warning"><strong>Mentions légales incomplètes.</strong> À renseigner : {{ implode(', ', $legal) }}.@if(auth()->user()->isAdmin()) <a href="{{ route('admin.settings.edit') }}#t-legal" class="alert-link">Compléter dans Paramètres › Mentions légales</a>@endif</div>
+@endif
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3"><a class="kpi" href="{{ route('admin.stats') }}"><div class="ic"><i class="bi bi-eye"></i></div><div class="n">{{ number_format($kpis['views'], 0, ',', ' ') }}</div><div class="l">pages vues
     @if(!is_null($kpis['views_trend']))<span class="t {{ $kpis['views_trend'] >= 0 ? 'text-success' : 'text-danger' }}">{{ $kpis['views_trend'] >= 0 ? '+' : '' }}{{ $kpis['views_trend'] }} %</span>@endif</div></a></div>

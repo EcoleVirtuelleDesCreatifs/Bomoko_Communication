@@ -2,6 +2,19 @@
    Navigation · apparitions · filtres · formulaire en 3 étapes · carrousels · newsletter */
 document.addEventListener('DOMContentLoaded', () => {
   const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+  /* Version anglaise (Google Traduction) : la page est servie par *.translate.goog.
+     Les formulaires visent l'adresse d'origine (data-endpoint) et « FR » ramène au site. */
+  const translated = /\.translate\.goog$/.test(location.hostname);
+  const post = form => fetch(translated ? form.dataset.endpoint : form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}})
+    .then(r => r.json().then(j => ({ok: r.ok, j})));
+  if (translated) {
+    const fr = $('[data-lang="fr"]'), en = $('[data-lang="en"]');
+    if (fr && en) {
+      fr.classList.remove('on'); fr.removeAttribute('aria-current'); en.classList.add('on'); en.setAttribute('aria-current', 'true');
+      fr.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); (window.top || window).location.href = fr.dataset.home; }, true);
+      en.addEventListener('click', e => e.preventDefault());
+    }
+  }
   const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
 
   /* Navigation : fond au défilement, retour haut, lien actif (sections) */
@@ -87,8 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const err = form.querySelector('.q-error');
       err && err.classList.add('d-none');
       next.disabled = true; next.innerHTML = 'Envoi… <span class="spinner-border spinner-border-sm ms-1"></span>';
-      fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}})
-        .then(r => r.json().then(j => ({ok: r.ok, j})))
+      post(form)
         .then(({ok, j}) => {
           if (!ok) throw new Error(j.message || (j.errors ? Object.values(j.errors)[0][0] : 'Envoi impossible.'));
           show(4); window.gtag && gtag('event', 'generate_lead', {form: form.id});
@@ -99,6 +111,26 @@ document.addEventListener('DOMContentLoaded', () => {
     prev.addEventListener('click', () => show(step - 1));
     const modal = form.closest('.modal');
     modal && modal.addEventListener('hidden.bs.modal', () => { form.reset(); show(1); });
+  });
+
+  /* Rendez-vous : le visiteur propose un jour ouvré et une heure */
+  $$('.rdv-form').forEach(form => {
+    const date = form.querySelector('[name=date]'), btn = form.querySelector('button'), err = form.querySelector('.q-error');
+    const checkDay = () => { const d = new Date(date.value + 'T00:00:00Z').getUTCDay(); date.setCustomValidity(date.value && (d === 0 || d === 6) ? 'week-end' : ''); };
+    date.addEventListener('change', () => { checkDay(); date.classList.toggle('is-invalid', !date.checkValidity()); });
+    form.addEventListener('submit', e => {
+      e.preventDefault(); checkDay();
+      const fields = [...form.querySelectorAll('[required]')];
+      fields.forEach(f => f.classList.toggle('is-invalid', !f.checkValidity()));
+      const bad = fields.find(f => !f.checkValidity());
+      if (bad) return bad.focus();
+      err.classList.add('d-none'); btn.disabled = true;
+      post(form).then(({ok, j}) => {
+        if (!ok) throw new Error(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Envoi impossible.'));
+        const p = document.createElement('p'); p.className = 'rdv-ok'; p.setAttribute('role', 'status'); p.textContent = j.message; form.replaceWith(p);
+        window.gtag && gtag('event', 'generate_lead', {form: 'rendez-vous'});
+      }).catch(x => { err.textContent = x.message || 'Envoi impossible, réessayez ou écrivez-nous.'; err.classList.remove('d-none'); btn.disabled = false; });
+    });
   });
 
   /* Carrousels d'en-tête : barres de progression, compteur, pause, clavier */
@@ -154,8 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('.nl').forEach(f => f.addEventListener('submit', e => {
     e.preventDefault(); if (!f.checkValidity()) return;
     const btn = f.querySelector('button'); btn && (btn.disabled = true);
-    fetch(f.action, {method: 'POST', body: new FormData(f), headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}})
-      .then(r => r.json().then(j => ({ok: r.ok, j})))
+    post(f)
       .then(({ok, j}) => {
         if (!ok) throw new Error(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Inscription impossible.'));
         f.innerHTML = '<p class="mb-0 fw-semibold" style="color:var(--or)"><i class="bi bi-check-circle me-1"></i>' + (j.message || 'Merci, inscription confirmée.') + '</p>';

@@ -18,7 +18,7 @@
       <td class="small text-nowrap">{{ $m->created_at->format('d/m/Y H:i') }}</td>
       <td>{{ $m->name }}<div class="small text-muted fw-normal">{{ $m->email }}</div></td>
       <td class="small">{{ $m->organization }}<div class="text-muted fw-normal">{{ $m->structureLabel() }}</div></td>
-      <td class="small fw-normal">{{ $m->expertise }}<div class="text-muted">{{ \Illuminate\Support\Str::limit($m->message, 70) }}</div></td>
+      <td class="small fw-normal">{{ $m->meeting_at ? 'Rendez-vous · ' . $m->meeting_at->format('d/m/Y H:i') : $m->expertise }}<div class="text-muted">{{ \Illuminate\Support\Str::limit($m->message, 70) }}</div></td>
       <td class="small text-nowrap fw-normal">{{ $m->budget }}</td>
       <td><span class="st st-{{ $m->status }}">{{ $m->statusLabel() }}</span></td>
     </tr>

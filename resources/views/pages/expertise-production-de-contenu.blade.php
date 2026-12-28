@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page" aria-roledescription="carrousel" aria-label="Pilier 03 · Influence – diaporama">
+<header class="hs page band">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('expertises') }}">Expertises</a></li><li aria-current="page">Production de contenu</li></ol></nav></div></div>
-  <div id="hs5" class="carousel slide carousel-fade" data-bs-interval="7000">
-    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
+  <div id="hs5" class="carousel slide carousel-fade">
+    <div class="carousel-inner"><div class="carousel-item active">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/pilier-influence-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/pilier-influence-1586.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-influence-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-influence-1586.webp') }} 1586w" sizes="max(100vw, 1200px)" style="object-position:50% 10%" alt="Animateur souriant au micro dans un studio de podcast" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Pilier 03 · Influence</span>
@@ -13,31 +13,8 @@
     
     <div class="anim a4"><div class="hs-meta"><div><small>Pilier</small><span>Influence</span></div><div><small>Pour qui</small><span>Institutions, bailleurs et ONG, entreprises, dirigeants</span></div><div><small>Format</small><span>Ponctuel ou continu</span></div></div></div>
   </div></div>
-</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1573164574308-edcb95e8b261-1400.webp') }}" srcset="{{ asset('assets/img/photos/1573164574308-edcb95e8b261-800.webp') }} 800w, {{ asset('assets/img/photos/1573164574308-edcb95e8b261-1400.webp') }} 1400w, {{ asset('assets/img/photos/1573164574308-edcb95e8b261-2000.webp') }} 2000w" sizes="100vw" alt="Professionnelle rédigeant sur ordinateur" loading="lazy" decoding="async"></div>
-  <div class="container hs-caption"><div class="inner">
-    <span class="kicker anim">Influence</span>
-    <h2 class="hs-title anim a2">Démontrer et proposer pour <span class="gold">convaincre</span>.</h2>
-    <p class="lead anim a3">Storytelling, plaidoyers, contenus pédagogiques : une écriture claire pour des sujets complexes.</p>
-    
-    
-  </div></div>
-</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><img src="{{ asset('assets/img/photos/1612548403247-aa2873e9422d-1400.webp') }}" srcset="{{ asset('assets/img/photos/1612548403247-aa2873e9422d-800.webp') }} 800w, {{ asset('assets/img/photos/1612548403247-aa2873e9422d-1400.webp') }} 1400w, {{ asset('assets/img/photos/1612548403247-aa2873e9422d-2000.webp') }} 2000w" sizes="100vw" alt="Caméra professionnelle sur trépied" loading="lazy" decoding="async"></div>
-  <div class="container hs-caption"><div class="inner">
-    <span class="kicker anim">Médias et hors médias</span>
-    <h2 class="hs-title anim a2">Être présent là où sont <span class="gold">vos publics</span>.</h2>
-    <p class="lead anim a3">Influence digitale, campagnes médias et hors médias, coordonnées de bout en bout.</p>
-    
-    
-  </div></div>
 </div></div>
   </div>
-  <div class="hs-controls"><div class="container">
-  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
-  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Pilier 03 · Influence</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Influence</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Médias et hors médias</span></button></div>
-  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
-</div></div>
 </header>
 @endsection
 
@@ -65,21 +42,9 @@
   </div></div>
 </section>
 
-<section class="section bg-white">
-  <div class="container">
-    <div class="row g-4 g-lg-5 align-items-end mb-5">
-      <div class="col-lg-7"><span class="kicker rv">Notre méthode</span><h2 class="h-section rv d1">Du diagnostic à <em>l'impact</em></h2></div>
-      <div class="col-lg-5"><p class="sub rv d2 mb-0">Ponctuelle ou continue, notre offre d'accompagnement est adaptable et modulable selon vos objectifs, vos besoins, au moment opportun.</p></div>
-    </div>
-    <div class="row g-4"><div class="col-lg-4 rv d0"><div class="offer-col">
-  <div class="ico"><i class="bi bi-person-check" aria-hidden="true"></i></div><h3>Accompagnement personnalisé</h3><ul class="offer-list"><li><strong>Détermination du profil client</strong> : audits internes et externes d'image et de réputation</li><li><strong>Analyse situationnelle</strong></li><li><strong>Veille média</strong></li><li><strong>Stratégie de communication et plan d'actions</strong> : définition et mise en place</li><li><strong>Coaching</strong> : communication de crise et personal branding</li></ul></div></div><div class="col-lg-4 rv d1"><div class="offer-col dark">
-  <div class="ico"><i class="bi bi-pen" aria-hidden="true"></i></div><h3>Impact éditorial</h3><ul class="offer-list"><li><strong>Stratégie à court, moyen et long terme</strong> : notes stratégiques, plan de développement, media training</li><li><strong>Tribunes et plaidoyers</strong></li><li><strong>Communiqués et dossiers de presse</strong></li><li><strong>Supports institutionnels</strong> : rapports annuels, rapports RSE, brochures, guides, études</li><li><strong>Contenus tout support</strong> : à caractère promotionnel, informatif ou didactique</li><li><strong>Storytelling</strong> : inspirer les publics ambassadeurs pour mieux faire comprendre l'ADN et les objectifs de nos clients</li></ul></div></div><div class="col-lg-4 rv d2"><div class="offer-col">
-  <div class="ico"><i class="bi bi-broadcast" aria-hidden="true"></i></div><h3>Influence & relations publiques</h3><ul class="offer-list"><li><strong>Diffusion et analyse d'impact des messages</strong> : campagnes médias et mobilisation de relais presse</li><li><strong>Animation des réseaux sociaux</strong></li><li><strong>Relation influenceurs et leaders d'opinion</strong></li><li><strong>Revue de presse et analyse de la performance</strong></li><li><strong>Plans de communication</strong> : coordination et déploiement, internes et externes, média et hors média</li></ul></div></div></div>
-  </div>
-</section>
 <section class="section">
   <div class="container">
-    <span class="kicker rv">Nos autres piliers</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3"><span class="kicker rv">Nos autres piliers</span><a class="link-arrow rv" href="{{ route('expertises') }}#offre">Comment nous vous accompagnons <i class="bi bi-arrow-right"></i></a></div>
     <div class="row g-4 mt-2"><div class="col-md-6 rv"><a href="{{ route('expertises.show', 'creation-de-sens') }}" class="exp-card">
       <span class="exp-num">[ 01 · Identité ]</span><div class="exp-ico"><i class="bi bi-fingerprint" aria-hidden="true"></i></div>
       <h3>Création de sens</h3><p class="text-muted mb-3">Donner du sens à vos engagements et à vos décisions.</p><span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></a></div><div class="col-md-6 rv"><a href="{{ route('expertises.show', 'communication-a-impact') }}" class="exp-card">

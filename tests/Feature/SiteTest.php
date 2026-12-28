@@ -364,4 +364,58 @@ class SiteTest extends TestCase
         $this->get('/')->assertOk();
         $this->assertSame(['Suivie'], ContactMessage::pluck('name')->all());
     }
+
+    public function test_un_visiteur_propose_un_creneau_de_rendez_vous(): void
+    {
+        $this->travelTo('2027-01-04 09:00:00');             // un lundi
+        Mail::fake();
+        $form = fn (array $x = []) => $x + ['date' => '2027-01-06', 'time' => '10:00', 'meeting_mode' => 'visio', 'name' => 'Awa', 'email' => 'awa@example.ci', 'consent' => 1, 'shown_at' => encrypt(time() - 30)];
+        $this->get('/contact')->assertOk()->assertSee('Proposer ce créneau')->assertSee('min="2027-01-05"', false);
+        foreach ([['date' => '2027-01-04'], ['date' => '2027-01-09'], ['date' => '2028-01-05'], ['date' => 'demain'], ['time' => '03:00'], ['meeting_mode' => 'x'], ['consent' => null]] as $bad) {
+            $this->postJson('/rendez-vous', $form($bad))->assertStatus(422);
+            $this->travel(1)->minutes();
+        }
+        $this->postJson('/rendez-vous', $form())->assertOk()->assertJsonFragment(['message' => 'Merci, votre créneau nous est bien parvenu. Nous vous confirmons le rendez-vous par e-mail.']);
+        $msg = ContactMessage::sole();
+        $this->assertSame('mercredi 6 janvier 2027 à 10:00 (GMT), en visio', $msg->meetingLabel());
+        Mail::assertSent(VisitorRequestMail::class, fn ($m) => $m->hasSubject('[Site BOMOKO] Demande de rendez-vous de Awa'));
+        Mail::sent(VisitorRequestMail::class)->first()->assertSeeInHtml('mercredi 6 janvier 2027 à 10:00');
+        Mail::sent(\App\Mail\VisitorCopyMail::class)->first()->assertSeeInHtml('mercredi 6 janvier 2027 à 10:00');
+        $admin = User::where('role', 'admin')->first();
+        $this->actingAs($admin)->get('/admin/messages/' . $msg->id)->assertOk()->assertSee('mercredi 6 janvier 2027 à 10:00');
+        $this->get('/admin/messages')->assertOk()->assertSee('Rendez-vous · 06/01/2027 10:00');
+        $this->assertStringContainsString('mercredi 6 janvier', $this->get('/admin/messages/export')->streamedContent());
+        Setting::put(['booking_url' => 'https://calendly.com/x']);
+        $this->get('/contact')->assertSee('Choisir un créneau')->assertDontSee('Proposer ce créneau');
+    }
+
+    public function test_chaque_page_a_son_role_et_les_services_gardent_leur_nom(): void
+    {
+        $pages = ['/', '/agence', '/references', '/equipe', '/expertises/creation-de-sens', '/expertises/communication-a-impact', '/expertises/production-de-contenu'];
+        foreach ($pages as $url) {                          // le catalogue n'existe que sur Expertises
+            $this->get($url)->assertOk()->assertDontSee('offer-col', false)->assertDontSee('Conception de contenu')->assertDontSee('hs-controls', false);
+        }
+        $this->get('/expertises')->assertSee('offer-col', false)->assertSee('id="offre"', false);
+        $this->get('/contact')->assertSee('<option value="Production de contenu">', false)->assertDontSee('<option>Communication de crise', false);
+    }
+
+    public function test_version_anglaise_automatique(): void
+    {
+        $o = 'https://' . str_replace(['-', '.'], ['--', '-'], parse_url(config('app.url'), PHP_URL_HOST)) . '.translate.goog';
+        $this->get('/agence')->assertSee($o . '/agence?_x_tr_sl=fr&amp;_x_tr_tl=en&amp;_x_tr_hl=en', false);
+        $this->assertSame('https://bomoko--africa-com.translate.goog', translated_origin('https://bomoko-africa.com'));
+        $this->postJson('/newsletter', ['email' => 'reader@example.com'], ['Origin' => $o])->assertOk()->assertHeader('Access-Control-Allow-Origin', $o);
+        $this->postJson('/newsletter', ['email' => 'x@example.com'], ['Origin' => 'https://autre.example'])->assertHeader('Access-Control-Allow-Origin', $o);
+        $this->get('/admin/connexion', ['Origin' => $o])->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
+    public function test_mentions_legales_completes_ou_signalees(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->get('/mentions-legales')->assertDontSee('Hébergeur')->assertDontSee('RCCM');
+        $this->actingAs($admin)->get('/admin')->assertSee('Mentions légales incomplètes');
+        Setting::put(['legal_form' => 'SARL', 'capital' => '1 000 000', 'rccm' => 'RCCM-TEST', 'ncc' => 'NCC-TEST', 'publication_director' => 'Awa Koné', 'host_info' => 'Hébergeur test, Abidjan']);
+        $this->get('/mentions-legales')->assertSeeInOrder(['SARL', '1 000 000 FCFA', 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', 'Hébergeur', 'Hébergeur test, Abidjan']);
+        $this->get('/admin')->assertDontSee('Mentions légales incomplètes');
+    }
 }

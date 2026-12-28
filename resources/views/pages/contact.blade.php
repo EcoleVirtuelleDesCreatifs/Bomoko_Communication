@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page" aria-roledescription="carrousel" aria-label="Contact – diaporama">
+<header class="hs page band slim">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Contact</li></ol></nav></div></div>
-  <div id="hs10" class="carousel slide carousel-fade" data-bs-interval="7000">
-    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
+  <div id="hs10" class="carousel slide carousel-fade">
+    <div class="carousel-inner"><div class="carousel-item active">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-contact-projet-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-contact-projet-1800.webp') }}" srcset="{{ asset('assets/img/visuels/cover-contact-projet-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-contact-projet-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Femme souriante au téléphone" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Contact</span>
@@ -13,31 +13,8 @@
     
     
   </div></div>
-</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
-  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-contact-rendez-vous-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-contact-rendez-vous-1800.webp') }}" srcset="{{ asset('assets/img/visuels/cover-contact-rendez-vous-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-contact-rendez-vous-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Conseillère prenant des notes pendant un entretien autour d'un café" loading="lazy" decoding="async"></picture></div>
-  <div class="container hs-caption"><div class="inner">
-    <span class="kicker anim">Rendez-vous</span>
-    <h2 class="hs-title anim a2">Un premier échange de <span class="gold">30 minutes</span>.</h2>
-    <p class="lead anim a3">Gratuit et confidentiel, en visio ou dans nos bureaux d'Abidjan.</p>
-    
-    
-  </div></div>
-</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
-  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-contact-abidjan-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-contact-abidjan-1800.webp') }}" srcset="{{ asset('assets/img/visuels/cover-contact-abidjan-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-contact-abidjan-1800.webp') }} 1800w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Le Plateau d'Abidjan, la lagune et le pont au coucher du soleil" loading="lazy" decoding="async"></picture></div>
-  <div class="container hs-caption"><div class="inner">
-    <span class="kicker anim">Nous trouver</span>
-    <h2 class="hs-title anim a2">Basés à <span class="gold">Abidjan</span>.</h2>
-    <p class="lead anim a3">Au cœur de l'Afrique de l'Ouest, à l'écoute de tout le continent.</p>
-    
-    
-  </div></div>
 </div></div>
   </div>
-  <div class="hs-controls"><div class="container">
-  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
-  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Contact</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Rendez-vous</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Nous trouver</span></button></div>
-  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
-</div></div>
 </header>
 @endsection
 
@@ -60,9 +37,10 @@
         @include('partials.qform', ['prefix' => 'p', 'inline' => true])
       </div></div>
       <div class="col-lg-5">
-        <div class="card-bk card-dark mb-4 rv d1" id="rdv"><div class="ico"><i class="bi bi-calendar-check"></i></div><h3>Réserver un rendez-vous</h3><p class="mb-3">Un échange de 30 minutes en visio ou dans nos bureaux, gratuit et confidentiel.</p>
-          @if(setting('booking_url'))<a class="btn btn-or" href="{{ setting('booking_url') }}" target="_blank" rel="noopener">Choisir un créneau <i class="bi bi-arrow-right ms-1"></i></a>
-          @else<button class="btn btn-or" data-bs-toggle="modal" data-bs-target="#contactModal">Proposer un créneau <i class="bi bi-arrow-right ms-1"></i></button>@endif
+        <div class="card-bk card-dark mb-4 rv d1" id="rdv"><div class="ico"><i class="bi bi-calendar-check" aria-hidden="true"></i></div><h2 class="h4 text-white">Réserver un rendez-vous</h2>
+          @if(setting('booking_url'))<p class="mb-3">Un échange de 30 minutes en visio ou dans nos bureaux, gratuit et confidentiel.</p><a class="btn btn-or" href="{{ setting('booking_url') }}" target="_blank" rel="noopener">Choisir un créneau <i class="bi bi-arrow-right ms-1"></i></a>
+          @else<p class="mb-3">30 minutes, gratuites et confidentielles. Choisissez le jour et l'heure : nous vous confirmons le rendez-vous par e-mail.</p>
+          @include('partials.rdv-form')@endif
         </div>
         @if(setting('kit_media'))
         <div class="kit rv d2"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i><div><strong style="color:var(--brun)">Kit média</strong><p class="small text-muted mb-1">Présentation de l'agence, logos, photos HD, contacts presse.</p><a class="link-arrow" href="{{ media_url(setting('kit_media')) }}">Télécharger le PDF <i class="bi bi-arrow-right"></i></a></div></div>

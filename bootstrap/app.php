@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\HandleRedirects::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->web(append: [\App\Http\Middleware\TrackPageView::class]);
+        // Formulaires publics sans compte : envoyés aussi depuis la version anglaise, où le cookie de session n'existe pas.
+        // Protégés par le pot de miel, la limite d'envoi et l'heure d'affichage chiffrée.
+        $middleware->validateCsrfTokens(except: ['contact', 'rendez-vous', 'newsletter']);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class, 'active' => \App\Http\Middleware\EnsureActive::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));

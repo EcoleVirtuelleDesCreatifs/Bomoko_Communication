@@ -56,9 +56,9 @@ class MessageController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Date', 'Statut', 'Nom', 'Structure', 'Type', 'E-mail', 'Téléphone', 'Expertise', 'Budget', 'Échéance', 'Message', 'Notes'], ';');
+            fputcsv($out, ['Date', 'Statut', 'Nom', 'Structure', 'Type', 'E-mail', 'Téléphone', 'Expertise', 'Budget', 'Échéance', 'Rendez-vous proposé', 'Message', 'Notes'], ';');
             foreach ($rows as $m) {
-                fputcsv($out, csv_safe([$m->created_at->format('d/m/Y H:i'), $m->statusLabel(), $m->name, $m->organization, $m->structureLabel(), $m->email, $m->phone, $m->expertise, $m->budget, $m->deadline, $m->message, $m->notes]), ';');
+                fputcsv($out, csv_safe([$m->created_at->format('d/m/Y H:i'), $m->statusLabel(), $m->name, $m->organization, $m->structureLabel(), $m->email, $m->phone, $m->expertise, $m->budget, $m->deadline, $m->meetingLabel(), $m->message, $m->notes]), ';');
             }
             fclose($out);
         }, 'demandes-bomoko-' . date('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

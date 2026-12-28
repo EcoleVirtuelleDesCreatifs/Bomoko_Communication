@@ -32,6 +32,7 @@ class VisitorNotifier
                 . ($copy ? ' Voici la copie de votre demande.' : ''),
             body: $copy ? $msg->message : null,
             rows: $copy ? [
+                'Créneau proposé (à confirmer)' => $msg->meetingLabel(),
                 'Structure' => $msg->organization, 'Profil' => $msg->structureLabel(), 'Téléphone' => $msg->phone,
                 'Expertise' => $msg->expertise, 'Budget' => $msg->budget, 'Échéance' => $msg->deadline,
             ] : [],

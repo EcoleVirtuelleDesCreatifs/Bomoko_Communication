@@ -33,7 +33,7 @@
         <div class="col-md-4"><x-admin.input name="opening_hours" label="Horaires" :value="$s['opening_hours']" /></div>
         <div class="col-md-4"><x-admin.input name="geo_lat" label="Latitude (carte)" :value="$s['geo_lat']" /></div>
         <div class="col-md-4"><x-admin.input name="geo_lng" label="Longitude (carte)" :value="$s['geo_lng']" /></div>
-        <div class="col-12"><x-admin.input name="booking_url" type="url" label="Lien de prise de rendez-vous (Calendly, Google Agenda…)" :value="$s['booking_url']" help="Vide : le bouton ouvre le formulaire de contact." /></div>
+        <div class="col-12"><x-admin.input name="booking_url" type="url" label="Lien de prise de rendez-vous (Calendly, Google Agenda…)" :value="$s['booking_url']" help="Vide : le visiteur propose lui-même une date et une heure sur la page Contact." /></div>
       </div>
     </div>
     <div class="tab-pane fade" id="t-social">
