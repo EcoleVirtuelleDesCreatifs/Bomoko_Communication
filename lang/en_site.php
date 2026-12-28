@@ -29,6 +29,8 @@ return [
     'Agence multiculturelle à vocation panafricaine, BOMOKO conçoit des stratégies de communication à forte dimension éditoriale pour rayonner en Afrique francophone et au-delà.' => 'A multicultural agency with a pan-African vocation, BOMOKO designs communication strategies with a strong editorial dimension, to help you shine in French-speaking Africa and beyond.',
     'Parlons de votre projet' => 'Let\'s talk about your project',
     'Nos références' => 'Our references',
+    'Quatre collègues échangent autour d\'une table de travail' => 'Four colleagues talking around a work table',
+    'Deux responsables observent une place publique et ses institutions depuis une galerie' => 'Two officials looking out over a public square and its institutions from a gallery',
     'Dirigeante en interview face à une caméra' => 'Female leader being interviewed on camera',
     'Deux femmes échangent en marchant devant un bâtiment public' => 'Two women talking as they walk past a public building',
     'Restauratrice au travail sur une sculpture africaine en bois' => 'Restorer working on an African wooden sculpture',

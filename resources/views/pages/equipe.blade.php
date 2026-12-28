@@ -45,7 +45,7 @@
 
 <section class="section" id="valeur">
   <div class="container"><div class="row g-4 g-lg-5 align-items-center">
-    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="720" height="1161" src="{{ asset('assets/img/visuels/oeuvre-sculptures.webp') }}" alt="Sculptures en bois" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="1122" height="1402" src="{{ asset('assets/img/visuels/equipe-reunion-1122.webp') }}" srcset="{{ asset('assets/img/visuels/equipe-reunion-600.webp') }} 600w, {{ asset('assets/img/visuels/equipe-reunion-1122.webp') }} 1122w" sizes="(min-width: 992px) 40vw, 100vw" alt="Quatre collègues échangent autour d'une table de travail" loading="lazy" decoding="async"></div></figure></div>
     <div class="col-lg-7">
       <span class="ghost-word" aria-hidden="true" data-w="Équipe"></span>
       <span class="kicker rv">Notre valeur ajoutée</span>
