@@ -44,7 +44,7 @@
 @section('content')
 
 <nav class="subnav" aria-label="Sur cette page"><div class="container">
-  <a href="#mission">Mission</a><a href="#vision">Vision</a><a href="#valeur">Valeur ajoutée</a><a href="#presence">Présence</a><a href="#marque">Notre marque</a>
+  <a href="#mission">Mission</a><a href="#vision">Vision</a><a href="#presence">Présence</a><a href="#marque">Notre marque</a>
 </div></nav>
 
 <section class="section" id="mission">
@@ -72,23 +72,12 @@
   </div></div>
 </section>
 
-<section class="section" id="valeur">
-  <div class="container">
-    <div class="row align-items-end g-3 mb-5">
-      <div class="col-lg-7"><span class="kicker rv">Notre valeur ajoutée</span>
-        <h2 class="h-section rv d1">Pluridisciplinaire, technique, <em>engagée</em>.</h2></div>
-      <div class="col-lg-5"><p class="sub rv d2 mb-0">Trois raisons de confier votre communication à BOMOKO.</p></div>
-    </div>
-    <div class="row g-4"><div class="col-md-4 rv d0"><div class="card-bk"><div class="ico"><i class="bi bi-globe2" aria-hidden="true"></i></div><h3>Une équipe multiculturelle</h3><p>Des expériences professionnelles sur différents continents, en agences de conseil en communication comme dans la mise en œuvre et le pilotage de projets institutionnels et de développement, dans le public et le privé.</p></div></div><div class="col-md-4 rv d1"><div class="card-bk"><div class="ico"><i class="bi bi-compass" aria-hidden="true"></i></div><h3>Un fort leadership</h3><p>Une passion commune : écrire des stratégies puissantes, précises et engagées.</p></div></div><div class="col-md-4 rv d2"><div class="card-bk"><div class="ico"><i class="bi bi-sliders" aria-hidden="true"></i></div><h3>Des narratifs adaptés</h3><p>Une détermination à adapter les narratifs, les méthodes et les ressources aux enjeux spécifiques de chacun de nos clients.</p></div></div></div>
-  </div>
-</section>
-
 <section class="section" id="presence">
   <div class="container"><div class="row g-4 g-lg-5 align-items-center">
     <div class="col-lg-5">
       <span class="kicker rv">Présence</span>
       <h2 class="h-section rv d1">Depuis Abidjan, <em>en Afrique francophone et au-delà</em></h2>
-      <p class="sub rv d2">Notre siège est situé {{ setting('address') }}, à Abidjan. Nos références couvrent notamment la Côte d'Ivoire, la République démocratique du Congo, le Congo et la Guinée, ainsi que des partenaires de la coopération internationale.</p>
+      <p class="sub rv d2">Nos bureaux sont situés {{ setting('address') }}, à Abidjan. Nos références couvrent notamment la Côte d'Ivoire, la République démocratique du Congo, le Congo et la Guinée, ainsi que des partenaires de la coopération internationale.</p>
       <div class="country-list rv d3"><span class="hq">Côte d'Ivoire · Siège</span><span>RD Congo</span><span>Congo</span><span>Guinée</span></div>
     </div>
     <div class="col-lg-7 rv d1"><div class="presence p-0 overflow-hidden"><div class="ph-img ratio-43"><img width="1536" height="1024" src="{{ asset('assets/img/visuels/carte-presence-abidjan-800.webp') }}" srcset="{{ asset('assets/img/visuels/carte-presence-abidjan-800.webp') }} 800w, {{ asset('assets/img/visuels/carte-presence-abidjan-1536.webp') }} 1536w" sizes="(min-width: 992px) 58vw, 100vw" alt="Carte de l'Afrique : siège à Abidjan, références en RD Congo, au Congo et en Guinée" loading="lazy" decoding="async"></div></div></div>

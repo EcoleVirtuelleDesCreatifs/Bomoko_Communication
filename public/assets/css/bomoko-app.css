@@ -49,3 +49,28 @@
 @media(max-width:575px){.legal-id div{grid-template-columns:1fr}}
 #rdv{height:auto}
 .exp-row .tag-list{margin-bottom:1.4rem}
+
+/* Diaporamas des pages intérieures : hauteur réduite. « slim » : Contact et Analyses. */
+.hs.page{height:auto;min-height:480px;max-height:none}
+.hs.page.slim{min-height:420px}
+.hs.page.compact{min-height:320px}
+.hs.page .carousel,.hs.page .carousel-inner,.hs.page .carousel-item{height:auto;min-height:inherit}
+.hs.page .hs-caption{height:auto;min-height:inherit;padding-top:8.2rem;padding-bottom:6.6rem}
+.hs.page.compact .hs-caption{padding-bottom:2.5rem}
+.hs.page .hs-caption h1,.hs.page .hs-caption h2.hs-title{font-size:clamp(1.8rem,3.4vw,2.8rem);margin:.6rem 0 .8rem}
+.hs.page .hs-caption .lead{margin-bottom:0}
+.hs.page .hs-controls{bottom:1.2rem}
+/* Accueil : cartes d'orientation, compactes sur mobile */
+.home-card p{color:var(--gris);margin:.4rem 0 .9rem}
+@media(max-width:767px){
+.home-card{display:grid;grid-template-columns:minmax(96px,28%) 1fr}.home-card .ph-img{aspect-ratio:auto;height:100%;border-radius:0}.home-card .p-4{padding:1.1rem!important}
+.hs.page{min-height:430px}.hs.page.slim{min-height:390px}.hs.page.compact{min-height:280px}
+.hs.page .hs-caption{padding-top:7.4rem;padding-bottom:5rem}
+.hs.page .hs-caption .lead{font-size:1rem}
+.hs.page .hs-meta{gap:.8rem 1.6rem;margin-top:1rem;font-size:.92rem}
+}
+/* Diapositives superposées : la page ne bouge pas d'une diapositive à l'autre. Les photos cachées ne sont pas chargées. */
+.hs.page .carousel-inner{display:grid}
+.hs.page .carousel-item{display:block;grid-area:1/1;float:none;margin:0}
+.hs.page .carousel-item:not(.active):not(.carousel-item-next):not(.carousel-item-prev){visibility:hidden}
+.hs.page .carousel-item:not(.active):not(.carousel-item-next):not(.carousel-item-prev) .hs-media{display:none}

@@ -395,6 +395,9 @@ class SiteTest extends TestCase
         foreach ($pages as $url) {                          // le catalogue n'existe que sur Expertises
             $this->get($url)->assertOk()->assertDontSee('offer-col', false)->assertDontSee('Conception de contenu');
         }
+        $this->get('/')->assertDontSee('Employee advocacy');      // la liste des savoir-faire : Expertises seulement
+        $this->get('/agence')->assertDontSee('Notre valeur ajoutée');
+        $this->get('/equipe')->assertSee('Notre valeur ajoutée');
         foreach (['/', '/agence', '/expertises', '/references', '/equipe', '/analyses', '/contact'] as $url) {
             $this->get($url)->assertSee('hs-controls', false);     // diaporamas d'en-tête
         }
@@ -415,8 +418,11 @@ class SiteTest extends TestCase
     public function test_mentions_legales_completes_ou_signalees(): void
     {
         $admin = User::where('role', 'admin')->first();
-        $this->get('/mentions-legales')->assertDontSee('Hébergeur')->assertDontSee('RCCM');
-        $this->actingAs($admin)->get('/admin')->assertSee('Mentions légales incomplètes');
+        $this->get('/mentions-legales')->assertDontSee('Hébergeur')->assertSeeInOrder(['SAS', '10 000 000 FCFA', 'CI-ABJ-03-2022-B16-00105', 'CI-2022-0032003-D', '2243445-Y', 'Abidjan Plateau 01, Boîte Postale 12662', 'Immeuble Émeraude']);
+        Setting::put(['rccm' => '', 'capital' => '5 000 000']);     // champ enregistré vide : rempli ; valeur saisie : respectée
+        (require database_path('migrations/2026_12_28_000002_fill_legal_information.php'))->up();
+        $this->assertSame(['CI-ABJ-03-2022-B16-00105', '5 000 000'], [setting('rccm'), setting('capital')]);
+        $this->actingAs($admin)->get('/admin')->assertSee('Mentions légales incomplètes')->assertSee('À renseigner : directeur de la publication, hébergeur.');
         Setting::put(['legal_form' => 'SARL', 'capital' => '1 000 000', 'rccm' => 'RCCM-TEST', 'ncc' => 'NCC-TEST', 'publication_director' => 'Awa Koné', 'host_info' => 'Hébergeur test, Abidjan']);
         $this->get('/mentions-legales')->assertSeeInOrder(['SARL', '1 000 000 FCFA', 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', 'Hébergeur', 'Hébergeur test, Abidjan']);
         $this->get('/admin')->assertDontSee('Mentions légales incomplètes');

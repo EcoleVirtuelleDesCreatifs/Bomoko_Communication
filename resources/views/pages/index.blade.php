@@ -59,10 +59,10 @@
       <span class="kicker rv">Notre mission</span>
       <h2 class="h-section rv d1">Une communication moderne et inclusive, <em>gage d'un écho durable</em>.</h2>
       <p class="sub rv d2" style="max-width:none">BOMOKO, agence multiculturelle à vocation panafricaine basée à Abidjan, est présente à vos côtés pour structurer votre image de marque et promouvoir votre vision par des outils de communication modernes et inclusifs, gage d'une performance et d'un écho durable.</p>
-      <p class="rv d2">Nous construisons des stratégies de communication à forte dimension éditoriale, grâce à une connaissance profonde des besoins de nos clients, pour tous ceux qui souhaitent rayonner en Afrique francophone et au-delà.</p>
+      <p class="rv d2 d-none d-lg-block">Nous construisons des stratégies de communication à forte dimension éditoriale, grâce à une connaissance profonde des besoins de nos clients, pour tous ceux qui souhaitent rayonner en Afrique francophone et au-delà.</p>
       <a href="{{ route('agence') }}" class="link-arrow rv d3">Découvrir l'agence <i class="bi bi-arrow-right"></i></a>
     </div>
-    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="988" height="1592" src="{{ asset('assets/img/visuels/mission-oeuvre-988.webp') }}" srcset="{{ asset('assets/img/visuels/mission-oeuvre-600.webp') }} 600w, {{ asset('assets/img/visuels/mission-oeuvre-760.webp') }} 760w, {{ asset('assets/img/visuels/mission-oeuvre-988.webp') }} 988w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : portrait coloré aux lunettes" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-5 rv d-none d-lg-block"><figure class="art-frame"><div class="ph-img ratio-45"><img width="988" height="1592" src="{{ asset('assets/img/visuels/mission-oeuvre-988.webp') }}" srcset="{{ asset('assets/img/visuels/mission-oeuvre-600.webp') }} 600w, {{ asset('assets/img/visuels/mission-oeuvre-760.webp') }} 760w, {{ asset('assets/img/visuels/mission-oeuvre-988.webp') }} 988w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : portrait coloré aux lunettes" loading="lazy" decoding="async"></div></figure></div>
   </div></div>
 </section>
 
@@ -73,18 +73,18 @@
         <h2 class="h-section rv d1">Trois piliers au cœur de <em>stratégies africaines</em>.</h2></div>
       <div class="col-lg-5"><p class="sub rv d2 mb-0">Identité, image, influence : de la création de sens à la production de contenu, une seule équipe pilote votre communication.</p></div>
     </div>
-    <div class="row g-4"><div class="col-md-6 col-lg-4 rv d0"><a href="{{ route('expertises.show', 'creation-de-sens') }}" class="exp-card p-0">
+    <div class="row g-4"><div class="col-md-6 col-lg-4 rv d0"><a href="{{ route('expertises.show', 'creation-de-sens') }}" class="exp-card p-0 home-card">
   <div class="ph-img ratio-1610"><img width="1586" height="992" src="{{ asset('assets/img/visuels/pilier-identite-1000.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-identite-600.webp') }} 600w, {{ asset('assets/img/visuels/pilier-identite-760.webp') }} 760w, {{ asset('assets/img/visuels/pilier-identite-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-identite-1586.webp') }} 1586w" sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw" alt="Deux professionnels échangent autour d'une maquette d'architecture, vue sur la lagune" loading="lazy" decoding="async"></div>
   <div class="p-4 pt-3"><span class="exp-num">[ 01 · Identité ]</span><h3 class="mt-2">Création de sens</h3>
-  <ul class="exp-list"><li>Politique de mécénat</li><li>Réforme des institutions publiques</li><li>Promotion de politiques publiques</li><li>Partenariats public-privé (PPP)</li><li>Responsabilité sociétale (RSE)</li><li>Valorisation du patrimoine matériel et immatériel</li></ul>
-  <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div><div class="col-md-6 col-lg-4 rv d1"><a href="{{ route('expertises.show', 'communication-a-impact') }}" class="exp-card p-0">
+  <p>Relier vos réformes, vos partenariats et vos engagements à des valeurs et à des preuves.</p>
+  <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div><div class="col-md-6 col-lg-4 rv d1"><a href="{{ route('expertises.show', 'communication-a-impact') }}" class="exp-card p-0 home-card">
   <div class="ph-img ratio-1610"><img width="1586" height="992" src="{{ asset('assets/img/visuels/pilier-image-1000.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-image-600.webp') }} 600w, {{ asset('assets/img/visuels/pilier-image-760.webp') }} 760w, {{ asset('assets/img/visuels/pilier-image-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-image-1586.webp') }} 1586w" sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw" alt="Oratrice à la tribune face à un public attentif" loading="lazy" decoding="async"></div>
   <div class="p-4 pt-3"><span class="exp-num">[ 02 · Image ]</span><h3 class="mt-2">Communication à impact</h3>
-  <ul class="exp-list"><li>Business development</li><li>Branding personnel</li><li>Branding institutionnel</li><li>Country branding</li><li>Gestion du changement</li><li>Employee advocacy</li><li>Communication de crise</li><li>Relations publiques</li></ul>
-  <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div><div class="col-md-6 col-lg-4 rv d2"><a href="{{ route('expertises.show', 'production-de-contenu') }}" class="exp-card p-0">
+  <p>Installer une image qui inspire confiance, y compris en période de changement ou de crise.</p>
+  <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div><div class="col-md-6 col-lg-4 rv d2"><a href="{{ route('expertises.show', 'production-de-contenu') }}" class="exp-card p-0 home-card">
   <div class="ph-img ratio-1610"><img width="1586" height="992" src="{{ asset('assets/img/visuels/pilier-influence-1000.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-influence-600.webp') }} 600w, {{ asset('assets/img/visuels/pilier-influence-760.webp') }} 760w, {{ asset('assets/img/visuels/pilier-influence-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-influence-1586.webp') }} 1586w" sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw" alt="Animateur souriant au micro dans un studio de podcast" loading="lazy" decoding="async"></div>
   <div class="p-4 pt-3"><span class="exp-num">[ 03 · Influence ]</span><h3 class="mt-2">Production de contenu</h3>
-  <ul class="exp-list"><li>Storytelling et plaidoyers</li><li>Contenus didactiques et pédagogiques</li><li>Maison des valeurs</li><li>Image de marque</li><li>Influence digitale</li><li>Campagnes médias et hors médias</li></ul>
+  <p>Démontrer et convaincre, sur tous les supports, médias et hors médias.</p>
   <span class="link-arrow">Découvrir <i class="bi bi-arrow-right"></i></span></div></a></div></div>
   </div>
 </section>
@@ -103,12 +103,12 @@
 
 <section class="section" id="vision">
   <div class="container"><div class="row g-4 g-lg-5 align-items-center">
-    <div class="col-lg-5 rv"><figure class="art-frame"><div class="ph-img ratio-45"><img width="900" height="1748" style="object-position:50% 12%" src="{{ asset('assets/img/visuels/manifeste-portrait-900.webp') }}" srcset="{{ asset('assets/img/visuels/manifeste-portrait-600.webp') }} 600w, {{ asset('assets/img/visuels/manifeste-portrait-760.webp') }} 760w, {{ asset('assets/img/visuels/manifeste-portrait-900.webp') }} 900w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : silhouette rouge sur fond ocre, halo de QR code et de code-barres" loading="lazy" decoding="async"></div></figure></div>
+    <div class="col-lg-5 rv d-none d-lg-block"><figure class="art-frame"><div class="ph-img ratio-45"><img width="900" height="1748" style="object-position:50% 12%" src="{{ asset('assets/img/visuels/manifeste-portrait-900.webp') }}" srcset="{{ asset('assets/img/visuels/manifeste-portrait-600.webp') }} 600w, {{ asset('assets/img/visuels/manifeste-portrait-760.webp') }} 760w, {{ asset('assets/img/visuels/manifeste-portrait-900.webp') }} 900w" sizes="(min-width: 992px) 40vw, 100vw" alt="Œuvre : silhouette rouge sur fond ocre, halo de QR code et de code-barres" loading="lazy" decoding="async"></div></figure></div>
     <div class="col-lg-7">
       <span class="ghost-word" aria-hidden="true" data-w="Vision"></span>
       <span class="kicker rv">Notre vision</span>
       <blockquote class="manifesto-quote rv d1 mt-3">Il ne s'agit plus simplement de déclarer, mais de démontrer et de proposer pour convaincre.</blockquote>
-      <ul class="check-list rv d2"><li><i class="bi bi-check2" aria-hidden="true"></i><div><strong>Du sens et de la transparence.</strong> Consommateurs, citoyens et société civile cherchent des références qui correspondent à leurs valeurs.</div></li><li><i class="bi bi-check2" aria-hidden="true"></i><div><strong>Créer du lien.</strong> À l'ère de l'interaction, communiquer dépasse les produits et services.</div></li><li><i class="bi bi-check2" aria-hidden="true"></i><div><strong>Démontrer plutôt que déclarer.</strong> Au-delà d'une approche normative ou descriptive, la communication doit devenir inclusive, pédagogique et démonstrative.</div></li></ul>
+      <p class="sub rv d2">Du sens, de la transparence et du lien : une communication inclusive, pédagogique et démonstrative.</p>
       <a href="{{ route('agence') }}#vision" class="link-arrow rv d3">Lire notre vision <i class="bi bi-arrow-right"></i></a>
     </div>
   </div></div>
@@ -120,7 +120,7 @@
       <div><span class="kicker rv">Analyses</span><h2 class="h-section rv d1 mb-0">Nos <em>décryptages</em> et tribunes</h2></div>
       <a href="{{ route('analyses.index') }}" class="link-arrow rv d2">Toutes les analyses <i class="bi bi-arrow-right"></i></a>
     </div>
-    <div class="row g-4">@foreach($latest as $a)<div class="col-md-4 rv d{{ $loop->index }}">@include('partials.post-card', ['a' => $a, 'sizes' => '(min-width: 768px) 33vw, 100vw'])</div>@endforeach</div>
+    <div class="row g-4">@foreach($latest as $a)<div class="col-md-4 rv d{{ $loop->index }}{{ $loop->index > 1 ? ' d-none d-md-block' : '' }}">@include('partials.post-card', ['a' => $a, 'sizes' => '(min-width: 768px) 33vw, 100vw'])</div>@endforeach</div>
   </div>
 </section>
 

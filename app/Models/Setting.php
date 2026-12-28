@@ -38,13 +38,14 @@ class Setting extends Model
         'bing_verification' => '',
         'default_og_image' => 'assets/img/og-bomoko.jpg',
         'title_suffix' => '| BOMOKO',
-        'legal_form' => '', 'capital' => '', 'rccm' => '', 'ncc' => '',
+        'legal_form' => 'SAS', 'capital' => '10 000 000', 'rccm' => 'CI-ABJ-03-2022-B16-00105', 'idu' => 'CI-2022-0032003-D', 'ncc' => '2243445-Y',
+        'legal_address' => 'Abidjan Plateau 01, Boîte Postale 12662',
         'publication_director' => '', 'host_info' => '',
         'head_scripts' => '',
     ];
 
     /** Informations légales attendues dans les mentions légales. */
-    public const LEGAL = ['legal_form' => 'forme juridique', 'capital' => 'capital', 'rccm' => 'RCCM', 'ncc' => 'compte contribuable',
+    public const LEGAL = ['legal_form' => 'forme juridique', 'capital' => 'capital', 'rccm' => 'RCCM', 'idu' => 'IDU', 'legal_address' => 'siège social', 'ncc' => 'compte contribuable',
         'publication_director' => 'directeur de la publication', 'host_info' => 'hébergeur'];
 
     /** @return array<int, string> libellés encore vides */

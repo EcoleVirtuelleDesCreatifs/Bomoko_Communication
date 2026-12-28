@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page" aria-roledescription="carrousel" aria-label="Contact – diaporama">
+<header class="hs page slim" aria-roledescription="carrousel" aria-label="Contact – diaporama">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Contact</li></ol></nav></div></div>
   <div id="hs10" class="carousel slide carousel-fade" data-bs-interval="7000">
     <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">

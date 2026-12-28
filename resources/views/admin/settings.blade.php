@@ -50,12 +50,14 @@
     </div>
     <div class="tab-pane fade" id="t-legal">
       <div class="row">
-        <div class="col-md-4"><x-admin.input name="legal_form" label="Forme juridique" :value="$s['legal_form']" placeholder="SARL" /></div>
+        <div class="col-md-4"><x-admin.input name="legal_form" label="Forme juridique" :value="$s['legal_form']" placeholder="SAS" /></div>
         <div class="col-md-4"><x-admin.input name="capital" label="Capital (FCFA)" :value="$s['capital']" /></div>
         <div class="col-md-4"><x-admin.input name="rccm" label="RCCM" :value="$s['rccm']" /></div>
+        <div class="col-md-4"><x-admin.input name="idu" label="Identifiant unique (IDU)" :value="$s['idu']" /></div>
         <div class="col-md-4"><x-admin.input name="ncc" label="Compte contribuable (NCC)" :value="$s['ncc']" /></div>
+        <div class="col-md-12"><x-admin.input name="legal_address" label="Siège social (adresse légale)" :value="$s['legal_address']" help="Adresse déclarée au RCCM. L'adresse des bureaux se règle dans l'onglet Coordonnées." /></div>
         <div class="col-md-8"><x-admin.input name="publication_director" label="Directeur de la publication" :value="$s['publication_director']" /></div>
-        <div class="col-12"><x-admin.input name="host_info" label="Hébergeur (nom, adresse, téléphone)" :value="$s['host_info']" placeholder="LWS, 10 rue Penthièvre, 75008 Paris, France" /></div>
+        <div class="col-12"><x-admin.input name="host_info" label="Hébergeur (nom, adresse, téléphone)" :value="$s['host_info']" placeholder="Nom, adresse, pays" /></div>
       </div>
     </div>
   </div>

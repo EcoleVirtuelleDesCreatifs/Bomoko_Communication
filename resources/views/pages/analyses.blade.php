@@ -2,6 +2,7 @@
 
 @section('hero')
 @include('partials.hero', [
+    'kind' => 'page slim',
     'slides' => $heroSlides,
     'crumbs' => $category ? [['Analyses', route('analyses.index')], [e($category->name), null]] : [['Analyses', null]],
 ])
