@@ -345,7 +345,7 @@ class SiteTest extends TestCase
         $this->postJson('/contact', ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => 'Un projet.', 'consent' => 1])->assertOk();
         $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('contact_messages', 'ip'));
         $this->get('/confidentialite')->assertSee('puis suppression automatique');
-        $this->get('/mentions-legales')->assertDontSee('publiés avec leur accord')->assertSee('ne sont pas publiés sur ce site');
+        $this->get('/mentions-legales')->assertDontSee('publiés avec leur accord')->assertSee('ne publie sur le Site ni le nom ni le logo de ses clients');
         $this->get('/')->assertDontSee('class="lang"', false)->assertSee('mission-oeuvre-988.webp', false);
         foreach ([600, 760, 988] as $w) {
             $this->assertFileExists(public_path("assets/img/visuels/mission-oeuvre-{$w}.webp"));
@@ -418,13 +418,13 @@ class SiteTest extends TestCase
     public function test_mentions_legales_completes_ou_signalees(): void
     {
         $admin = User::where('role', 'admin')->first();
-        $this->get('/mentions-legales')->assertDontSee('Hébergeur')->assertSeeInOrder(['SAS', '10 000 000 FCFA', 'CI-ABJ-03-2022-B16-00105', 'CI-2022-0032003-D', '2243445-Y', 'Abidjan Plateau 01, Boîte Postale 12662', 'Immeuble Émeraude']);
+        $this->get('/mentions-legales')->assertDontSee('. Hébergement')->assertDontSee('Directeur de la publication')->assertDontSee('Unsplash')->assertSeeInOrder(['société par actions simplifiée (SAS) au capital de 10 000 000 FCFA.', 'Abidjan Plateau 01, Boîte Postale 12662', 'Immeuble Émeraude', 'CI-ABJ-03-2022-B16-00105', 'CI-2022-0032003-D', '2243445-Y', '2. Propriété intellectuelle', '2016-555', '2013-450', '9. Droit applicable']);
         Setting::put(['rccm' => '', 'capital' => '5 000 000']);     // champ enregistré vide : rempli ; valeur saisie : respectée
         (require database_path('migrations/2026_12_28_000002_fill_legal_information.php'))->up();
         $this->assertSame(['CI-ABJ-03-2022-B16-00105', '5 000 000'], [setting('rccm'), setting('capital')]);
         $this->actingAs($admin)->get('/admin')->assertSee('Mentions légales incomplètes')->assertSee('À renseigner : directeur de la publication, hébergeur.');
         Setting::put(['legal_form' => 'SARL', 'capital' => '1 000 000', 'rccm' => 'RCCM-TEST', 'ncc' => 'NCC-TEST', 'publication_director' => 'Awa Koné', 'host_info' => 'Hébergeur test, Abidjan']);
-        $this->get('/mentions-legales')->assertSeeInOrder(['SARL', '1 000 000 FCFA', 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', 'Hébergeur', 'Hébergeur test, Abidjan']);
+        $this->get('/mentions-legales')->assertSeeInOrder(['SARL au capital de 1 000 000 FCFA.', 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', '2. Hébergement', 'Hébergeur test, Abidjan', '3. Propriété intellectuelle']);
         $this->get('/admin')->assertDontSee('Mentions légales incomplètes');
     }
 }
