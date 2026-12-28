@@ -589,4 +589,39 @@ class SiteTest extends TestCase
         $this->assertStringNotContainsString("\u{A0}:", $this->get('/en')->getContent());
         $this->assertFileEquals(public_path('robots.txt'), public_path('robots-bomoko.txt'));
     }
+
+    public function test_les_pays_se_reglent_dans_les_parametres(): void
+    {
+        $this->actingAs(User::where('role', 'admin')->first());
+        $base = ['site_name' => 'BOMOKO', 'site_description' => 'Agence', 'email' => 'info@example.ci'];
+        $this->get('/admin/parametres')->assertOk()->assertSee("Côte d'Ivoire\nRD Congo");
+        $this->put('/admin/parametres', $base + ['countries' => "Côte d’Ivoire\r\n\r\nTogo, Bénin\r\nTogo"])->assertSessionHasNoErrors();
+        $this->assertSame(["Côte d'Ivoire", 'Togo', 'Bénin'], \App\Support\Presence::countries());
+        $this->get('/agence')->assertSee('couvrent 3 pays')->assertSee('<span>Bénin</span>', false)->assertDontSee('<span>Niger</span>', false);
+        $this->put('/admin/parametres', $base + ['countries' => ''])->assertSessionHasNoErrors();
+        $this->assertSame(\App\Support\Presence::DEFAULTS, \App\Support\Presence::countries());
+    }
+
+    public function test_essai_d_envoi_depuis_les_parametres(): void
+    {
+        $this->actingAs(User::where('role', 'admin')->first());
+        config(['mail.default' => 'log']);
+        $this->post('/admin/parametres/essai-email')->assertSessionHas('problem');
+        config(['mail.default' => 'smtp']);
+        Mail::fake();
+        $this->post('/admin/parametres/essai-email')->assertSessionHas('status');
+        Mail::assertSent(VisitorRequestMail::class, fn ($m) => $m->hasTo('afriquinfos.all@gmail.com'));
+        User::where('role', 'admin')->update(['role' => 'editor']);
+        $this->actingAs(User::first())->post('/admin/parametres/essai-email')->assertForbidden();
+    }
+
+    public function test_tableau_de_bord_sans_texte_perime(): void
+    {
+        $this->actingAs(User::where('role', 'admin')->first());
+        $this->get('/admin/utilisateurs')->assertSee('ne reçoivent aucune notification')->assertDontSee('un e-mail à chaque demande');
+        $this->get('/admin/clients')->assertSee('ne sont pas publiés');
+        $this->post('/admin/clients', ['name' => 'Sans logo', 'is_active' => 1])->assertSessionHasNoErrors();
+        $this->get('/admin/clients')->assertOk()->assertSee('Sans logo');
+        $this->assertSame(['2250700000001', '33612345678'], array_map(fn ($p) => (new ContactMessage(['phone' => $p]))->whatsappNumber(), ['07 00 00 00 01', '+33 6 12 34 56 78']));
+    }
 }

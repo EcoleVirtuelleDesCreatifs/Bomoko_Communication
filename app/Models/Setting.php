@@ -32,6 +32,7 @@ class Setting extends Model
         'geo_lng' => '-3.9959',
         'linkedin' => '', 'facebook' => '', 'x' => '', 'instagram' => '', 'youtube' => '',
         'booking_url' => '',
+        'countries' => '',                  // vide : liste de Presence::DEFAULTS
         'kit_media' => '',
         'ga4_id' => '',
         'gsc_verification' => '',
@@ -68,7 +69,7 @@ class Setting extends Model
     public static function all_cached(): array
     {
         // memo : une seule lecture du cache par page, au lieu d'une par réglage affiché
-        return Cache::memo()->rememberForever('settings.all', function () {
+        $saved = Cache::memo()->rememberForever('settings.all', function () {
             $db = [];
             try {
                 if (Schema::hasTable('settings')) {
@@ -78,6 +79,7 @@ class Setting extends Model
             }
             return array_merge(self::DEFAULTS, array_filter($db, fn ($v) => $v !== null));
         });
+        return $saved + self::DEFAULTS;     // réglage ajouté par une mise à jour, absent d'un cache plus ancien
     }
 
     public static function get(string $key, $default = null)

@@ -78,7 +78,7 @@
       <span class="kicker rv">Présence</span>
       <h2 class="h-section rv d1">Depuis Abidjan, <em>en Afrique francophone et au-delà</em></h2>
       <p class="sub rv d2">Nos bureaux sont situés {{ setting('address') }}, à Abidjan. Nos références et notre présence couvrent {{ \App\Support\Presence::count() }} pays d'Afrique. Nous travaillons aussi avec des partenaires de la coopération internationale.</p>
-      <div class="country-list rv d3"><span class="hq">Côte d'Ivoire · Siège</span>@foreach(array_slice(\App\Support\Presence::COUNTRIES, 1) as $country)<span>{{ $country }}</span>@endforeach</div>
+      <div class="country-list rv d3"><span class="hq">{{ \App\Support\Presence::countries()[0] }} · Siège</span>@foreach(array_slice(\App\Support\Presence::countries(), 1) as $country)<span>{{ $country }}</span>@endforeach</div>
     </div>
     <div class="col-lg-7 rv d1"><div class="presence p-0 overflow-hidden"><div class="ph-img ratio-43"><img width="1800" height="1350" src="{{ asset('assets/img/visuels/carte-presence-pays' . (is_english() ? '-en' : '') . '-900.webp') }}" srcset="{{ asset('assets/img/visuels/carte-presence-pays' . (is_english() ? '-en' : '') . '-900.webp') }} 900w, {{ asset('assets/img/visuels/carte-presence-pays' . (is_english() ? '-en' : '') . '-1800.webp') }} 1800w" sizes="(min-width: 992px) 58vw, 100vw" alt="Carte de l'Afrique : siège à Abidjan et pays de référence ou de présence de BOMOKO" loading="lazy" decoding="async"></div></div></div>
   </div></div>

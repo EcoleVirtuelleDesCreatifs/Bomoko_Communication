@@ -1,6 +1,6 @@
 @extends('admin.layout')
 @section('title', 'SEO · ' . $page->label)
-@section('actions')<a href="{{ url($page->path) }}" target="_blank" class="btn btn-sm btn-light"><i class="bi bi-eye me-1"></i>Voir la page</a>@endsection
+@section('actions')<a href="{{ url($page->path) }}" target="_blank" rel="noopener" class="btn btn-sm btn-light"><i class="bi bi-eye me-1"></i>Voir la page</a>@endsection
 @section('content')
 <form method="post" enctype="multipart/form-data" action="{{ route('admin.seo.update', $page) }}" class="row g-4">
   @csrf @method('PUT')
@@ -17,7 +17,7 @@
   <div class="col-lg-5"><div class="card-a">
     <h2><i class="bi bi-share"></i>Image de partage (1200 × 630)</h2>
     <img id="ogPrev" src="{{ $page->og_image ? media_url($page->og_image) : media_url(setting('default_og_image')) }}" class="img-prev mb-2" alt="">
-    <input type="file" name="og_image_file" class="form-control mb-2" accept="image/*" data-preview="#ogPrev">
+    <input type="file" name="og_image_file" aria-label="Choisir une image de partage" class="form-control mb-2" accept="image/*" data-preview="#ogPrev">
     <div class="form-text mb-3">Vide : l'image de partage par défaut (Paramètres) est utilisée.</div>
     <button class="btn btn-brun w-100">Enregistrer</button>
   </div></div>

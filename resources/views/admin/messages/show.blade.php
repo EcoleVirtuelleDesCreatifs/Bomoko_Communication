@@ -4,21 +4,21 @@
 @section('content')
 <div class="row g-4">
   <div class="col-lg-8"><div class="card-a">
-    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><div><h2 class="mb-1">{{ $message->name }}</h2><div class="text-muted small">Reçue le {{ $message->created_at->isoFormat('D MMMM YYYY [à] HH:mm') }}@if($message->source_url) · depuis <a href="{{ $message->source_url }}" target="_blank">{{ parse_url($message->source_url, PHP_URL_PATH) ?: '/' }}</a>@endif</div></div><span class="st st-{{ $message->status }} align-self-start">{{ $message->statusLabel() }}</span></div>
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><div><h2 class="mb-1">{{ $message->name }}</h2><div class="text-muted small">Reçue le {{ $message->created_at->isoFormat('D MMMM YYYY [à] HH:mm') }}@if($message->source_url) · depuis <a href="{{ $message->source_url }}" target="_blank" rel="noopener">{{ parse_url($message->source_url, PHP_URL_PATH) ?: '/' }}</a>@endif</div></div><span class="st st-{{ $message->status }} align-self-start">{{ $message->statusLabel() }}</span></div>
     <dl class="row mb-0">
       @if($message->meeting_at)<dt class="col-sm-4">Rendez-vous proposé</dt><dd class="col-sm-8"><strong>{{ $message->meetingLabel() }}</strong> <span class="text-muted">à confirmer au visiteur</span></dd>@endif
       <dt class="col-sm-4">Structure</dt><dd class="col-sm-8">{{ $message->organization ?: '—' }} <span class="text-muted">({{ $message->structureLabel() ?: '—' }})</span></dd>
       <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8"><a href="mailto:{{ $message->email }}">{{ $message->email }}</a></dd>
       <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ $message->phone ?: '—' }}</dd>
-      <dt class="col-sm-4">Expertise recherchée</dt><dd class="col-sm-8">{{ $message->expertise }}</dd>
+      <dt class="col-sm-4">Expertise recherchée</dt><dd class="col-sm-8">{{ $message->expertise ?: '—' }}</dd>
       @if($message->budget)<dt class="col-sm-4">Budget indicatif</dt><dd class="col-sm-8">{{ $message->budget }}</dd>@endif
-      <dt class="col-sm-4">Échéance</dt><dd class="col-sm-8">{{ $message->deadline }}</dd>
+      <dt class="col-sm-4">Échéance</dt><dd class="col-sm-8">{{ $message->deadline ?: '—' }}</dd>
     </dl>
     <hr><h3 class="h6 fw-bold">Besoin</h3>
     <p style="white-space:pre-line">{{ $message->message }}</p>
     <div class="d-flex flex-wrap gap-2 mt-4">
       <a class="btn btn-brun" href="mailto:{{ $message->email }}?subject={{ rawurlencode('BOMOKO – votre demande') }}"><i class="bi bi-reply me-1"></i>Répondre par e-mail</a>
-      @if($message->phone)<a class="btn btn-or" href="https://wa.me/{{ preg_replace('/\D/', '', $message->phone) }}" target="_blank"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a>
+      @if($message->phone)<a class="btn btn-or" href="https://wa.me/{{ $message->whatsappNumber() }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a>
       <a class="btn btn-light" href="tel:{{ $message->phone }}"><i class="bi bi-telephone me-1"></i>Appeler</a>@endif
     </div>
   </div></div>

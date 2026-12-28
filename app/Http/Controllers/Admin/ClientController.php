@@ -68,7 +68,7 @@ class ClientController extends Controller
             'country' => 'nullable|string|max:80',
             'website' => 'nullable|url|max:255',
             'description' => 'nullable|string|max:1000',
-            'logo_file' => ($client->exists ? 'nullable' : 'required') . '|image|mimes:jpg,jpeg,png,webp,svg|max:4096',
+            'logo_file' => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:4096',
             'position' => 'nullable|integer|min:0',
         ], [], ['name' => 'nom', 'logo_file' => 'logo', 'sector_id' => 'secteur']);
         if ($request->hasFile('logo_file')) {
@@ -79,7 +79,7 @@ class ClientController extends Controller
             $data['logo_height'] = $img['height'];
         }
         unset($data['logo_file']);
-        $data['on_home'] = $request->boolean('on_home');
+        $data['on_home'] = $request->boolean('on_home', (bool) $client->on_home);   // logos non publiés : valeur conservée
         $data['is_active'] = $request->boolean('is_active');
         $data['position'] = $data['position'] ?? 0;
         $client->fill($data)->save();

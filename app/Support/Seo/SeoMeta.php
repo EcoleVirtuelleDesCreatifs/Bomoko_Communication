@@ -108,7 +108,7 @@ class SeoMeta
             ],
             'geo' => ['@type' => 'GeoCoordinates', 'latitude' => (float) setting('geo_lat'), 'longitude' => (float) setting('geo_lng')],
             'openingHoursSpecification' => setting('opening_hours') !== \App\Models\Setting::DEFAULTS['opening_hours'] ? null : ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens' => '08:00', 'closes' => '18:00'],
-            'areaServed' => [...\App\Support\Presence::COUNTRIES, 'Afrique francophone'],
+            'areaServed' => [...\App\Support\Presence::countries(), 'Afrique francophone'],
             'knowsAbout' => ['Communication institutionnelle', 'Communication de crise', 'Relations presse', 'Stratégie de communication', 'Personal branding', 'Country branding', 'RSE', 'Storytelling'],
             'sameAs' => array_values(array_filter([setting('linkedin'), setting('facebook'), setting('x'), setting('instagram'), setting('youtube')])),
         ];

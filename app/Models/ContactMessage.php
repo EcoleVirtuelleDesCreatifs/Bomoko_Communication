@@ -51,4 +51,11 @@ class ContactMessage extends Model
     {
         return self::STRUCTURES[$this->structure_type] ?? (string) $this->structure_type;
     }
+
+    /** Numéro au format attendu par WhatsApp ; un numéro ivoirien saisi sans indicatif (07 …) reçoit le 225. */
+    public function whatsappNumber(): string
+    {
+        $n = preg_replace(['/\D/', '/^00/'], '', (string) $this->phone);
+        return preg_match('/^0\d{9}$/', $n) ? '225' . $n : $n;
+    }
 }

@@ -1,6 +1,6 @@
 @extends('admin.layout')
 @section('title', 'Version anglaise')
-@section('actions')<a href="{{ english_url(route('home')) }}" target="_blank" class="btn btn-sm btn-light"><i class="bi bi-box-arrow-up-right me-1"></i>Voir le site en anglais</a>
+@section('actions')<a href="{{ english_url(route('home')) }}" target="_blank" rel="noopener" class="btn btn-sm btn-light"><i class="bi bi-box-arrow-up-right me-1"></i>Voir le site en anglais</a>
 @if($deepl && ($counts['missing'] ?? 0))<form method="post" action="{{ route('admin.translations.auto') }}" class="d-inline">@csrf<button class="btn btn-sm btn-brun"><i class="bi bi-translate me-1"></i>Traduire les textes en attente</button></form>@endif
 @endsection
 @section('content')
@@ -17,7 +17,7 @@
 </div>
 @forelse($rows as $r)
 <div class="card-a mb-3"><div class="row g-3">
-  <div class="col-lg-5"><div class="small text-muted mb-1">Français · {{ \App\Models\Translation::STATUSES[$r['status']] }}@if($r['path']) · <a href="{{ url($r['path']) }}" target="_blank">{{ $r['path'] }}</a>@endif</div><div style="white-space:pre-line;overflow-wrap:anywhere">{{ $r['source'] }}</div></div>
+  <div class="col-lg-5"><div class="small text-muted mb-1">Français · {{ \App\Models\Translation::STATUSES[$r['status']] }}@if($r['path']) · <a href="{{ url($r['path']) }}" target="_blank" rel="noopener">{{ $r['path'] }}</a>@endif</div><div style="white-space:pre-line;overflow-wrap:anywhere">{{ $r['source'] }}</div></div>
   <div class="col-lg-7"><form method="post" action="{{ route('admin.translations.update', $r['hash']) }}">@csrf @method('PUT')
     <label class="small text-muted mb-1" for="t{{ $r['hash'] }}">Anglais</label>
     <textarea class="form-control" id="t{{ $r['hash'] }}" name="target" lang="en" rows="{{ min(8, 1 + intdiv(mb_strlen($r['source']), 75)) }}" required>{{ $r['target'] }}</textarea>

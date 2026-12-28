@@ -14,7 +14,7 @@
 <div class="card-a mb-4"><h2><i class="bi bi-bar-chart"></i>Pages vues et visiteurs par jour</h2>@include('admin._chart')</div>
 <div class="row g-3">
   <div class="col-xl-6"><div class="table-a"><table class="table"><thead><tr><th>Page</th><th class="text-end">Vues</th><th class="text-end">Visiteurs</th></tr></thead><tbody>
-    @forelse($pages as $p)<tr><td><a href="{{ url($p->path) }}" target="_blank">{{ $p->path }}</a></td><td class="text-end fw-bold">{{ $p->n }}</td><td class="text-end">{{ $p->v }}</td></tr>
+    @forelse($pages as $p)<tr><td><a href="{{ url($p->path) }}" target="_blank" rel="noopener">{{ $p->path }}</a></td><td class="text-end fw-bold">{{ $p->n }}</td><td class="text-end">{{ $p->v }}</td></tr>
     @empty<tr><td colspan="3" class="empty">Pas encore de visites enregistrées.</td></tr>@endforelse
   </tbody></table></div></div>
   <div class="col-md-6 col-xl-3"><div class="card-a mb-3"><h2><i class="bi bi-signpost"></i>Sites d'origine</h2>@include('admin._bars', ['rows' => $refs, 'key' => 'referrer_host'])</div>

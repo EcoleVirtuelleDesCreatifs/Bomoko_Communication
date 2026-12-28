@@ -6,6 +6,41 @@
   /* Confirmation avant suppression */
   $$('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
 
+  /* Menu sur téléphone ; l'entrée active est toujours visible */
+  const burger = $('#admBurger'), menu = open => { document.body.classList.toggle('side-open', open); burger?.setAttribute('aria-expanded', open); };
+  burger?.addEventListener('click', () => menu(!document.body.classList.contains('side-open')));
+  $('#admVeil')?.addEventListener('click', () => menu(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+  const side = $('#admSide'), on = $('.adm-side a.on');
+  if (side && on && on.offsetTop + on.offsetHeight > side.clientHeight) side.scrollTop = on.offsetTop - side.clientHeight / 2;
+
+  /* Ligne de tableau cliquable ; le lien du nom reste utilisable au clavier et dans un nouvel onglet */
+  $$('tr .row-link').forEach(a => { const tr = a.closest('tr'); tr.classList.add('go'); tr.addEventListener('click', e => { if (!e.target.closest('a,button') && !getSelection().toString()) a.click(); }); });
+
+  /* Tableau plus large que l'écran : défilement possible au clavier */
+  $$('.table-a,.table-responsive').forEach(t => { if (t.scrollWidth > t.clientWidth + 1) t.tabIndex = 0; });
+
+  /* Onglets : ouverts par l'adresse (#t-legal), gardés après enregistrement, et sur le champ en erreur */
+  const showTab = pane => { const b = pane && $(`[data-bs-target="#${pane.id}"]`); if (b && window.bootstrap) bootstrap.Tab.getOrCreateInstance(b).show(); };
+  const openHash = () => { if (/^#t-\w+$/.test(location.hash)) showTab($(location.hash)); };
+  $$('[data-bs-toggle="tab"]').forEach(b => b.addEventListener('shown.bs.tab', () => { history.replaceState(null, '', b.dataset.bsTarget); sessionStorage.setItem('adm-tab', b.dataset.bsTarget); }));
+  if ($('.tab-pane')) {
+    const bad = $('.tab-pane .is-invalid');
+    if (bad) showTab(bad.closest('.tab-pane'));
+    else if (location.hash) openHash();
+    else if ($('.alert-success[role=status]') && sessionStorage.getItem('adm-tab')) showTab($(sessionStorage.getItem('adm-tab')));
+    addEventListener('hashchange', openHash);
+    document.addEventListener('invalid', e => showTab(e.target.closest('.tab-pane')), true);
+  }
+
+  /* Modifications non enregistrées : prévenir avant de quitter la page */
+  $$('form[data-guard]').forEach(f => {
+    let dirty = false;
+    f.addEventListener('input', e => { if (e.isTrusted) dirty = true; });
+    f.addEventListener('submit', () => { dirty = false; });
+    addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+  });
+
   /* Compteurs de caractères (min-max) */
   const counters = () => $$('[data-counter]').forEach(el => {
     const [min, max] = el.dataset.counter.split('-').map(Number);
@@ -150,7 +185,8 @@
       tr.addEventListener('dragend', () => {
         tr.classList.remove('dragging');
         fetch(sortable.dataset.sortable, {method: 'POST', headers: {'X-CSRF-TOKEN': csrf, 'Content-Type': 'application/json', 'Accept': 'application/json'},
-          body: JSON.stringify({ids: $$('tr', sortable).map(r => +r.dataset.id)})});
+          body: JSON.stringify({ids: $$('tr', sortable).map(r => +r.dataset.id)})})
+          .then(r => { if (!r.ok) throw 0; }).catch(() => alert("Le nouvel ordre n'a pas été enregistré. Rechargez la page et réessayez."));
       });
       tr.addEventListener('dragover', e => {
         e.preventDefault(); if (!drag || drag === tr) return;

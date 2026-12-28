@@ -63,8 +63,10 @@ class SeoController extends Controller
         $rows = $rows->sortBy('score')->values();
         $tech = [
             ['HTTPS (APP_URL)', str_starts_with(config('app.url'), 'https://'), config('app.url')],
-            ['Mode production (APP_ENV)', app()->environment('production'), app()->environment() . ' — hors production, robots.txt bloque l\'indexation'],
+            ['Mode production (APP_ENV)', app()->environment('production'), app()->environment('production') ? 'OK' : app()->environment() . ' : mettre APP_ENV=production dans .env'],
             ['Mode débogage désactivé', !config('app.debug'), config('app.debug') ? 'APP_DEBUG=true' : 'OK'],
+            ['Envoi des e-mails', !in_array(config('mail.default'), ['log', 'array']), in_array(config('mail.default'), ['log', 'array']) ? 'aucun e-mail ne part : MAIL_MAILER à régler dans .env' : config('mail.default') . ' ; essai possible dans Paramètres'],
+            ['Mentions légales', !\App\Models\Setting::missingLegal(), \App\Models\Setting::missingLegal() ? 'à renseigner : ' . implode(', ', \App\Models\Setting::missingLegal()) : 'complètes'],
             ['Google Search Console vérifiée', (bool) setting('gsc_verification'), setting('gsc_verification') ? 'balise présente' : 'à renseigner dans Paramètres'],
             ['Google Analytics 4', (bool) setting('ga4_id'), setting('ga4_id') ?: 'à renseigner dans Paramètres'],
             ['Téléphone renseigné', has_phone(), has_phone() ? (setting('phone_display') ?: setting('phone_tel')) : 'à renseigner dans Paramètres'],
@@ -88,12 +90,14 @@ class SeoController extends Controller
     {
         Cache::forget('seo.sitemap');
         Cache::forget('site.home_clients');
+        Cache::forget('site.reference_total');
+        app(\App\Support\I18n\Translator::class)->forget();
         Cache::memo()->forget('settings.all');
         Cache::forget('redirects.map');
         try {
             Artisan::call('view:clear');
         } catch (\Throwable) {
         }
-        return back()->with('status', 'Caches vidés : plan du site, paramètres, redirections et vues régénérés.');
+        return back()->with('status', 'Caches vidés : plan du site, paramètres, nombres de références, traductions, redirections et pages.');
     }
 }

@@ -12,7 +12,7 @@
   <div class="col-lg-5"><div class="card-a">
     <h2><i class="bi bi-person-square"></i>Portrait</h2>
     <img id="phPrev" src="{{ media_url($member->photo, 600) }}" class="img-prev mb-2 {{ $member->photo ? '' : 'd-none' }}" alt="">
-    <input type="file" name="photo_file" class="form-control mb-2" accept="image/*" data-preview="#phPrev">
+    <input type="file" name="photo_file" aria-label="Choisir un portrait" class="form-control mb-2" accept="image/*" data-preview="#phPrev">
     <div class="form-text mb-3">Format portrait (4:5), fond neutre.</div>
     @if($member->photo)<x-admin.check name="remove_photo" label="Retirer le portrait" />@endif
     <button class="btn btn-brun w-100">Enregistrer</button>

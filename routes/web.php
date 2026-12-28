@@ -95,6 +95,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('redirections', Admin\RedirectController::class)->except('show')->parameters(['redirections' => 'redirect']);
             Route::get('parametres', [Admin\SettingController::class, 'edit'])->name('settings.edit');
             Route::put('parametres', [Admin\SettingController::class, 'update'])->name('settings.update');
+            Route::post('parametres/essai-email', [Admin\SettingController::class, 'testMail'])->middleware('throttle:5,1,essai-email')->name('settings.mail');
             Route::resource('utilisateurs', Admin\UserController::class)->except('show')->parameters(['utilisateurs' => 'user']);
             Route::post('utilisateurs/{user}/invitation', [Admin\InvitationController::class, 'resend'])->name('utilisateurs.invite');
         });

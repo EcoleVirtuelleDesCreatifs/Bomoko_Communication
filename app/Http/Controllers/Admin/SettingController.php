@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\AdminNotifier;
 use App\Support\ImageUploader;
+use App\Support\Presence;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class SettingController extends Controller
 {
@@ -26,6 +29,7 @@ class SettingController extends Controller
             'geo_lat' => 'nullable|numeric|between:-90,90', 'geo_lng' => 'nullable|numeric|between:-180,180',
             'linkedin' => 'nullable|url', 'facebook' => 'nullable|url', 'x' => 'nullable|url', 'instagram' => 'nullable|url', 'youtube' => 'nullable|url',
             'booking_url' => 'nullable|url',
+            'countries' => 'nullable|string|max:1500',
             'ga4_id' => ['nullable', 'regex:/^G-[A-Z0-9]+$/'],
             'gsc_verification' => 'nullable|string|max:120', 'bing_verification' => 'nullable|string|max:120',
             'legal_form' => 'nullable|string|max:80', 'idu' => 'nullable|string|max:60', 'artci_ref' => 'nullable|string|max:120', 'legal_address' => 'nullable|string|max:200', 'capital' => 'nullable|string|max:40', 'rccm' => 'nullable|string|max:60', 'ncc' => 'nullable|string|max:60',
@@ -52,8 +56,28 @@ class SettingController extends Controller
         if (!empty($data['gsc_verification']) && preg_match('/content="([^"]+)"/', $data['gsc_verification'], $m)) {
             $data['gsc_verification'] = $m[1];
         }
+        if (isset($data['countries'])) {
+            $list = Presence::parse($data['countries']);
+            $data['countries'] = $list === Presence::DEFAULTS ? '' : implode("\n", $list);
+        }
         Setting::put(array_map(fn ($v) => $v ?? '', $data));
         \Illuminate\Support\Facades\Cache::forget('seo.sitemap');
         return back()->with('status', 'Paramètres enregistrés.');
+    }
+
+    /** E-mail d'essai à l'adresse de réception des demandes. */
+    public function testMail()
+    {
+        $to = AdminNotifier::recipients()[0];
+        if (in_array(config('mail.default'), ['log', 'array'])) {
+            return back()->with('problem', 'Aucun e-mail ne part du site : la messagerie n\'est pas configurée (MAIL_MAILER=' . config('mail.default') . ' dans le fichier .env).');
+        }
+        try {
+            Mail::to($to)->send(AdminNotifier::testMail());
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->with('problem', "L'envoi à {$to} a échoué. Vérifiez les réglages MAIL_… du fichier .env ; le détail est dans le journal du site.");
+        }
+        return back()->with('status', "E-mail d'essai envoyé à {$to}. S'il n'arrive pas dans quelques minutes, regardez dans les indésirables.");
     }
 }

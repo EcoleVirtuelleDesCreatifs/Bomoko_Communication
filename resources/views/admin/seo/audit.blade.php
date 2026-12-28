@@ -12,15 +12,15 @@
     <hr><p class="small text-muted mb-0">Étapes suivantes recommandées : vérifier le domaine dans Google Search Console, y soumettre <code>{{ route('sitemap') }}</code>, créer la fiche Google Business Profile (2 Plateaux, Abidjan) avec le même nom, adresse et téléphone que le site, et publier deux analyses par mois sur vos mots-clés.</p></div></div>
 </div>
 <div class="table-a"><div class="table-responsive"><table class="table align-middle">
-  <thead><tr><th class="text-center">Score</th><th>Contenu</th><th>Points à corriger</th><th></th></tr></thead>
+  <thead><tr><th class="text-center">Score</th><th>Contenu</th><th>Points à corriger</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   @foreach($rows as $r)
     <tr>
       <td class="text-center"><x-admin.score :score="$r['score']" /></td>
-      <td style="min-width:240px"><span class="st st-draft">{{ $r['type'] }}</span> <strong>{{ $r['label'] }}</strong>@if($r['noindex']) <span class="st st-spam">noindex</span>@endif<div class="small"><a href="{{ $r['url'] }}" target="_blank">{{ preg_replace('#^https?://[^/]+#', '', $r['url']) ?: '/' }}</a></div></td>
+      <td style="min-width:240px"><span class="st st-draft">{{ $r['type'] }}</span> <strong>{{ $r['label'] }}</strong>@if($r['noindex']) <span class="st st-spam">noindex</span>@endif<div class="small"><a href="{{ $r['url'] }}" target="_blank" rel="noopener">{{ preg_replace('#^https?://[^/]+#', '', $r['url']) ?: '/' }}</a></div></td>
       <td><ul class="checks">@foreach(collect($r['checks'])->where('level', '!=', 'good') as $c)<li class="{{ $c['level'] }}"><i class="bi bi-{{ $c['level'] === 'bad' ? 'x-circle-fill' : 'exclamation-circle-fill' }}"></i><span>{{ $c['msg'] }}</span></li>@endforeach
         @if(collect($r['checks'])->where('level', '!=', 'good')->isEmpty())<li class="good"><i class="bi bi-check-circle-fill"></i><span>Rien à signaler.</span></li>@endif</ul></td>
-      <td class="text-end"><a href="{{ $r['edit'] }}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a></td>
+      <td class="text-end"><a href="{{ $r['edit'] }}" class="btn btn-sm btn-light" title="Modifier" aria-label="Modifier"><i class="bi bi-pencil"></i></a></td>
     </tr>
   @endforeach
   </tbody></table></div></div>
