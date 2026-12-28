@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page band">
+<header class="hs page" aria-roledescription="carrousel" aria-label="Pilier 02 · Image – diaporama">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('expertises') }}">Expertises</a></li><li aria-current="page">Communication à impact</li></ol></nav></div></div>
-  <div id="hs4" class="carousel slide carousel-fade">
-    <div class="carousel-inner"><div class="carousel-item active">
+  <div id="hs4" class="carousel slide carousel-fade" data-bs-interval="7000">
+    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/pilier-image-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/pilier-image-1586.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-image-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-image-1586.webp') }} 1586w" sizes="max(100vw, 1200px)" style="object-position:50% 10%" alt="Oratrice à la tribune face à un public attentif" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Pilier 02 · Image</span>
@@ -13,8 +13,31 @@
     
     <div class="anim a4"><div class="hs-meta"><div><small>Pilier</small><span>Image</span></div><div><small>Pour qui</small><span>Dirigeants, personnalités publiques, institutions, gouvernements, entreprises</span></div><div><small>Format</small><span>Ponctuel ou continu</span></div></div></div>
   </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1521443331827-88ee11ea2706-1400.webp') }}" srcset="{{ asset('assets/img/photos/1521443331827-88ee11ea2706-800.webp') }} 800w, {{ asset('assets/img/photos/1521443331827-88ee11ea2706-1400.webp') }} 1400w, {{ asset('assets/img/photos/1521443331827-88ee11ea2706-2000.webp') }} 2000w" sizes="100vw" alt="Homme d'affaires marchant en ville" loading="lazy" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Image</span>
+    <h2 class="hs-title anim a2">Une parole <span class="gold">attendue</span>, pas subie.</h2>
+    <p class="lead anim a3">Branding personnel, institutionnel et country branding : nous préparons chaque prise de parole.</p>
+    
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1573164574230-db1d5e960238-1400.webp') }}" srcset="{{ asset('assets/img/photos/1573164574230-db1d5e960238-800.webp') }} 800w, {{ asset('assets/img/photos/1573164574230-db1d5e960238-1400.webp') }} 1400w, {{ asset('assets/img/photos/1573164574230-db1d5e960238-2000.webp') }} 2000w" sizes="100vw" alt="Veille sur smartphone et ordinateur" loading="lazy" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Crise</span>
+    <h2 class="hs-title anim a2">Les premières heures <span class="gold">décident</span> de tout.</h2>
+    <p class="lead anim a3">Cellule de crise, scénarios, messages prêts : la réactivité s'organise avant d'être nécessaire.</p>
+    
+    
+  </div></div>
 </div></div>
   </div>
+  <div class="hs-controls"><div class="container">
+  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
+  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Pilier 02 · Image</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Image</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Crise</span></button></div>
+  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
+</div></div>
 </header>
 @endsection
 

@@ -33,28 +33,6 @@
 /* Mots et chiffres purement décoratifs : hors du contenu lu par Google et les lecteurs d'écran */
 .ghost-word[data-w]::before,.big-n[data-w]::before{content:attr(data-w)}
 
-/* Bandeaux : une image fixe, juste la hauteur du titre. « slim » : pages utilitaires (Contact, Analyses, légal). */
-.hs.full.home{height:auto;min-height:min(78vh,700px);display:grid}
-.hs.full.home .hs-caption{min-height:inherit;padding-top:7.5rem;padding-bottom:4rem}
-.hs.band .carousel,.hs.band .carousel-inner,.hs.band .carousel-item{height:auto;min-height:inherit}
-.hs.band{height:auto;min-height:380px;max-height:none}
-.hs.band .carousel-item.active{display:grid}
-.hs.band .hs-caption{height:auto;padding-top:9rem;padding-bottom:2.75rem}
-.hs.band .hs-caption h1{font-size:clamp(1.9rem,3.6vw,2.9rem);margin:.6rem 0 .8rem}
-.hs.band .hs-caption .lead{margin-bottom:0}
-.hs.band.slim{min-height:290px}
-.hs.band.slim .hs-caption{padding-bottom:2rem}
-/* Accueil : cartes d'orientation, compactes sur mobile */
-.home-card p{color:var(--gris);margin:.4rem 0 .9rem}
-@media(max-width:991px){.home-card{display:grid;grid-template-columns:minmax(96px,28%) 1fr}.home-card .ph-img{aspect-ratio:auto;height:100%;border-radius:0}.home-card .p-4{padding:1.1rem!important}}
-@media(max-width:767px){
-.section{padding:3.2rem 0}
-.hs.full.home{min-height:540px}.hs.full.home .hs-caption{padding-top:6.5rem;padding-bottom:2.5rem}
-.hs.band{min-height:300px}.hs.band .hs-caption{padding-top:7.4rem;padding-bottom:1.9rem}
-.hs.band .hs-caption .lead{font-size:1rem}
-.hs.band.slim{min-height:250px}.hs.band.slim .hs-caption{padding-bottom:1.6rem}
-.hs.band .hs-meta{gap:1rem 1.6rem;margin-top:1rem;font-size:.92rem}
-}
 /* Langue */
 .lang a{color:rgba(255,255,255,.85);font-size:.78rem;font-weight:700;padding:.4rem .65rem;line-height:1.2;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .lang a:hover{color:#fff}
@@ -71,4 +49,3 @@
 @media(max-width:575px){.legal-id div{grid-template-columns:1fr}}
 #rdv{height:auto}
 .exp-row .tag-list{margin-bottom:1.4rem}
-@media(max-width:575px){.hs-caption .kicker{letter-spacing:.1em}}

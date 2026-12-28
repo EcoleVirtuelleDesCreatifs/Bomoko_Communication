@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page band">
+<header class="hs page" aria-roledescription="carrousel" aria-label="Pilier 01 · Identité – diaporama">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('expertises') }}">Expertises</a></li><li aria-current="page">Création de sens</li></ol></nav></div></div>
-  <div id="hs3" class="carousel slide carousel-fade">
-    <div class="carousel-inner"><div class="carousel-item active">
+  <div id="hs3" class="carousel slide carousel-fade" data-bs-interval="7000">
+    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/pilier-identite-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/pilier-identite-1586.webp') }}" srcset="{{ asset('assets/img/visuels/pilier-identite-1000.webp') }} 1000w, {{ asset('assets/img/visuels/pilier-identite-1586.webp') }} 1586w" sizes="max(100vw, 1200px)" style="object-position:50% 25%" alt="Deux professionnels échangent autour d'une maquette d'architecture, vue sur la lagune" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Pilier 01 · Identité</span>
@@ -13,8 +13,31 @@
     
     <div class="anim a4"><div class="hs-meta"><div><small>Pilier</small><span>Identité</span></div><div><small>Pour qui</small><span>Ministères, agences publiques, collectivités, directions RSE, fondations</span></div><div><small>Format</small><span>Ponctuel ou continu</span></div></div></div>
   </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1515658323406-25d61c141a6e-1400.webp') }}" srcset="{{ asset('assets/img/photos/1515658323406-25d61c141a6e-800.webp') }} 800w, {{ asset('assets/img/photos/1515658323406-25d61c141a6e-1400.webp') }} 1400w, {{ asset('assets/img/photos/1515658323406-25d61c141a6e-2000.webp') }} 2000w" sizes="100vw" alt="Communauté rassemblée en plein air" loading="lazy" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Identité</span>
+    <h2 class="hs-title anim a2">Des engagements qui ont du <span class="gold">sens</span>.</h2>
+    <p class="lead anim a3">Mécénat, RSE, patrimoine : des engagements reliés à vos valeurs et à des preuves.</p>
+    
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
+  <div class="hs-media"><img src="{{ asset('assets/img/photos/1655720359248-eeace8c709c5-1400.webp') }}" srcset="{{ asset('assets/img/photos/1655720359248-eeace8c709c5-800.webp') }} 800w, {{ asset('assets/img/photos/1655720359248-eeace8c709c5-1400.webp') }} 1400w, {{ asset('assets/img/photos/1655720359248-eeace8c709c5-2000.webp') }} 2000w" sizes="100vw" alt="Mains jointes en signe d'unité" loading="lazy" decoding="async"></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Politiques publiques</span>
+    <h2 class="hs-title anim a2">Des réformes <span class="gold">comprises</span>, donc portées.</h2>
+    <p class="lead anim a3">Nous traduisons les décisions publiques en récits que chacun peut s'approprier.</p>
+    
+    
+  </div></div>
 </div></div>
   </div>
+  <div class="hs-controls"><div class="container">
+  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
+  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Pilier 01 · Identité</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Identité</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Politiques publiques</span></button></div>
+  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
+</div></div>
 </header>
 @endsection
 

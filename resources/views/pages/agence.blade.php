@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page band">
+<header class="hs page" aria-roledescription="carrousel" aria-label="L'agence – diaporama">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">L'agence</li></ol></nav></div></div>
-  <div id="hs1" class="carousel slide carousel-fade">
-    <div class="carousel-inner"><div class="carousel-item active">
+  <div id="hs1" class="carousel slide carousel-fade" data-bs-interval="7000">
+    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-agence-abidjan-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-agence-abidjan-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-agence-abidjan-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-agence-abidjan-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Le Plateau d'Abidjan et la lagune Ébrié au soleil couchant" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">L'agence</span>
@@ -13,15 +13,38 @@
     
     
   </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-agence-equipe-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-agence-equipe-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-agence-equipe-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-agence-equipe-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Trois créatifs échangent autour de tirages photo" loading="lazy" decoding="async"></picture></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Multiculturelle</span>
+    <h2 class="hs-title anim a2">Une équipe forgée sur <span class="gold">plusieurs continents</span>.</h2>
+    <p class="lead anim a3">Conseil en communication, projets institutionnels et de développement : des parcours complémentaires au service de vos enjeux.</p>
+    
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-agence-vision-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-agence-vision-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-agence-vision-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-agence-vision-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Une vidéaste montre ses images à une commerçante sur un marché" loading="lazy" decoding="async"></picture></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Notre vision</span>
+    <h2 class="hs-title anim a2">Il ne s'agit plus de déclarer, mais de <span class='gold'>démontrer</span>.</h2>
+    <p class="lead anim a3">Une communication inclusive, pédagogique et démonstrative, pour proposer et convaincre.</p>
+    
+    
+  </div></div>
 </div></div>
   </div>
+  <div class="hs-controls"><div class="container">
+  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
+  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">L'agence</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Multiculturelle</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Notre vision</span></button></div>
+  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
+</div></div>
 </header>
 @endsection
 
 @section('content')
 
 <nav class="subnav" aria-label="Sur cette page"><div class="container">
-  <a href="#mission">Mission</a><a href="#vision">Vision</a><a href="#presence">Présence</a><a href="#marque">Notre marque</a>
+  <a href="#mission">Mission</a><a href="#vision">Vision</a><a href="#valeur">Valeur ajoutée</a><a href="#presence">Présence</a><a href="#marque">Notre marque</a>
 </div></nav>
 
 <section class="section" id="mission">
@@ -47,6 +70,17 @@
     </div>
     <div class="col-lg-8"><ol class="vision-list"><li class="rv d0"><span class="vnum">01</span><div><h3>Du sens et de la transparence</h3><p>Consommateurs, citoyens et société civile cherchent des références qui correspondent à leurs valeurs. La responsabilité sociale, environnementale et décisionnelle n'est plus un simple levier de communication : c'est la base d'un ancrage durable.</p></div></li><li class="rv d1"><span class="vnum">02</span><div><h3>Créer du lien</h3><p>À l'ère de l'interaction, communiquer dépasse les produits et services. Il faut converser avec ses publics et faire corps avec les sujets qui les intéressent, dans un climat de confiance.</p></div></li><li class="rv d2"><span class="vnum">03</span><div><h3>Démontrer plutôt que déclarer</h3><p>Au-delà d'une approche normative ou descriptive, la communication doit devenir inclusive, pédagogique et démonstrative. Il ne s'agit plus de déclarer, mais de démontrer et de proposer pour convaincre.</p></div></li><li class="rv d3"><span class="vnum">04</span><div><h3>Du sur-mesure</h3><p>L'identité et l'image d'une personne physique ou morale exigent une approche taillée sur mesure, qui prend en compte toutes les parties prenantes, leur dimension technique et la culture des contextes concernés.</p></div></li><li class="rv d3"><span class="vnum">05</span><div><h3>Des outils modernes</h3><p>Les outils organisationnels et technologiques de communication et de participation sont un puissant levier, dans un environnement exigeant où le temps d'attention est restreint.</p></div></li></ol></div>
   </div></div>
+</section>
+
+<section class="section" id="valeur">
+  <div class="container">
+    <div class="row align-items-end g-3 mb-5">
+      <div class="col-lg-7"><span class="kicker rv">Notre valeur ajoutée</span>
+        <h2 class="h-section rv d1">Pluridisciplinaire, technique, <em>engagée</em>.</h2></div>
+      <div class="col-lg-5"><p class="sub rv d2 mb-0">Trois raisons de confier votre communication à BOMOKO.</p></div>
+    </div>
+    <div class="row g-4"><div class="col-md-4 rv d0"><div class="card-bk"><div class="ico"><i class="bi bi-globe2" aria-hidden="true"></i></div><h3>Une équipe multiculturelle</h3><p>Des expériences professionnelles sur différents continents, en agences de conseil en communication comme dans la mise en œuvre et le pilotage de projets institutionnels et de développement, dans le public et le privé.</p></div></div><div class="col-md-4 rv d1"><div class="card-bk"><div class="ico"><i class="bi bi-compass" aria-hidden="true"></i></div><h3>Un fort leadership</h3><p>Une passion commune : écrire des stratégies puissantes, précises et engagées.</p></div></div><div class="col-md-4 rv d2"><div class="card-bk"><div class="ico"><i class="bi bi-sliders" aria-hidden="true"></i></div><h3>Des narratifs adaptés</h3><p>Une détermination à adapter les narratifs, les méthodes et les ressources aux enjeux spécifiques de chacun de nos clients.</p></div></div></div>
+  </div>
 </section>
 
 <section class="section" id="presence">

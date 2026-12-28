@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page band">
+<header class="hs page" aria-roledescription="carrousel" aria-label="Références – diaporama">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Références</li></ol></nav></div></div>
-  <div id="hs6" class="carousel slide carousel-fade">
-    <div class="carousel-inner"><div class="carousel-item active">
+  <div id="hs6" class="carousel slide carousel-fade" data-bs-interval="7000">
+    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-references-public-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-references-public-1873.webp') }}" srcset="{{ asset('assets/img/visuels/cover-references-public-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-references-public-1873.webp') }} 1873w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Public souriant qui applaudit lors d'un événement" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Références</span>
@@ -13,8 +13,31 @@
     
     
   </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-references-institutions-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-references-institutions-1873.webp') }}" srcset="{{ asset('assets/img/visuels/cover-references-institutions-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-references-institutions-1873.webp') }} 1873w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Responsable institutionnel à la tribune, filmé par un caméraman" loading="lazy" decoding="async"></picture></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Institutions publiques</span>
+    <h2 class="hs-title anim a2">Ministères, douanes, <span class="gold">administrations</span>.</h2>
+    <p class="lead anim a3">En Côte d'Ivoire et en RD Congo, nous accompagnons des institutions au cœur de l'action publique.</p>
+    
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-references-cooperation-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-references-cooperation-1872.webp') }}" srcset="{{ asset('assets/img/visuels/cover-references-cooperation-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-references-cooperation-1872.webp') }} 1872w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Journaliste radio recueillant le témoignage d'une habitante au village" loading="lazy" decoding="async"></picture></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Coopération</span>
+    <h2 class="hs-title anim a2">Aux côtés de la <span class="gold">coopération internationale</span>.</h2>
+    <p class="lead anim a3">Des agences de coopération et des programmes internationaux nous confient leur communication.</p>
+    
+    
+  </div></div>
 </div></div>
   </div>
+  <div class="hs-controls"><div class="container">
+  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
+  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Références</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Institutions publiques</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Coopération</span></button></div>
+  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
+</div></div>
 </header>
 @endsection
 
@@ -24,7 +47,7 @@
   <div class="container">
     <div class="row g-4 g-lg-5 align-items-end mb-4">
       <div class="col-lg-7"><span class="kicker rv">Collaborations</span>
-        <h2 class="h-section rv d1">Les organisations que nous <em>accompagnons</em></h2></div>
+        <h2 class="h-section rv d1">Ce que nous avons <em>déjà accompli ensemble</em></h2></div>
       <div class="col-lg-5"><p class="sub rv d2 mb-0">Institutions publiques, agences de coopération, entreprises, territoires, culture et médias : {{ $clients->count() }} organisations nous ont confié leur communication, en Côte d'Ivoire et dans plusieurs pays d'Afrique.</p></div>
     </div>
     @php

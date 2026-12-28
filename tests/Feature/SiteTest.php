@@ -393,7 +393,10 @@ class SiteTest extends TestCase
     {
         $pages = ['/', '/agence', '/references', '/equipe', '/expertises/creation-de-sens', '/expertises/communication-a-impact', '/expertises/production-de-contenu'];
         foreach ($pages as $url) {                          // le catalogue n'existe que sur Expertises
-            $this->get($url)->assertOk()->assertDontSee('offer-col', false)->assertDontSee('Conception de contenu')->assertDontSee('hs-controls', false);
+            $this->get($url)->assertOk()->assertDontSee('offer-col', false)->assertDontSee('Conception de contenu');
+        }
+        foreach (['/', '/agence', '/expertises', '/references', '/equipe', '/analyses', '/contact'] as $url) {
+            $this->get($url)->assertSee('hs-controls', false);     // diaporamas d'en-tête
         }
         $this->get('/expertises')->assertSee('offer-col', false)->assertSee('id="offre"', false);
         $this->get('/contact')->assertSee('<option value="Production de contenu">', false)->assertDontSee('<option>Communication de crise', false);

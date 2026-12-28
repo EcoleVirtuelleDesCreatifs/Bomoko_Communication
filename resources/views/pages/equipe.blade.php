@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page band">
+<header class="hs page" aria-roledescription="carrousel" aria-label="Équipe – diaporama">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Équipe</li></ol></nav></div></div>
-  <div id="hs7" class="carousel slide carousel-fade">
-    <div class="carousel-inner"><div class="carousel-item active">
+  <div id="hs7" class="carousel slide carousel-fade" data-bs-interval="7000">
+    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
   <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-equipe-multiculturelle-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-equipe-multiculturelle-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-equipe-multiculturelle-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-equipe-multiculturelle-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Trois collègues complices marchent en discutant dans une cour arborée" fetchpriority="high" decoding="sync"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Équipe</span>
@@ -13,8 +13,31 @@
     
     
   </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-equipe-continents-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-equipe-continents-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-equipe-continents-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-equipe-continents-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:100% 50%" alt="Consultante en visioconférence avec deux interlocuteurs, face à la lagune d'Abidjan" loading="lazy" decoding="async"></picture></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Conseil</span>
+    <h2 class="hs-title anim a2">Des expériences sur <span class="gold">plusieurs continents</span>.</h2>
+    <p class="lead anim a3">En agences de conseil en communication comme dans le pilotage de projets institutionnels et de développement.</p>
+    
+    
+  </div></div>
+</div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-equipe-sur-mesure-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-equipe-sur-mesure-1881.webp') }}" srcset="{{ asset('assets/img/visuels/cover-equipe-sur-mesure-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-equipe-sur-mesure-1881.webp') }} 1881w" sizes="max(100vw, 1400px)" style="object-position:75% 50%" alt="Créatrice présentant un vêtement tissé à un homme qui prend des notes" loading="lazy" decoding="async"></picture></div>
+  <div class="container hs-caption"><div class="inner">
+    <span class="kicker anim">Sur mesure</span>
+    <h2 class="hs-title anim a2">Des narratifs <span class="gold">adaptés</span> à chaque client.</h2>
+    <p class="lead anim a3">Méthodes et ressources ajustées aux enjeux spécifiques de chacun.</p>
+    
+    
+  </div></div>
 </div></div>
   </div>
+  <div class="hs-controls"><div class="container">
+  <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
+  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Équipe</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Conseil</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Sur mesure</span></button></div>
+  <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
+</div></div>
 </header>
 @endsection
 

@@ -1,10 +1,10 @@
 @extends('layouts.site')
 
 @section('hero')
-<header class="hs page band slim">
+<header class="hs page compact" aria-roledescription="carrousel" aria-label="Informations légales – diaporama">
   <div class="crumbs-wrap"><div class="container"><nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="{{ route('home') }}">Accueil</a></li><li aria-current="page">Mentions légales</li></ol></nav></div></div>
-  <div id="hs11" class="carousel slide carousel-fade">
-    <div class="carousel-inner"><div class="carousel-item active">
+  <div id="hs11" class="carousel slide carousel-fade" data-bs-interval="7000">
+    <div class="carousel-inner"><div class="carousel-item active" role="group" aria-roledescription="diapositive" aria-label="1 sur 1">
   <div class="hs-media"><img src="{{ asset('assets/img/photos/1599474462637-eeedfe72b12f-1400.webp') }}" srcset="{{ asset('assets/img/photos/1599474462637-eeedfe72b12f-800.webp') }} 800w, {{ asset('assets/img/photos/1599474462637-eeedfe72b12f-1400.webp') }} 1400w, {{ asset('assets/img/photos/1599474462637-eeedfe72b12f-2000.webp') }} 2000w" sizes="100vw" alt="Immeubles d'affaires en plein jour" fetchpriority="high" decoding="sync"></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Informations légales</span>
