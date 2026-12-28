@@ -78,6 +78,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('newsletter', [Admin\NewsletterController::class, 'store'])->name('newsletter.store');
         Route::delete('newsletter/{subscriber}', [Admin\NewsletterController::class, 'destroy'])->name('newsletter.destroy');
 
+        Route::prefix('appels-d-offres')->name('veille.')->group(function () {
+            Route::get('/', [Admin\TenderController::class, 'index'])->name('index');
+            Route::get('export', [Admin\TenderController::class, 'export'])->name('export');
+            Route::put('offres/{tender}', [Admin\TenderController::class, 'update'])->name('update');
+            Route::middleware('admin')->group(function () {
+                Route::post('etape', [Admin\TenderController::class, 'step'])->name('step');
+                Route::post('envoyer', [Admin\TenderController::class, 'send'])->middleware('throttle:5,1,veille-envoi')->name('send');
+                Route::get('reglages', [Admin\TenderController::class, 'settings'])->name('settings');
+                Route::put('reglages', [Admin\TenderController::class, 'saveSettings'])->name('settings.save');
+                Route::post('sources/essai', [Admin\TenderSourceController::class, 'test'])->middleware('throttle:15,1,veille-essai')->name('sources.test');
+                Route::post('sources/{source}/bascule', [Admin\TenderSourceController::class, 'toggle'])->name('sources.toggle');
+                Route::resource('sources', Admin\TenderSourceController::class)->except('show')->parameters(['sources' => 'source']);
+            });
+        });
+
         Route::get('version-anglaise', [Admin\TranslationController::class, 'index'])->name('translations.index');
         Route::post('version-anglaise/automatique', [Admin\TranslationController::class, 'auto'])->name('translations.auto');
         Route::put('version-anglaise/{hash}', [Admin\TranslationController::class, 'update'])->where('hash', '[0-9a-f]{40}')->name('translations.update');

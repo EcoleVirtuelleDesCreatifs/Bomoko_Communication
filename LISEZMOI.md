@@ -106,6 +106,17 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 - En production, `.env` doit contenir `MAIL_MAILER=smtp`, les accès de la boîte et `MAIL_FROM_ADDRESS` = cette même boîte, puis `php artisan config:cache`.
 - Vérification : `php artisan bomoko:test-mail` envoie un e-mail d'essai à cette adresse et affiche l'erreur en cas d'échec. Les échecs d'envoi sont notés dans `storage/logs/laravel.log`.
 
+## 4 quater. Veille des appels d'offres
+
+Tableau de bord › Appels d'offres. Une fois par semaine (lundi 7 h par défaut), le site lit les sources officielles, note chaque avis selon les mots-clés de l'agence et envoie les nouvelles offres pertinentes par e-mail.
+
+- **Offres** : liste triée par pertinence, filtres, retenir ou écarter, export CSV, lancement et envoi à la main.
+- **Sources** : ajouter un portail en collant l'adresse de sa liste d'avis, puis « Essayer ». Une source en erreur est signalée ici et dans l'e-mail.
+- **Réglages** : destinataires, jour et heure, pays, mots-clés et note minimale.
+- **Déclenchement** : tâche planifiée `php artisan bomoko:veille` chaque heure (elle n'agit que si l'échéance est passée). Sans tâche planifiée, les visites du site font avancer la veille, si le serveur utilise PHP-FPM. Lancer tout de suite avec envoi : `php artisan bomoko:veille --maintenant`.
+- **Limites** : le programme se présente, respecte robots.txt et ne contourne aucune protection. Les sites fermés aux programmes sont listés « à consulter vous-même ».
+- **Code** : `app/Support/Veille/` (`Collector` lit les sources, `PageReader` repère les avis d'une page, `Scorer` calcule la note, `Runner` conduit le passage, `Config` contient les valeurs de départ).
+
 ## 5. Organisation du code
 
 ```

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 
 Artisan::command('inspire', function () {
@@ -121,3 +122,15 @@ Artisan::command('bomoko:traduire', function () {
     $this->info(count($m[1]) . " pages anglaises contrôlées. Textes à traduire : {$left}.");
     return $failed ? 1 : 0;
 })->purpose('Contrôle les pages anglaises et relève les textes à traduire');
+
+Artisan::command('bomoko:veille {--maintenant : Lancer sans attendre le jour prévu}', function () {
+    if (!$this->option('maintenant') && !\App\Support\Veille\Runner::due() && !\App\Support\Veille\Runner::current()) {
+        $this->line('Rien à faire : prochain passage le ' . \App\Support\Veille\Runner::next()->format('d/m/Y à H:i') . '.');
+        return 0;
+    }
+    $run = \App\Support\Veille\Runner::all('auto');
+    $this->info("{$run->found} avis ouverts lus, {$run->created} nouveaux, {$run->failed} source(s) en erreur. {$run->message}");
+    return 0;
+})->purpose("Lit les sites d'appels d'offres et envoie la liste, si le jour prévu est arrivé");
+
+Schedule::command('bomoko:veille')->hourly()->withoutOverlapping(60);

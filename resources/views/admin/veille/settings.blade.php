@@ -1,0 +1,33 @@
+@extends('admin.layout')
+@section('title', "Appels d'offres : réglages")
+@section('content')
+@php use App\Support\Veille\Config; @endphp
+@include('admin.veille._tabs')
+<form method="post" action="{{ route('admin.veille.settings.save') }}" data-guard>@csrf @method('PUT')
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card-a mb-3"><h2><i class="bi bi-envelope"></i>Envoi hebdomadaire</h2>
+      <x-admin.check name="enabled" label="Veille automatique chaque semaine" :checked="Config::enabled()" />
+      <x-admin.textarea name="emails" label="Destinataires" :value="implode(PHP_EOL, Config::emails())" rows="3" help="Une adresse par ligne, 15 au maximum. Vide : l'adresse qui reçoit les demandes du site." />
+      <div class="row"><div class="col-7"><x-admin.select name="day" label="Jour" :options="Config::DAYS" :value="Config::get('day')" /></div>
+      <div class="col-5"><x-admin.select name="hour" label="Heure (Abidjan)" :options="collect(range(0, 23))->map(fn ($h) => $h . ' h')->all()" :value="Config::get('hour')" /></div></div>
+      <x-admin.check name="empty_mail" label="Écrire aussi quand il n'y a rien de nouveau" :checked="Config::get('empty_mail') === '1'" />
+    </div>
+    <div class="card-a"><h2><i class="bi bi-geo-alt"></i>Pays suivis</h2>
+      <div class="d-flex gap-2 mb-2"><button type="button" class="btn btn-sm btn-light" data-check="1">Tout cocher</button><button type="button" class="btn btn-sm btn-light" data-check="0">Tout décocher</button></div>
+      @error('countries')<div class="text-danger small mb-2">{{ $message }}</div>@enderror
+      <div class="country-grid">@foreach($countries as $code => $name)<label class="form-check"><input class="form-check-input" type="checkbox" name="countries[]" value="{{ $code }}" @checked(in_array($code, old('countries', $followed)))> <span>{{ $name }}</span></label>@endforeach</div>
+      <p class="form-text mb-0">Les avis qui couvrent plusieurs pays de la région sont toujours gardés.</p>
+    </div>
+  </div>
+  <div class="col-lg-7"><div class="card-a h-100"><h2><i class="bi bi-sliders"></i>Pertinence</h2>
+    <p class="small text-muted">Chaque avis reçoit une note de 0 à 100, selon les mots trouvés dans son intitulé. Un mot cité seulement dans le descriptif compte pour moitié. Dès {{ Config::HIGH }}, l'avis est prioritaire.</p>
+    <x-admin.input name="min_score" type="number" min="1" max="100" label="Note minimale pour être envoyé" :value="Config::minScore()" help="Plus bas : plus d'offres, mais plus d'erreurs. 30 est un bon départ." />
+    <x-admin.textarea name="keywords" label="Mots recherchés" :value="Config::get('keywords')" rows="14" class="font-monospace small" help="Un par ligne : <code>expression = points</code>. Accents, majuscules et pluriels sont ignorés." />
+    <x-admin.textarea name="excluded" label="Mots qui retirent 30 points" :value="trim(Config::get('excluded'))" rows="6" class="font-monospace small" help="Ce que l'agence ne fait pas." />
+    <x-admin.textarea name="ignored" label="Expressions trompeuses" :value="trim(Config::get('ignored'))" rows="6" class="font-monospace small" help="Ignorées : « technologies de l'information et de la communication » ne concerne pas l'agence, par exemple." />
+  </div></div>
+</div>
+<button class="btn btn-brun mt-3"><i class="bi bi-check2 me-1"></i>Enregistrer les réglages</button>
+</form>
+@endsection

@@ -33,6 +33,62 @@
     document.addEventListener('invalid', e => showTab(e.target.closest('.tab-pane')), true);
   }
 
+  /* Veille des appels d'offres : passage lancé à la main, une source à la fois */
+  const headers = {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'};
+  const run = $('#veilleRun');
+  run?.addEventListener('click', async () => {
+    const box = $('#veilleProgress'), say = t => { $('#veilleText').textContent = t; };
+    run.disabled = true; box.classList.remove('d-none'); say('Lecture de la première source…');
+    let fails = 0;
+    for (;;) {
+      try {
+        const r = await fetch(run.dataset.url, {method: 'POST', headers});
+        if (!r.ok) throw 0;
+        const j = await r.json(); fails = 0;
+        $('#veilleFill').style.width = (j.total ? j.done / j.total * 100 : 100) + '%'; $('#veilleCount').textContent = `${j.done} / ${j.total}`;
+        if (j.finished) { say('Terminé : ' + j.message); setTimeout(() => location.reload(), 1800); return; }
+        say(`${j.message} En cours : ${j.next || '…'}`);
+        await new Promise(k => setTimeout(k, 300));
+      } catch {
+        if (++fails > 3) { say('La lecture s\'est interrompue. Relancez la veille : elle reprendra où elle en était.'); run.disabled = false; return; }
+        await new Promise(k => setTimeout(k, 3000));
+      }
+    }
+  });
+  /* Retenir ou écarter une offre sans recharger la page */
+  $$('form[data-tender]').forEach(f => f.addEventListener('submit', async e => {
+    if (!e.submitter) return;
+    e.preventDefault();
+    const card = f.closest('.tender'), fd = new FormData(f); fd.set('status', e.submitter.value);
+    try {
+      const r = await fetch(f.action, {method: 'POST', body: fd, headers});
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      f.innerHTML = `<span class="st st-${j.status === 'kept' ? 'done' : 'draft'}" role="status">${j.label}</span>`;
+      if (j.status === 'dismissed' && f.dataset.tender !== 'toutes') setTimeout(() => card.remove(), 700);
+      card.classList.toggle('opacity-50', j.status === 'dismissed');
+    } catch { alert('Le changement n\'a pas été enregistré. Rechargez la page et réessayez.'); }
+  }));
+  $$('[data-check]').forEach(b => b.addEventListener('click', () => $$('.country-grid input').forEach(i => { i.checked = b.dataset.check === '1'; })));
+  /* Essai d'une source avant enregistrement */
+  $('#sourceTest')?.addEventListener('click', async e => {
+    const f = $('#sourceForm'), out = $('#sourceResult'), b = e.currentTarget;
+    if (!f.reportValidity()) return;
+    const p = (t, c = '') => { const x = document.createElement('p'); x.className = c; x.textContent = t; return x; };
+    b.disabled = true; out.replaceChildren(p('Lecture du site en cours…', 'text-muted small'));
+    try {
+      const fd = new FormData(f); fd.delete('_method');
+      const r = await fetch(f.dataset.test, {method: 'POST', body: fd, headers}), j = await r.json();
+      out.replaceChildren(p(j.errors ? Object.values(j.errors)[0][0] : j.message, r.ok ? 'small' : 'small text-danger'));
+      (j.items || []).forEach(i => {
+        const d = document.createElement('div'); d.className = 'test-item small';
+        const a = document.createElement('a'); a.textContent = i.title; a.href = /^https?:/.test(i.url) ? i.url : '#'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        d.append(a, p(`${i.country} · ${i.deadline ? 'date limite ' + i.deadline : 'date limite non trouvée'} · note ${i.score}`, 'text-muted mb-0')); out.append(d);
+      });
+    } catch { out.replaceChildren(p('Le site met trop de temps à répondre. Réessayez.', 'small text-danger')); }
+    b.disabled = false;
+  });
+
   /* Modifications non enregistrées : prévenir avant de quitter la page */
   $$('form[data-guard]').forEach(f => {
     let dirty = false;

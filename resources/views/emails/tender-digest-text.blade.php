@@ -1,0 +1,17 @@
+{!! $heading !!}
+@if(!$total)
+
+La veille a bien fonctionné, mais aucun nouvel avis ne correspond à vos mots-clés cette semaine.
+@endif
+@foreach($groups as $name => $tenders)
+
+{!! mb_strtoupper($name) !!}
+@foreach($tenders as $t)
+
+{!! $t->countryName() !!} : {!! $t->title !!}
+{!! $t->deadline_at ? 'Date limite : ' . $t->deadline_at->format('d/m/Y') : 'Date limite à vérifier sur le site' !!}
+{!! $t->url !!}
+@endforeach
+@endforeach
+
+Tableau de bord : {!! route('admin.veille.index') !!}

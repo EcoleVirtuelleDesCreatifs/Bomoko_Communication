@@ -28,6 +28,15 @@ class TrackPageView
 
     public function terminate(Request $request, Response $response): void
     {
+        $this->track($request, $response);
+        // Veille des appels d'offres : seulement si la page est déjà partie chez le visiteur
+        if ((function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request')) && !app()->runningUnitTests()) {
+            rescue(fn () => \App\Support\Veille\Runner::tick(), report: false);
+        }
+    }
+
+    private function track(Request $request, Response $response): void
+    {
         try {
             ContactMessage::purgeExpired();     // après l'envoi de la page : le visiteur n'attend pas
             PageView::purgeExpired();
