@@ -1,7 +1,7 @@
 {{-- Gabarit commun des e-mails : tableaux et styles en ligne, pour un rendu identique dans Gmail, Outlook et Apple Mail. --}}
-@props(['title', 'preheader' => '', 'footer' => '', 'unsubscribe' => null])
+@props(['title', 'preheader' => '', 'footer' => '', 'unsubscribe' => null, 'english' => false])
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ $english ? 'en' : 'fr' }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
@@ -28,8 +28,8 @@
       {{ $slot }}
     </td></tr>
     <tr><td class="px" style="padding:24px 40px 32px;font-size:13px;line-height:1.6;color:#6B5E55">
-      @if($footer)<p style="margin:0 0 10px">{{ $footer }}@if($unsubscribe) <a href="{{ $unsubscribe }}" style="color:#765A0C">se désinscrire</a>.@endif</p>@endif
-      <p style="margin:0"><strong style="color:#3A2218">BOMOKO</strong>, agence de communication<br>{{ setting('address') }}, {{ setting('city') }}<br><a href="{{ route('home') }}" style="color:#765A0C">{{ parse_url(route('home'), PHP_URL_HOST) }}</a></p>
+      @if($footer)<p style="margin:0 0 10px">{{ $footer }}@if($unsubscribe) <a href="{{ $unsubscribe }}" style="color:#765A0C">{{ $english ? 'unsubscribe' : 'se désinscrire' }}</a>.@endif</p>@endif
+      <p style="margin:0"><strong style="color:#3A2218">BOMOKO</strong>, {{ $english ? 'communication agency' : 'agence de communication' }}<br>{{ setting('address') }}, {{ setting('city') }}<br><a href="{{ route('home') }}" style="color:#765A0C">{{ parse_url(route('home'), PHP_URL_HOST) }}</a></p>
     </td></tr>
   </table>
 </td></tr></table>

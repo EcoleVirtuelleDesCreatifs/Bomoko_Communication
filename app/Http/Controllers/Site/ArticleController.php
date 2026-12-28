@@ -18,7 +18,8 @@ class ArticleController extends Controller
 
         $query = Article::published()->with('category')->latest('published_at')
             ->when($category, fn ($qq) => $qq->where('category_id', $category->id))
-            ->when($q, fn ($qq) => $qq->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('excerpt', 'like', "%$q%")->orWhere('content', 'like', "%$q%")->orWhere('tags', 'like', "%$q%")));
+            ->when($q && is_english(), fn ($qq) => $qq->whereIn('id', $this->searchEnglish($q)))
+            ->when($q && !is_english(), fn ($qq) => $qq->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('excerpt', 'like', "%$q%")->orWhere('content', 'like', "%$q%")->orWhere('tags', 'like', "%$q%")));
 
         $featured = (!$q && !$category && $page === 1)
             ? (Article::published()->with('category')->where('is_featured', true)->latest('published_at')->first()
@@ -59,6 +60,15 @@ class ArticleController extends Controller
         return view('pages.analyses', compact('articles', 'categories', 'category', 'featured', 'q', 'seo', 'heroSlides'));
     }
 
+    /** Recherche dans le texte anglais des analyses. @return array<int, int> */
+    private function searchEnglish(string $q): array
+    {
+        $translator = app(\App\Support\I18n\Translator::class);
+        return Article::published()->get()->filter(fn ($a) => mb_stripos(html_entity_decode(strip_tags(
+            $translator->html(e($a->title) . '<p>' . e($a->excerpt) . '</p>' . $a->content . '<p>' . implode('</p><p>', array_map('e', $a->tagList())) . '</p>')
+        ), ENT_QUOTES), $q) !== false)->pluck('id')->all();
+    }
+
     public function show(Request $request, Article $article)
     {
         $preview = $request->user() !== null;
@@ -85,7 +95,7 @@ class ArticleController extends Controller
         if ($article->category) {
             $crumbs[] = [$article->category->name, route('analyses.category', $article->category)];
         }
-        $crumbs[] = [Str::limit($article->title, 60), null];
+        $crumbs[] = [$article->title, null];
         $seo->crumbs($crumbs)->addSchema(array_filter([
             '@type' => 'BlogPosting',
             'mainEntityOfPage' => $article->url(),

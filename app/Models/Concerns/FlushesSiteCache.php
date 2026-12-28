@@ -12,6 +12,7 @@ trait FlushesSiteCache
         $flush = function () {
             Cache::forget('seo.sitemap');
             Cache::forget('site.home_clients');
+            Cache::forget('site.reference_total');
         };
         static::saved($flush);
         static::deleted($flush);

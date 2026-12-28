@@ -78,11 +78,11 @@ class DatabaseSeeder extends Seeder
     private function references(): void
     {
         $sectors = [
-            ['public', 'Institutions publiques'], ['territoires', 'Attractivité des territoires'], ['cooperation', 'Coopération & développement'],
-            ['entreprises', 'Entreprises'], ['culture', 'Sport, culture & médias'],
+            ['public', 'Institutions publiques', 10], ['territoires', 'Attractivité des territoires', 7], ['cooperation', 'Coopération & développement', 3],
+            ['campagnes', 'Campagne électorale et nationale', 10], ['entreprises', 'Entreprises', 10], ['culture', 'Sport, culture & médias', 4],
         ];
-        foreach ($sectors as $i => [$slug, $name]) {
-            Sector::firstOrCreate(['slug' => $slug], ['name' => $name, 'position' => $i + 1]);
+        foreach ($sectors as $i => [$slug, $name, $count]) {
+            Sector::firstOrCreate(['slug' => $slug], ['name' => $name, 'position' => $i + 1, 'displayed_count' => $count]);
         }
         $ids = Sector::pluck('id', 'slug');
         $clients = [

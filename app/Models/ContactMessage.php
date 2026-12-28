@@ -42,6 +42,11 @@ class ContactMessage extends Model
         return $this->meeting_at ? $this->meeting_at->locale('fr')->isoFormat('dddd D MMMM YYYY [à] HH:mm') . ' (GMT), ' . mb_strtolower(self::MEETING_MODES[$this->meeting_mode] ?? '') : null;
     }
 
+    public function meetingLabelEnglish(): ?string
+    {
+        return $this->meeting_at ? $this->meeting_at->locale('en')->isoFormat('dddd D MMMM YYYY [at] HH:mm') . ' (GMT), ' . ($this->meeting_mode === 'bureaux' ? 'at our offices' : 'by video call') : null;
+    }
+
     public function structureLabel(): string
     {
         return self::STRUCTURES[$this->structure_type] ?? (string) $this->structure_type;

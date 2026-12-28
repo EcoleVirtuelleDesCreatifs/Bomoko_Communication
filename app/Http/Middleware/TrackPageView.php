@@ -30,6 +30,7 @@ class TrackPageView
     {
         try {
             ContactMessage::purgeExpired();     // après l'envoi de la page : le visiteur n'attend pas
+            PageView::purgeExpired();
         } catch (\Throwable) {
         }
         try {
@@ -47,7 +48,7 @@ class TrackPageView
                 $ref = null;
             }
             PageView::create([
-                'path' => '/' . ltrim($request->path(), '/'),
+                'path' => (is_english() ? '/en' : '') . '/' . ltrim($request->path(), '/'),
                 'referrer_host' => $ref ? preg_replace('/^www\./', '', $ref) : null,
                 'utm_source' => substr((string) $request->query('utm_source'), 0, 100) ?: null,
                 'device' => $device,

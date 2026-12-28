@@ -6,7 +6,7 @@
 <script>
 (function(){var id=@json(setting('ga4_id'));var k='bmk-consent';
 function load(){if(window._ga)return;window._ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);
-window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id,{anonymize_ip:true});}
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id,{anonymize_ip:true,cookie_expires:33696000,cookie_update:false});}
 var v=null;try{v=localStorage.getItem(k)}catch(e){}
 document.addEventListener('DOMContentLoaded',function(){var bar=document.getElementById('cookieBar');
 if(v==='yes')load();else if(!v)bar.hidden=false;

@@ -28,7 +28,7 @@ class SettingController extends Controller
             'booking_url' => 'nullable|url',
             'ga4_id' => ['nullable', 'regex:/^G-[A-Z0-9]+$/'],
             'gsc_verification' => 'nullable|string|max:120', 'bing_verification' => 'nullable|string|max:120',
-            'legal_form' => 'nullable|string|max:80', 'idu' => 'nullable|string|max:60', 'legal_address' => 'nullable|string|max:200', 'capital' => 'nullable|string|max:40', 'rccm' => 'nullable|string|max:60', 'ncc' => 'nullable|string|max:60',
+            'legal_form' => 'nullable|string|max:80', 'idu' => 'nullable|string|max:60', 'artci_ref' => 'nullable|string|max:120', 'legal_address' => 'nullable|string|max:200', 'capital' => 'nullable|string|max:40', 'rccm' => 'nullable|string|max:60', 'ncc' => 'nullable|string|max:60',
             'publication_director' => 'nullable|string|max:160', 'host_info' => 'nullable|string|max:255',
             'head_scripts' => 'nullable|string|max:5000',
             'og_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:6144',

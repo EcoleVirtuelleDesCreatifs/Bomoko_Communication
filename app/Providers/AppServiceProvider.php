@@ -16,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(\App\Support\I18n\Translator::class);
     }
 
     public function boot(): void
@@ -45,7 +46,7 @@ class AppServiceProvider extends ServiceProvider
                 }
             });
             $view->with('homeClients', $clients->where('on_home', true)->values())
-                 ->with('clientCount', $clients->count());
+                 ->with('clientCount', Cache::remember('site.reference_total', 3600, fn () => rescue(fn () => \App\Models\Sector::grandTotal(), 0, false)));
         });
     }
 }

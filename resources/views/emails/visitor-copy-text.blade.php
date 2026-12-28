@@ -10,19 +10,19 @@
 @if($rows)
 
 @foreach($rows as $label => $value)
-{!! $label !!} : {!! $value !!}
+{!! $label !!}{{ $english ? ':' : ' :' }} {!! $value !!}
 @endforeach
 @endif
 
 {!! $closing !!}
 @foreach($buttons as [$label, $url])
 
-{!! $label !!} : {!! $url !!}
+{!! $label !!}{{ $english ? ':' : ' :' }} {!! $url !!}
 @endforeach
 
-L'équipe BOMOKO
+{!! $english ? 'The BOMOKO team' : "L'équipe BOMOKO" !!}
 
 {!! $footer !!}
 @if($unsubscribeUrl)
-Se désinscrire : {!! $unsubscribeUrl !!}
+{{ $english ? 'Unsubscribe:' : 'Se désinscrire :' }} {!! $unsubscribeUrl !!}
 @endif

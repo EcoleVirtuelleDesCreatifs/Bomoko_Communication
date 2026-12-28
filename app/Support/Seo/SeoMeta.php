@@ -88,6 +88,12 @@ class SeoMeta
             '@id' => $site . '/#organisation',
             'name' => setting('site_name', 'BOMOKO'),
             'alternateName' => 'BOMOKO Communication',
+            'legalName' => setting('site_name', 'BOMOKO'),
+            'taxID' => setting('ncc'),
+            'identifier' => array_values(array_filter([
+                setting('rccm') ? ['@type' => 'PropertyValue', 'propertyID' => 'RCCM', 'value' => setting('rccm')] : null,
+                setting('idu') ? ['@type' => 'PropertyValue', 'propertyID' => 'IDU', 'value' => setting('idu')] : null,
+            ])),
             'url' => $site . '/',
             'logo' => asset('assets/img/logo/bomoko-logo.svg'),
             'image' => media_url(setting('default_og_image'), 1200),

@@ -23,6 +23,7 @@
     ['Contenus', [
       ['admin.articles.index', 'journal-text', 'Analyses', ['admin.articles.*']],
       ['admin.categories.index', 'tags', 'Rubriques', ['admin.categories.*']],
+      ['admin.translations.index', 'translate', 'Version anglaise', ['admin.translations.*']],
       ['admin.clients.index', 'award', 'Références', ['admin.clients.*']],
       ['admin.secteurs.index', 'diagram-3', 'Secteurs', ['admin.secteurs.*']],
       ['admin.equipe.index', 'people', 'Équipe', ['admin.equipe.*']],

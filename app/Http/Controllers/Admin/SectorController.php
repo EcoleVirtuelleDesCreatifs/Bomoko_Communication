@@ -12,7 +12,7 @@ class SectorController extends Controller
 {
     public function index()
     {
-        return view('admin.sectors.index', ['sectors' => Sector::withCount('clients')->orderBy('position')->get()]);
+        return view('admin.sectors.index', ['sectors' => Sector::withCount(['clients' => fn ($q) => $q->where('is_active', true)])->orderBy('position')->get()]);
     }
 
     public function create()
@@ -49,9 +49,11 @@ class SectorController extends Controller
             'name' => 'required|string|max:80',
             'slug' => ['nullable', 'regex:/^[a-z0-9-]+$/', 'max:80', Rule::unique('sectors', 'slug')->ignore($s->id)],
             'position' => 'nullable|integer|min:0',
-        ], [], ['name' => 'nom']);
+            'displayed_count' => 'nullable|integer|min:0|max:9999',
+        ], [], ['name' => 'nom', 'displayed_count' => 'nombre affiché']);
         $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['name']);
         $data['position'] = $data['position'] ?? 0;
+        $data['displayed_count'] = $data['displayed_count'] ?? null;
         return $data;
     }
 }

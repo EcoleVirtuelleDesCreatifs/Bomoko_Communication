@@ -99,3 +99,25 @@ Artisan::command('bomoko:nettoyer', function () {
         $this->info('Statistiques remises à zéro.');
     }
 })->purpose('Supprime les contenus de démonstration, puis les données d\'essai que vous choisissez');
+
+Artisan::command('bomoko:traduire', function () {
+    // Prépare chaque page anglaise du plan du site : les textes sans traduction sont relevés, puis traduits si DeepL est activé
+    preg_match_all('~<loc>([^<]+/en(?:/[^<]*)?)</loc>~', app(\App\Http\Controllers\Site\SeoController::class)->sitemap()->getContent(), $m);
+    $kernel = app(\Illuminate\Contracts\Http\Kernel::class);
+    $failed = 0;
+    foreach ($m[1] as $url) {
+        $request = \Illuminate\Http\Request::create($url);
+        $response = $kernel->handle($request);
+        if ($response->getStatusCode() !== 200) {
+            $failed++;
+            $this->error("{$response->getStatusCode()} {$url}");
+        }
+        $kernel->terminate($request, $response);
+    }
+    while (\App\Support\I18n\DeepL::pending(100)) {
+        $this->line('Traduction automatique en cours…');
+    }
+    $left = \App\Models\Translation::whereIn('status', ['missing', 'review'])->count();
+    $this->info(count($m[1]) . " pages anglaises contrôlées. Textes à traduire : {$left}.");
+    return $failed ? 1 : 0;
+})->purpose('Contrôle les pages anglaises et relève les textes à traduire');

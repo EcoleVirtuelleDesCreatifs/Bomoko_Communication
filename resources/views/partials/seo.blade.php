@@ -3,6 +3,7 @@
 <meta name="robots" content="{{ $seo->noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
 <link rel="canonical" href="{{ $seo->canonicalUrl() }}">
 <link rel="alternate" hreflang="fr" href="{{ $seo->canonicalUrl() }}">
+<link rel="alternate" hreflang="en" href="{{ english_url($seo->canonicalUrl()) }}">
 <link rel="alternate" hreflang="x-default" href="{{ $seo->canonicalUrl() }}">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="{{ setting('site_name', 'BOMOKO') }}">

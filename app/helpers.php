@@ -119,18 +119,26 @@ if (!function_exists('csv_safe')) {
     }
 }
 
-if (!function_exists('english_url')) {
-    /** Adresse de la page courante traduite en anglais par Google (service gratuit, sans clé ni cookie déposé par le site). */
-    function english_url(): string
+if (!function_exists('is_english')) {
+    /** Vrai pendant l'affichage d'une adresse /en/… */
+    function is_english(): bool
     {
-        return translated_origin(config('app.url')) . request()->getPathInfo() . '?_x_tr_sl=fr&_x_tr_tl=en&_x_tr_hl=en';
+        return (bool) request()->attributes->get('english');
     }
 }
 
-if (!function_exists('translated_origin')) {
-    /** Origine de la version traduite : autorisée à envoyer les formulaires du site (config/cors.php). */
-    function translated_origin(?string $url): string
+if (!function_exists('english_url')) {
+    /** Version anglaise d'une page publique du site. */
+    function english_url(string $url): string
     {
-        return 'https://' . str_replace(['-', '.'], ['--', '-'], (string) parse_url((string) $url, PHP_URL_HOST)) . '.translate.goog';
+        return app(\App\Support\I18n\Translator::class)->url($url);
+    }
+}
+
+if (!function_exists('en_text')) {
+    /** Texte anglais correspondant, ou le texte français s'il n'est pas encore traduit. */
+    function en_text(?string $text): string
+    {
+        return app(\App\Support\I18n\Translator::class)->text($text);
     }
 }

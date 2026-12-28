@@ -1,8 +1,8 @@
 @php use App\Models\ContactMessage; @endphp
-<form class="rdv-form" method="post" action="{{ route('contact.meeting') }}" data-endpoint="{{ route('contact.meeting') }}" novalidate>
+<form class="rdv-form" method="post" action="{{ route('contact.meeting') }}" novalidate>
   @csrf
   <input type="hidden" name="shown_at" value="{{ encrypt(time()) }}">
-  <input type="hidden" name="source_url" value="{{ url()->current() }}">
+  <input type="hidden" name="source_url" value="{{ is_english() ? english_url(url()->current()) : url()->current() }}">
   <div class="hp" aria-hidden="true"><label>Ne pas remplir<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="row g-3">
     <div class="col-sm-6"><label class="form-label" for="r-date">Jour *</label><input type="date" class="form-control" id="r-date" name="date" min="{{ today()->addDay()->toDateString() }}" max="{{ today()->addDays(ContactMessage::MEETING_MAX_DAYS)->toDateString() }}" aria-describedby="r-date-err" required><div class="invalid-feedback" id="r-date-err">Choisissez un jour à venir, du lundi au vendredi.</div></div>

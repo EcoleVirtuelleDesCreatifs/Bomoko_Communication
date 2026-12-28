@@ -9,7 +9,7 @@
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Références</span>
     <h1 class="anim a2">Ce que nous avons <span class="gold">accompli ensemble</span>.</h1>
-    <p class="lead anim a3">{{ $clients->count() }} organisations publiques et privées, en Côte d'Ivoire, en RD Congo, au Congo et en Guinée.</p>
+    <p class="lead anim a3">{{ $clientCount }} références publiques et privées, en Côte d'Ivoire, en RD Congo, au Congo et en Guinée.</p>
     
     
   </div></div>
@@ -48,7 +48,7 @@
     <div class="row g-4 g-lg-5 align-items-end mb-4">
       <div class="col-lg-7"><span class="kicker rv">Collaborations</span>
         <h2 class="h-section rv d1">Ce que nous avons <em>déjà accompli ensemble</em></h2></div>
-      <div class="col-lg-5"><p class="sub rv d2 mb-0">Institutions publiques, agences de coopération, entreprises, territoires, culture et médias : {{ $clients->count() }} organisations nous ont confié leur communication, en Côte d'Ivoire et dans plusieurs pays d'Afrique.</p></div>
+      <div class="col-lg-5"><p class="sub rv d2 mb-0">Institutions publiques, agences de coopération, entreprises, territoires, campagnes, culture et médias : {{ $clientCount }} références, en Côte d'Ivoire et dans plusieurs pays d'Afrique.</p></div>
     </div>
     @php
         // Présentation par secteur : aucun nom ni logo de client n'est affiché sur cette page.
@@ -56,20 +56,22 @@
             'public' => ['bi-bank', "Ministères, douanes et administrations : expliquer une réforme, un service ou une procédure."],
             'territoires' => ['bi-geo-alt', "Pays et territoires : construire un récit qui attire visiteurs, partenaires et investisseurs."],
             'cooperation' => ['bi-globe2', "Agences et programmes internationaux : rendre visibles des projets et leurs résultats."],
+            'campagnes' => ['bi-megaphone', "Campagnes électorales et nationales : porter un message clair auprès du plus grand nombre."],
             'entreprises' => ['bi-building', "Énergie, commerce, certification, sécurité et services : installer une image et la défendre."],
             'culture' => ['bi-palette', "Sport, fondations et médias : faire vivre une cause, un patrimoine ou une marque éditoriale."],
         ];
+        $shown = $sectors->filter(fn ($s) => $s->total() > 0)->values();
     @endphp
     <div class="row g-4">
-      @foreach($sectors->where('clients_count', '>', 0)->values() as $sec)
+      @foreach($shown as $sec)
       <div class="col-md-6 col-lg-4 rv d{{ $loop->index % 3 }}"><div class="card-bk">
         <div class="ico"><i class="bi {{ $profils[$sec->slug][0] ?? 'bi-briefcase' }}" aria-hidden="true"></i></div>
         <h3>{{ $sec->name }}</h3>
         @isset($profils[$sec->slug])<p>{{ $profils[$sec->slug][1] }}</p>@endisset
-        <p class="mt-3"><strong>{{ $sec->clients_count }} {{ $sec->clients_count > 1 ? 'organisations accompagnées' : 'organisation accompagnée' }}</strong></p>
+        <p class="mt-3"><strong>{{ $sec->total() }} {{ $sec->slug === 'campagnes' ? ($sec->total() > 1 ? 'campagnes accompagnées' : 'campagne accompagnée') : ($sec->total() > 1 ? 'organisations accompagnées' : 'organisation accompagnée') }}</strong></p>
       </div></div>
       @endforeach
-      <div class="col-md-6 col-lg-4 rv d2"><div class="card-bk">
+      <div class="{{ $shown->count() % 3 ? 'col-md-6 col-lg-4' : 'col-12' }} rv d2"><div class="card-bk">
         <div class="ico"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
         <h3>La discrétion par principe</h3>
         <p>Nous intervenons sur des sujets parfois sensibles. Nous ne publions donc pas les noms de nos clients.</p>
@@ -81,10 +83,10 @@
 <section class="section figures on-dark trame-dark" aria-label="Références en chiffres">
   <div class="container position-relative">
     <div class="row g-4">
-      <div class="col-6 col-lg-3 rv"><div class="fig"><div class="fig-n"><span class="count" data-to="{{ $clients->count() }}">{{ $clients->count() }}</span></div><div class="fig-l">organisations accompagnées</div></div></div>
+      <div class="col-6 col-lg-3 rv"><div class="fig"><div class="fig-n"><span class="count" data-to="{{ $clientCount }}">{{ $clientCount }}</span></div><div class="fig-l">références publiques et privées</div></div></div>
       <div class="col-6 col-lg-3 rv d1"><div class="fig"><div class="fig-n">{{ $countries->count() }}+</div><div class="fig-l">pays d'Afrique : {{ $countries->implode(', ') }}</div></div></div>
-      <div class="col-6 col-lg-3 rv d2"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'public')?->clients_count ?? 0 }}</div><div class="fig-l">institutions publiques et administrations</div></div></div>
-      <div class="col-6 col-lg-3 rv d3"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'cooperation')?->clients_count ?? 0 }}</div><div class="fig-l">partenaires de la coopération internationale</div></div></div>
+      <div class="col-6 col-lg-3 rv d2"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'public')?->total() ?? 0 }}</div><div class="fig-l">institutions publiques et administrations</div></div></div>
+      <div class="col-6 col-lg-3 rv d3"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'cooperation')?->total() ?? 0 }}</div><div class="fig-l">partenaires de la coopération internationale</div></div></div>
     </div>
   </div>
 </section>

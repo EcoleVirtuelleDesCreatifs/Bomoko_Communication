@@ -1,8 +1,8 @@
 @php $p = $prefix; $inline = $inline ?? false; @endphp
-<form class="q-form" id="{{ $p }}Form" method="post" action="{{ route('contact.store') }}" data-endpoint="{{ route('contact.store') }}" novalidate>
+<form class="q-form" id="{{ $p }}Form" method="post" action="{{ route('contact.store') }}" novalidate>
   @csrf
   <input type="hidden" name="shown_at" value="{{ encrypt(time()) }}">
-  <input type="hidden" name="source_url" value="{{ url()->current() }}">
+  <input type="hidden" name="source_url" value="{{ is_english() ? english_url(url()->current()) : url()->current() }}">
   <div class="hp" aria-hidden="true"><label>Ne pas remplir<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="step-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
   <fieldset class="form-step on" data-step="1">
@@ -13,14 +13,12 @@
       @endforeach
     </div>
     <label class="form-label mt-4" for="{{ $p }}-exp">Expertise recherchée</label>
-    <select class="form-select" id="{{ $p }}-exp" name="expertise">@foreach(\App\Http\Controllers\Site\PageController::EXPERTISES as $slug => [, , $exp])<option value="{{ $exp }}">{{ $exp }}{{ $slug === 'communication-a-impact' ? ' (dont communication de crise)' : '' }}</option>@endforeach<option>Je ne sais pas encore</option></select>
+    <select class="form-select" id="{{ $p }}-exp" name="expertise">@foreach(\App\Http\Controllers\Site\PageController::EXPERTISES as $slug => [, , $exp])<option value="{{ $exp }}">{{ $exp }}{{ $slug === 'communication-a-impact' ? ' (dont communication de crise)' : '' }}</option>@endforeach<option value="Je ne sais pas encore">Je ne sais pas encore</option></select>
   </fieldset>
   <fieldset class="form-step" data-step="2">
     <legend class="form-label fs-6 mb-3">2 · Votre projet</legend>
-    <div class="row g-3"><div class="col-sm-6"><label class="form-label" for="{{ $p }}-budget">Budget indicatif</label>
-    <select class="form-select" id="{{ $p }}-budget" name="budget"><option>À définir</option><option>&lt; 5 M FCFA</option><option>5 – 20 M FCFA</option><option>20 – 50 M FCFA</option><option>&gt; 50 M FCFA</option></select></div>
-    <div class="col-sm-6"><label class="form-label" for="{{ $p }}-delai">Échéance</label>
-    <select class="form-select" id="{{ $p }}-delai" name="deadline"><option>Urgent (moins d'un mois)</option><option>1 à 3 mois</option><option>Plus de 3 mois</option></select></div>
+    <div class="row g-3"><div class="col-12"><label class="form-label" for="{{ $p }}-delai">Échéance</label>
+    <select class="form-select" id="{{ $p }}-delai" name="deadline"><option value="Urgent (moins d'un mois)">Urgent (moins d'un mois)</option><option value="1 à 3 mois">1 à 3 mois</option><option value="Plus de 3 mois">Plus de 3 mois</option></select></div>
     <div class="col-12"><label class="form-label" for="{{ $p }}-msg">Décrivez votre besoin *</label>
     <textarea class="form-control" id="{{ $p }}-msg" name="message" rows="{{ $inline ? 5 : 3 }}" maxlength="5000" required></textarea><div class="invalid-feedback">Quelques mots suffisent.</div></div></div>
   </fieldset>

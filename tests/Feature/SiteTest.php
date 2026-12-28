@@ -290,13 +290,13 @@ class SiteTest extends TestCase
     {
         Mail::fake();
         $copies = fn () => Mail::sent(\App\Mail\VisitorCopyMail::class);
-        $form = fn (array $x = []) => $x + ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => "Un projet <b>à Bouaké</b>.", 'budget' => '5 – 20 M FCFA', 'consent' => 1, 'shown_at' => encrypt(time() - 30)];
+        $form = fn (array $x = []) => $x + ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => "Un projet <b>à Bouaké</b>.", 'deadline' => '1 à 3 mois', 'consent' => 1, 'shown_at' => encrypt(time() - 30)];
 
         $this->postJson('/contact', $form())->assertOk();
         $mail = $copies()->first();
         $this->assertTrue($mail->hasTo('awa@example.ci') && $mail->hasReplyTo(setting('notify_email')));
         $mail->assertSeeInHtml('Un projet &lt;b&gt;à Bouaké', false);
-        $mail->assertSeeInHtml('5 – 20 M FCFA');
+        $mail->assertSeeInHtml('1 à 3 mois');
         $mail->assertSeeInText('Un projet <b>à Bouaké</b>.');
 
         // Lien dans le message : accusé de réception, sans recopier le texte
@@ -345,8 +345,8 @@ class SiteTest extends TestCase
         $this->postJson('/contact', ['name' => 'Awa', 'email' => 'awa@example.ci', 'message' => 'Un projet.', 'consent' => 1])->assertOk();
         $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('contact_messages', 'ip'));
         $this->get('/confidentialite')->assertSee('puis suppression automatique');
-        $this->get('/mentions-legales')->assertDontSee('publiés avec leur accord')->assertSee('ne publie sur le Site ni le nom ni le logo de ses clients');
-        $this->get('/')->assertDontSee('class="lang"', false)->assertSee('mission-oeuvre-988.webp', false);
+        $this->get('/mentions-legales')->assertDontSee('publiés avec leur accord');
+        $this->get('/')->assertSee('class="lang"', false)->assertSee('mission-oeuvre-988.webp', false);
         foreach ([600, 760, 988] as $w) {
             $this->assertFileExists(public_path("assets/img/visuels/mission-oeuvre-{$w}.webp"));
         }
@@ -402,29 +402,148 @@ class SiteTest extends TestCase
             $this->get($url)->assertSee('hs-controls', false);     // diaporamas d'en-tête
         }
         $this->get('/expertises')->assertSee('offer-col', false)->assertSee('id="offre"', false);
+        $this->get('/contact')->assertDontSee('Budget');
         $this->get('/contact')->assertSee('<option value="Production de contenu">', false)->assertDontSee('<option>Communication de crise', false);
     }
 
-    public function test_version_anglaise_automatique(): void
+    public function test_version_anglaise_de_toutes_les_pages(): void
     {
-        $o = 'https://' . str_replace(['-', '.'], ['--', '-'], parse_url(config('app.url'), PHP_URL_HOST)) . '.translate.goog';
-        $this->get('/agence')->assertSee($o . '/agence?_x_tr_sl=fr&amp;_x_tr_tl=en&amp;_x_tr_hl=en', false);
-        $this->assertSame('https://bomoko--africa-com.translate.goog', translated_origin('https://bomoko-africa.com'));
-        $this->postJson('/newsletter', ['email' => 'reader@example.com'], ['Origin' => $o])->assertOk()->assertHeader('Access-Control-Allow-Origin', $o);
-        $this->postJson('/newsletter', ['email' => 'x@example.com'], ['Origin' => 'https://autre.example'])->assertHeader('Access-Control-Allow-Origin', $o);
-        $this->get('/admin/connexion', ['Origin' => $o])->assertHeaderMissing('Access-Control-Allow-Origin');
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        preg_match_all('~<loc>([^<]+/en(?:/[^<]*)?)</loc>~', $xml, $m);
+        $this->assertGreaterThan(25, count($m[1]));
+        foreach ($m[1] as $url) {
+            $html = $this->get($url)->assertOk()->assertHeader('Content-Language', 'en')->assertSee('<html lang="en">', false)->assertSee('index, follow', false)->getContent();
+            $fr = preg_replace('~/en(?=/|$)~', '', $url, 1);
+            $this->assertStringContainsString('<link rel="canonical" href="' . $url . '">', $html);
+            $this->assertMatchesRegularExpression('~hreflang="fr" href="' . preg_quote($fr, '~') . '/?"~', $html);
+            // aucun lien interne ne ramène à la version française, hormis le bouton FR
+            preg_match_all('~<(?:a|form)\b(?![^>]*hreflang)[^>]*(?:href|action)="(' . preg_quote(url('/'), '~') . '(?!/en\b|/assets|/uploads)[^"]*)"~', $html, $links);
+            $this->assertSame([], $links[1], $url);
+        }
+        $this->assertSame([], \App\Models\Translation::pluck('source')->all());      // rien ne reste en français
+        $this->get('/en')->assertSee('Promote your vision.')->assertSee('"inLanguage":"en"', false)->assertDontSee('Parlons de votre projet');
+        $this->get('/')->assertSee('Parlons de votre projet')->assertSee('<html lang="fr">', false);
+        foreach ($m[1] as $url) {
+            $this->assertDoesNotMatchRegularExpression('~\d (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}~u', strip_tags($this->get($url)->getContent()), $url);
+        }
+        $this->get('/en/mentions-legales')->assertSee('Last updated: 28 December 2026')->assertSee('10,000,000 FCFA');
+    }
+
+    public function test_adresses_anglaises_particulieres(): void
+    {
+        $this->get('/en/admin')->assertRedirect('/admin');
+        $this->get('/en/agence.html')->assertRedirect('/en/agence');
+        $this->get('/en/page-inexistante')->assertNotFound()->assertSee('This page does not exist');
+        $this->get('/enseigne')->assertNotFound()->assertSee('<html lang="fr">', false);
+        $this->get('/en/analyses?q=donation')->assertOk()->assertSee('CSR in West Africa');
+        $this->get('/en/analyses?q=motinconnu')->assertOk()->assertSee('No insights match your search.');
+        $this->assertSame(0, \App\Models\Translation::count());                      // une recherche n'est pas enregistrée
+    }
+
+    public function test_formulaires_en_anglais(): void
+    {
+        $this->travelTo('2027-01-04 09:00:00');
+        Mail::fake();
+        $base = ['name' => 'Ann', 'email' => 'ann@example.com', 'consent' => 1, 'shown_at' => encrypt(time() - 30), 'source_url' => url('/en/contact')];
+        $this->postJson('/en/contact', $base + ['message' => 'We need a campaign.', 'expertise' => 'Production de contenu'])->assertOk()->assertJson(['message' => 'Thank you, message received.']);
+        $this->assertSame('Production de contenu', ContactMessage::first()->expertise);
+        $copy = Mail::sent(\App\Mail\VisitorCopyMail::class)->last();
+        $this->assertTrue($copy->hasSubject('BOMOKO has received your request'));
+        $copy->assertSeeInHtml('Hello Ann,')->assertSeeInHtml('We need a campaign.')->assertSeeInHtml('Content Production')->assertSeeInHtml('The BOMOKO team')->assertDontSeeInHtml('Bonjour');
+        $admin = Mail::sent(VisitorRequestMail::class)->last();
+        $admin->assertSeeInHtml('Nouvelle demande de contact')->assertSeeInHtml('Anglais');
+        $this->postJson('/en/rendez-vous', $base + ['date' => '2027-01-09', 'time' => '10:00', 'meeting_mode' => 'visio'])->assertStatus(422)->assertJsonPath('errors.date.0', 'We are available Monday to Friday: please choose another day.');
+        $this->postJson('/en/rendez-vous', $base + ['date' => '2027-01-06', 'time' => '10:00', 'meeting_mode' => 'visio'])->assertOk();
+        Mail::sent(\App\Mail\VisitorCopyMail::class)->last()->assertSeeInHtml('Wednesday 6 January 2027 at 10:00 (GMT), by video call');
+        $this->postJson('/en/contact', ['name' => 'Ann'])->assertStatus(422)->assertJsonPath('errors.message.0', 'The message field is required.');
+        $this->postJson('/en/newsletter', $base)->assertOk()->assertJson(['message' => 'Thank you, your subscription is confirmed.']);
+        Mail::sent(\App\Mail\VisitorCopyMail::class)->last()->assertSeeInHtml('/en/newsletter/desinscription/', false);
+        $url = '/en/newsletter/desinscription/' . NewsletterSubscriber::first()->token;
+        $this->get($url)->assertOk()->assertSee('Confirm that I want to unsubscribe');
+        $this->post($url)->assertOk()->assertSee('You have been unsubscribed');
+        $this->assertSame(0, \App\Models\Translation::count());                      // aucune donnée de visiteur dans les textes à traduire
+        $this->postJson('/contact', $base + ['message' => 'Un projet.'])->assertJson(['message' => 'Merci, message reçu.']);
+    }
+
+    public function test_gestion_des_traductions(): void
+    {
+        Setting::put(['site_description' => 'Une agence qui <change> tout.']);
+        $this->get('/en')->assertOk()->assertSee('Une agence qui &lt;change&gt; tout.', false);
+        $row = \App\Models\Translation::sole();
+        $this->assertSame(['missing', '/'], [$row->status, $row->path]);
+
+        $editor = User::create(['name' => 'Rédac', 'email' => 'redac@example.com', 'password' => 'motdepasse123', 'role' => 'editor', 'is_active' => true]);
+        $this->put('/admin/version-anglaise/' . $row->hash, ['target' => 'x'])->assertRedirect('/admin/connexion');
+        $this->actingAs($editor)->get('/admin/version-anglaise')->assertOk()->assertSee('1 texte(s) à traduire');
+        $this->put('/admin/version-anglaise/' . $row->hash, ['target' => 'An agency that <b>changes</b> everything.'])->assertSessionHasNoErrors();
+        $this->get('/en')->assertSee('An agency that &lt;b&gt;changes&lt;/b&gt; everything.', false);
+
+        // Corriger une traduction d'origine, puis y revenir ; un repère manquant est refusé
+        $hash = sha1('Donner du <x1>sens</x1> à vos engagements.');
+        $this->put('/admin/version-anglaise/' . $hash, ['target' => 'Sans repère'])->assertSessionHasErrors('target');
+        $this->put('/admin/version-anglaise/' . $hash, ['target' => 'Make your commitments <x1>matter</x1>.'])->assertSessionHasNoErrors();
+        $this->get('/en')->assertSee('Make your commitments <span class="gold">matter</span>.', false);
+        $this->delete('/admin/version-anglaise/' . $hash);
+        $this->get('/en')->assertSee('Give <span class="gold">meaning</span> to your commitments.', false);
+        $this->put('/admin/version-anglaise/' . sha1('inconnu'), ['target' => 'x'])->assertNotFound();
+    }
+
+    public function test_traduction_automatique_des_nouveaux_textes(): void
+    {
+        config(['services.deepl.key' => 'cle-test:fx']);
+        \Illuminate\Support\Facades\Http::fake(['api-free.deepl.com/*' => fn ($r) => \Illuminate\Support\Facades\Http::response(['translations' => array_map(
+            fn ($t) => ['text' => str_replace(['Voici', 'idées', 'fortes'], ['Here are', 'ideas &amp; more', 'strong'], $t)], $r['text'])])]);
+        Article::create(['title' => 'Voici 3 idées', 'slug' => 'voici-3-idees', 'excerpt' => 'Voici.', 'content' => '<p>Voici 3 idées <strong>fortes</strong>.</p>', 'status' => 'published', 'published_at' => now()->subHour(), 'author_name' => 'La rédaction BOMOKO']);
+        $this->get('/en/analyses/voici-3-idees')->assertOk();
+        $this->get('/en/analyses/voici-3-idees')->assertSee('<p>Here are 3 ideas &amp; more <strong>strong</strong>.</p>', false);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'DeepL-Auth-Key cle-test:fx') && $r['target_lang'] === 'EN-GB' && in_array('Voici <n0/> idées <x1>fortes</x1>.', $r['text']));
     }
 
     public function test_mentions_legales_completes_ou_signalees(): void
     {
         $admin = User::where('role', 'admin')->first();
-        $this->get('/mentions-legales')->assertDontSee('. Hébergement')->assertDontSee('Directeur de la publication')->assertDontSee('Unsplash')->assertSeeInOrder(['société par actions simplifiée (SAS) au capital de 10 000 000 FCFA.', 'Abidjan Plateau 01, Boîte Postale 12662', 'Immeuble Émeraude', 'CI-ABJ-03-2022-B16-00105', 'CI-2022-0032003-D', '2243445-Y', '2. Propriété intellectuelle', '2016-555', '2013-450', '9. Droit applicable']);
+        $this->get('/mentions-legales')->assertDontSee('Hébergeur')->assertDontSee('Directeur de la publication')->assertDontSee('Unsplash')->assertSeeInOrder(['société par actions simplifiée (SAS) au capital de 10 000 000 FCFA.', 'Abidjan Plateau 01, Boîte Postale 12662', 'Immeuble Émeraude', 'CI-ABJ-03-2022-B16-00105', 'CI-2022-0032003-D', '2243445-Y', '2. Propriété intellectuelle', '2016-555', '2013-450', '7. Droit applicable', '28 décembre 2026']);
         Setting::put(['rccm' => '', 'capital' => '5 000 000']);     // champ enregistré vide : rempli ; valeur saisie : respectée
         (require database_path('migrations/2026_12_28_000002_fill_legal_information.php'))->up();
         $this->assertSame(['CI-ABJ-03-2022-B16-00105', '5 000 000'], [setting('rccm'), setting('capital')]);
         $this->actingAs($admin)->get('/admin')->assertSee('Mentions légales incomplètes')->assertSee('À renseigner : directeur de la publication, hébergeur.');
         Setting::put(['legal_form' => 'SARL', 'capital' => '1 000 000', 'rccm' => 'RCCM-TEST', 'ncc' => 'NCC-TEST', 'publication_director' => 'Awa Koné', 'host_info' => 'Hébergeur test, Abidjan']);
-        $this->get('/mentions-legales')->assertSeeInOrder(['SARL au capital de 1 000 000 FCFA.', 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', '2. Hébergement', 'Hébergeur test, Abidjan', '3. Propriété intellectuelle']);
+        $this->get('/mentions-legales')->assertSeeInOrder(['SARL au capital de 1 000 000 FCFA.', 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', 'Hébergeur', 'Hébergeur test, Abidjan', '2. Propriété intellectuelle']);
         $this->get('/admin')->assertDontSee('Mentions légales incomplètes');
+    }
+
+    public function test_la_politique_de_confidentialite_decrit_le_fonctionnement_reel(): void
+    {
+        $this->get('/confidentialite')->assertOk()->assertSeeInOrder(['Demande de rendez-vous', '3 ans après', '13 mois', 'CEDEAO', 'OpenStreetMap', 'aucun cookie publicitaire', 'ARTCI', '28 décembre 2026'])
+            ->assertDontSee('Google Analytics')->assertDontSee("Référence auprès de l'ARTCI")->assertDontSee('data-cookie-settings', false);
+        $this->travelTo('2027-02-03 10:00:00');
+        Setting::put(['ga4_id' => 'G-TEST1', 'artci_ref' => 'REF-TEST']);
+        $this->get('/confidentialite')->assertSee('Google Analytics 4')->assertSee('REF-TEST')->assertSee('cookie_expires:33696000', false)->assertSee('data-cookie-settings', false)->assertSee('3 février 2027');
+    }
+
+    public function test_les_statistiques_sont_supprimees_apres_treize_mois(): void
+    {
+        foreach ([14, 12] as $m) {
+            \App\Models\PageView::create(['path' => "/il-y-a-{$m}-mois", 'device' => 'mobile', 'day' => now()->subMonths($m)->toDateString()]);
+        }
+        \Illuminate\Support\Facades\Cache::forget('page_views.purge');
+        $this->get('/agence')->assertOk();
+        $this->assertSame(['/il-y-a-12-mois'], \App\Models\PageView::where('path', 'like', '/il-y-a%')->pluck('path')->all());
+    }
+
+    public function test_nombre_de_references_par_secteur(): void
+    {
+        $this->get('/references')->assertOk()->assertSee('44 références publiques et privées')->assertSee('Campagne électorale et nationale')->assertSee('10 campagnes accompagnées')
+            ->assertSeeInOrder(['10 organisations accompagnées', '7 organisations accompagnées', '3 organisations accompagnées', '10 campagnes', '10 organisations accompagnées', '4 organisations accompagnées']);
+        $this->get('/')->assertSee('data-to="44"', false);
+        $this->get('/en/references')->assertSee('Electoral and national campaigns')->assertSee('10 campaigns supported');
+
+        $admin = User::where('role', 'admin')->first();
+        $sector = \App\Models\Sector::where('slug', 'cooperation')->first();
+        $this->actingAs($admin)->get('/admin/secteurs')->assertOk()->assertSee('Nombre affiché');
+        $this->put(route('admin.secteurs.update', $sector), ['name' => $sector->name, 'slug' => 'cooperation', 'position' => 3, 'displayed_count' => 5])->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('data-to="46"', false);
+        $this->put(route('admin.secteurs.update', $sector), ['name' => $sector->name, 'slug' => 'cooperation', 'position' => 3, 'displayed_count' => '']);
+        $this->assertSame($sector->clients()->where('is_active', true)->count(), $sector->fresh()->total());
     }
 }

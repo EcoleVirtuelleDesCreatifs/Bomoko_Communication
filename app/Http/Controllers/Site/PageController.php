@@ -20,8 +20,8 @@ class PageController extends Controller
         'references' => ['pages.references', "Références de l'agence de communication BOMOKO", "Références de l'agence de communication BOMOKO : institutions publiques, coopération internationale, entreprises, territoires, culture et médias.", 'Références'],
         'equipe' => ['pages.equipe', "L'équipe de l'agence de communication BOMOKO", "L'équipe de l'agence de communication BOMOKO, à Abidjan : des profils multiculturels, une expérience sur plusieurs continents, au service de vos projets.", 'Équipe'],
         'contact' => ['pages.contact', 'Contact – Agence de communication à Abidjan', 'Contactez BOMOKO, agence de communication à Abidjan (2 Plateaux) : formulaire, e-mail ou rendez-vous. Décrivez votre projet, nous vous répondons rapidement.', 'Contact'],
-        'mentions-legales' => ['pages.mentions-legales', 'Mentions légales', "Mentions légales du site bomoko-africa.com : éditeur, directeur de la publication, hébergeur, propriété intellectuelle et crédits.", 'Mentions légales'],
-        'confidentialite' => ['pages.confidentialite', 'Politique de confidentialité', "Comment BOMOKO collecte, utilise et protège vos données personnelles : formulaire de contact, newsletter, mesure d'audience et cookies.", 'Politique de confidentialité'],
+        'mentions-legales' => ['pages.mentions-legales', 'Mentions légales', "Mentions légales du site bomoko-africa.com : identité de l'éditeur, propriété intellectuelle, responsabilité et droit applicable.", 'Mentions légales'],
+        'confidentialite' => ['pages.confidentialite', 'Politique de confidentialité', "Comment BOMOKO collecte, utilise et protège vos données personnelles : formulaires, rendez-vous, newsletter, durées de conservation, cookies et droits.", 'Politique de confidentialité'],
         'plan-du-site' => ['pages.plan-du-site', 'Plan du site', "Plan du site de BOMOKO, agence de communication à Abidjan : accès direct à toutes les pages, aux expertises, aux références et aux analyses.", 'Plan du site'],
     ];
 

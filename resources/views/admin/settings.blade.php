@@ -55,6 +55,7 @@
         <div class="col-md-4"><x-admin.input name="rccm" label="RCCM" :value="$s['rccm']" /></div>
         <div class="col-md-4"><x-admin.input name="idu" label="Identifiant unique (IDU)" :value="$s['idu']" /></div>
         <div class="col-md-4"><x-admin.input name="ncc" label="Compte contribuable (NCC)" :value="$s['ncc']" /></div>
+        <div class="col-md-4"><x-admin.input name="artci_ref" label="Référence ARTCI (déclaration ou autorisation)" :value="$s['artci_ref']" help="Affichée dans la politique de confidentialité. Vide : rien n'est affiché." /></div>
         <div class="col-md-12"><x-admin.input name="legal_address" label="Siège social (adresse légale)" :value="$s['legal_address']" help="Adresse déclarée au RCCM. L'adresse des bureaux se règle dans l'onglet Coordonnées." /></div>
         <div class="col-md-8"><x-admin.input name="publication_director" label="Directeur de la publication" :value="$s['publication_director']" /></div>
         <div class="col-12"><x-admin.input name="host_info" label="Hébergeur (nom, adresse, téléphone)" :value="$s['host_info']" placeholder="Nom, adresse, pays" /></div>

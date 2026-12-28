@@ -74,3 +74,4 @@
 .hs.page .carousel-item{display:block;grid-area:1/1;float:none;margin:0}
 .hs.page .carousel-item:not(.active):not(.carousel-item-next):not(.carousel-item-prev){visibility:hidden}
 .hs.page .carousel-item:not(.active):not(.carousel-item-next):not(.carousel-item-prev) .hs-media{display:none}
+.legal h2[id]{scroll-margin-top:90px}

@@ -33,7 +33,7 @@
     </div>
     <div class="f-bottom d-flex flex-wrap justify-content-between gap-2">
       <span>© {{ date('Y') }} BOMOKO. Tous droits réservés.</span>
-      <span><a href="{{ route('mentions-legales') }}">Mentions légales</a> · <a href="{{ route('confidentialite') }}">Politique de confidentialité</a> · <a href="{{ route('plan-du-site') }}">Plan du site</a> · <button type="button" class="link-cookies" data-cookie-settings>Cookies</button></span>
+      <span><a href="{{ route('mentions-legales') }}">Mentions légales</a> · <a href="{{ route('confidentialite') }}">Politique de confidentialité</a> · <a href="{{ route('plan-du-site') }}">Plan du site</a> · @if(setting('ga4_id'))<button type="button" class="link-cookies" data-cookie-settings>Cookies</button>@else<a href="{{ route('confidentialite') }}#cookies">Cookies</a>@endif</span>
     </div>
   </div>
 </footer>

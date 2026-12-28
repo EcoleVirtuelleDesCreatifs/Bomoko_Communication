@@ -2,19 +2,10 @@
    Navigation · apparitions · filtres · formulaire en 3 étapes · carrousels · newsletter */
 document.addEventListener('DOMContentLoaded', () => {
   const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
-  /* Version anglaise (Google Traduction) : la page est servie par *.translate.goog.
-     Les formulaires visent l'adresse d'origine (data-endpoint) et « FR » ramène au site. */
-  const translated = /\.translate\.goog$/.test(location.hostname);
-  const post = form => fetch(translated ? form.dataset.endpoint : form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}})
+  /* Version anglaise : textes affichés par ce script */
+  const en = document.documentElement.lang === 'en', t = (fr, eng) => en ? eng : fr;
+  const post = form => fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}})
     .then(r => r.json().then(j => ({ok: r.ok, j})));
-  if (translated) {
-    const fr = $('[data-lang="fr"]'), en = $('[data-lang="en"]');
-    if (fr && en) {
-      fr.classList.remove('on'); fr.removeAttribute('aria-current'); en.classList.add('on'); en.setAttribute('aria-current', 'true');
-      fr.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); (window.top || window).location.href = fr.dataset.home; }, true);
-      en.addEventListener('click', e => e.preventDefault());
-    }
-  }
   const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
 
   /* Navigation : fond au défilement, retour haut, lien actif (sections) */
@@ -86,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
       steps.forEach(s => s.classList.toggle('on', +s.dataset.step === n));
       dots.forEach((d, i) => d.classList.toggle('on', i < n));
       prev.style.visibility = n > 1 && n < 4 ? 'visible' : 'hidden';
-      next.innerHTML = n === 3 ? 'Envoyer <i class="bi bi-send ms-1"></i>' : 'Continuer <i class="bi bi-arrow-right ms-1"></i>';
+      next.innerHTML = n === 3 ? t('Envoyer', 'Send') + ' <i class="bi bi-send ms-1"></i>' : t('Continuer', 'Continue') + ' <i class="bi bi-arrow-right ms-1"></i>';
       navq.classList.toggle('d-none', n === 4);
     };
     next.addEventListener('click', () => {
@@ -99,13 +90,13 @@ document.addEventListener('DOMContentLoaded', () => {
       /* Étape 3 → 4 : envoi au tableau de bord (route contact.store) */
       const err = form.querySelector('.q-error');
       err && err.classList.add('d-none');
-      next.disabled = true; next.innerHTML = 'Envoi… <span class="spinner-border spinner-border-sm ms-1"></span>';
+      next.disabled = true; next.innerHTML = t('Envoi…', 'Sending…') + ' <span class="spinner-border spinner-border-sm ms-1"></span>';
       post(form)
         .then(({ok, j}) => {
-          if (!ok) throw new Error(j.message || (j.errors ? Object.values(j.errors)[0][0] : 'Envoi impossible.'));
+          if (!ok) throw new Error(j.message || (j.errors ? Object.values(j.errors)[0][0] : t('Envoi impossible.', 'Sending failed.')));
           show(4); window.gtag && gtag('event', 'generate_lead', {form: form.id});
         })
-        .catch(e => { if (err) { err.textContent = e.message || 'Envoi impossible, réessayez ou écrivez-nous sur WhatsApp.'; err.classList.remove('d-none'); } })
+        .catch(e => { if (err) { err.textContent = e.message || t('Envoi impossible, réessayez ou écrivez-nous.', 'Sending failed. Please try again or email us.'); err.classList.remove('d-none'); } })
         .finally(() => { next.disabled = false; if (step === 3) show(3); });
     });
     prev.addEventListener('click', () => show(step - 1));
@@ -126,10 +117,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (bad) return bad.focus();
       err.classList.add('d-none'); btn.disabled = true;
       post(form).then(({ok, j}) => {
-        if (!ok) throw new Error(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Envoi impossible.'));
+        if (!ok) throw new Error(j.errors ? Object.values(j.errors)[0][0] : (j.message || t('Envoi impossible.', 'Sending failed.')));
         const p = document.createElement('p'); p.className = 'rdv-ok'; p.setAttribute('role', 'status'); p.textContent = j.message; form.replaceWith(p);
         window.gtag && gtag('event', 'generate_lead', {form: 'rendez-vous'});
-      }).catch(x => { err.textContent = x.message || 'Envoi impossible, réessayez ou écrivez-nous.'; err.classList.remove('d-none'); btn.disabled = false; });
+      }).catch(x => { err.textContent = x.message || t('Envoi impossible, réessayez ou écrivez-nous.', 'Sending failed. Please try again or email us.'); err.classList.remove('d-none'); btn.disabled = false; });
     });
   });
 
@@ -164,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hs.querySelector('.hs-next')?.addEventListener('click', () => car.next());
     const setPaused = p => {
       paused = p; p ? car.pause() : car.cycle(); p ? anim?.pause() : anim?.play();
-      if (pauseBtn) { pauseBtn.innerHTML = p ? '<i class="bi bi-play-fill"></i>' : '<i class="bi bi-pause-fill"></i>'; pauseBtn.setAttribute('aria-label', p ? 'Relancer le diaporama' : 'Mettre le diaporama en pause'); }
+      if (pauseBtn) { pauseBtn.innerHTML = p ? '<i class="bi bi-play-fill"></i>' : '<i class="bi bi-pause-fill"></i>'; pauseBtn.setAttribute('aria-label', p ? t('Relancer le diaporama', 'Resume the slideshow') : t('Mettre le diaporama en pause', 'Pause the slideshow')); }
     };
     pauseBtn?.addEventListener('click', () => setPaused(!paused));
     hs.addEventListener('mouseenter', () => { if (!paused) { car.pause(); anim?.pause(); } });
@@ -188,8 +179,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = f.querySelector('button'); btn && (btn.disabled = true);
     post(f)
       .then(({ok, j}) => {
-        if (!ok) throw new Error(j.errors ? Object.values(j.errors)[0][0] : (j.message || 'Inscription impossible.'));
-        f.innerHTML = '<p class="mb-0 fw-semibold" style="color:var(--or)"><i class="bi bi-check-circle me-1"></i>' + (j.message || 'Merci, inscription confirmée.') + '</p>';
+        if (!ok) throw new Error(j.errors ? Object.values(j.errors)[0][0] : (j.message || t('Inscription impossible.', 'Subscription failed.')));
+        f.innerHTML = '<p class="mb-0 fw-semibold" style="color:var(--or)"><i class="bi bi-check-circle me-1"></i>' + (j.message || t('Merci, inscription confirmée.', 'Thank you, your subscription is confirmed.')) + '</p>';
         window.gtag && gtag('event', 'sign_up', {method: 'newsletter'});
       })
       .catch(err => { btn && (btn.disabled = false); const inp = f.querySelector('input[type=email]'); inp.setCustomValidity(err.message); inp.reportValidity(); setTimeout(() => inp.setCustomValidity(''), 3000); });

@@ -1,4 +1,4 @@
-<form class="nl" method="post" action="{{ route('newsletter.subscribe') }}" data-endpoint="{{ route('newsletter.subscribe') }}" data-ajax>
+<form class="nl" method="post" action="{{ route('newsletter.subscribe') }}" data-ajax>
   @csrf
   <input type="hidden" name="shown_at" value="{{ encrypt(time()) }}">
   <input type="hidden" name="source" value="{{ $source ?? 'site' }}">

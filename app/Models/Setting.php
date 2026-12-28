@@ -39,6 +39,7 @@ class Setting extends Model
         'default_og_image' => 'assets/img/og-bomoko.jpg',
         'title_suffix' => '| BOMOKO',
         'legal_form' => 'SAS', 'capital' => '10 000 000', 'rccm' => 'CI-ABJ-03-2022-B16-00105', 'idu' => 'CI-2022-0032003-D', 'ncc' => '2243445-Y',
+        'artci_ref' => '',
         'legal_address' => 'Abidjan Plateau 01, Boîte Postale 12662',
         'publication_director' => '', 'host_info' => '',
         'head_scripts' => '',
@@ -47,6 +48,16 @@ class Setting extends Model
     /** Informations légales attendues dans les mentions légales. */
     public const LEGAL = ['legal_form' => 'forme juridique', 'capital' => 'capital', 'rccm' => 'RCCM', 'idu' => 'IDU', 'legal_address' => 'siège social', 'ncc' => 'compte contribuable',
         'publication_director' => 'directeur de la publication', 'host_info' => 'hébergeur'];
+
+    /** Date de la dernière réécriture des pages légales : à changer quand leur texte change. */
+    public const LEGAL_TEXT_DATE = '2026-12-28';
+
+    /** Date affichée sur les pages légales : le texte, ou une information légale modifiée depuis dans les paramètres. */
+    public static function legalUpdatedAt(): string
+    {
+        $saved = static::whereIn('key', [...array_keys(self::LEGAL), 'artci_ref', 'site_name', 'address', 'city', 'email', 'phone_display', 'ga4_id'])->max('updated_at');
+        return max(self::LEGAL_TEXT_DATE, substr((string) $saved, 0, 10));
+    }
 
     /** @return array<int, string> libellés encore vides */
     public static function missingLegal(): array

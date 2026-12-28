@@ -21,7 +21,6 @@ class ContactController extends Controller
         $data = $request->validate([
             'structure_type' => 'nullable|in:' . implode(',', array_keys(ContactMessage::STRUCTURES)),
             'expertise' => 'nullable|string|max:120',
-            'budget' => 'nullable|string|max:60',
             'deadline' => 'nullable|string|max:60',
             'message' => 'required|string|min:5|max:5000',
             'name' => 'required|string|max:120',
@@ -30,7 +29,7 @@ class ContactController extends Controller
             'phone' => 'nullable|string|max:40',
             'consent' => 'accepted',
             'source_url' => 'nullable|url|max:255',
-        ], [], [
+        ], [], is_english() ? ['consent' => 'consent to be contacted'] : [
             'message' => 'description du besoin', 'name' => 'nom', 'email' => 'e-mail', 'consent' => 'accord de recontact',
         ]);
         unset($data['consent']);
@@ -63,7 +62,7 @@ class ContactController extends Controller
             'phone' => 'nullable|string|max:40',
             'consent' => 'accepted',
             'source_url' => 'nullable|url|max:255',
-        ], [], ['time' => 'heure', 'meeting_mode' => 'lieu du rendez-vous', 'message' => 'sujet', 'name' => 'nom', 'email' => 'e-mail', 'consent' => 'accord de recontact']);
+        ], [], is_english() ? ['meeting_mode' => 'meeting place', 'consent' => 'consent to be contacted'] : ['time' => 'heure', 'meeting_mode' => 'lieu du rendez-vous', 'message' => 'sujet', 'name' => 'nom', 'email' => 'e-mail', 'consent' => 'accord de recontact']);
         $msg = ContactMessage::create([
             'meeting_at' => $data['date'] . ' ' . $data['time'] . ':00',
             'message' => ($data['message'] ?? null) ?: 'Demande de rendez-vous de 30 minutes.',

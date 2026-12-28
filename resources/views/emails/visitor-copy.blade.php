@@ -1,4 +1,4 @@
-<x-email.layout :title="$heading" :preheader="$intro" :footer="$footer" :unsubscribe="$unsubscribeUrl">
+<x-email.layout :title="$heading" :preheader="$intro" :footer="$footer" :unsubscribe="$unsubscribeUrl" :english="$english">
       <p style="margin:20px 0 0">{{ $greeting }}</p>
       <p style="margin:14px 0 0">{{ $intro }}</p>
       @if($body)
@@ -13,5 +13,5 @@
       @endif
       @if($closing)<p style="margin:24px 0 0">{{ $closing }}</p>@endif
       @if($buttons)<x-email.buttons :items="$buttons" />@endif
-      <p style="margin:24px 0 0">L'équipe BOMOKO</p>
+      <p style="margin:24px 0 0">{{ $english ? 'The BOMOKO team' : "L'équipe BOMOKO" }}</p>
 </x-email.layout>

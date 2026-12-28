@@ -34,6 +34,7 @@ class AdminNotifier
                     'Profil' => $msg->structureLabel(),
                     'E-mail' => $msg->email,
                     'Téléphone' => $msg->phone,
+                    'Langue' => is_english() ? 'Anglais (formulaire en version anglaise)' : null,
                 ],
                 'Projet' => [
                     'Expertise' => $msg->expertise,

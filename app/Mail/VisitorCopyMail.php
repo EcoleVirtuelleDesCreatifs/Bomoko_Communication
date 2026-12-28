@@ -26,6 +26,7 @@ class VisitorCopyMail extends Mailable
         public array $buttons = [],
         public string $footer = '',
         public ?string $unsubscribeUrl = null,
+        public bool $english = false,
     ) {
         $this->rows = array_filter($rows, fn ($v) => filled($v));
     }

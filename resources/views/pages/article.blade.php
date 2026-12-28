@@ -18,7 +18,8 @@
 @section('content')
 @php
     [$body, $toc] = $article->contentWithToc();
-    $share = urlencode($article->url());
+    $share = urlencode(is_english() ? english_url($article->url()) : $article->url());
+    $shareTitle = is_english() ? en_text($article->title) : $article->title;
 @endphp
 <section class="section">
   <div class="container"><div class="row g-4 g-lg-5">
@@ -28,7 +29,7 @@
       <ul class="toc">@foreach($toc as $t)<li><a href="#{{ $t['id'] }}">{{ $t['text'] }}</a></li>@endforeach</ul>
       @endif
       <p class="kicker mt-4 mb-2">Partager</p>
-      <div class="share"><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $share }}" target="_blank" rel="noopener" aria-label="Partager sur LinkedIn"><i class="bi bi-linkedin"></i></a><a href="https://wa.me/?text={{ urlencode($article->title . ' ' . $article->url()) }}" target="_blank" rel="noopener" aria-label="Partager sur WhatsApp"><i class="bi bi-whatsapp"></i></a><a href="https://x.com/intent/post?url={{ $share }}&text={{ urlencode($article->title) }}" target="_blank" rel="noopener" aria-label="Partager sur X"><i class="bi bi-twitter-x"></i></a><a href="https://www.facebook.com/sharer/sharer.php?u={{ $share }}" target="_blank" rel="noopener" aria-label="Partager sur Facebook"><i class="bi bi-facebook"></i></a><button data-copy aria-label="Copier le lien"><i class="bi bi-link-45deg"></i></button></div>
+      <div class="share"><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $share }}" target="_blank" rel="noopener" aria-label="Partager sur LinkedIn"><i class="bi bi-linkedin"></i></a><a href="https://wa.me/?text={{ urlencode($shareTitle . ' ') . $share }}" target="_blank" rel="noopener" aria-label="Partager sur WhatsApp"><i class="bi bi-whatsapp"></i></a><a href="https://x.com/intent/post?url={{ $share }}&text={{ urlencode($shareTitle) }}" target="_blank" rel="noopener" aria-label="Partager sur X"><i class="bi bi-twitter-x"></i></a><a href="https://www.facebook.com/sharer/sharer.php?u={{ $share }}" target="_blank" rel="noopener" aria-label="Partager sur Facebook"><i class="bi bi-facebook"></i></a><button data-copy aria-label="Copier le lien"><i class="bi bi-link-45deg"></i></button></div>
     </div></aside>
     <div class="col-lg-8 offset-lg-1">
       @if(!$article->isLive())<div class="alert alert-warning">Aperçu : cet article n'est pas encore publié.</div>@endif
@@ -38,7 +39,7 @@
       @if($article->tagList())
       <ul class="tag-list" aria-label="Mots-clés">@foreach($article->tagList() as $t)<li>{{ $t }}</li>@endforeach</ul>
       @endif
-      <div class="share d-lg-none mt-4"><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $share }}" aria-label="Partager sur LinkedIn"><i class="bi bi-linkedin"></i></a><a href="https://wa.me/?text={{ urlencode($article->title . ' ' . $article->url()) }}" aria-label="Partager sur WhatsApp"><i class="bi bi-whatsapp"></i></a><a href="https://x.com/intent/post?url={{ $share }}" aria-label="Partager sur X"><i class="bi bi-twitter-x"></i></a><button data-copy aria-label="Copier le lien"><i class="bi bi-link-45deg"></i></button></div>
+      <div class="share d-lg-none mt-4"><a href="https://www.linkedin.com/sharing/share-offsite/?url={{ $share }}" aria-label="Partager sur LinkedIn"><i class="bi bi-linkedin"></i></a><a href="https://wa.me/?text={{ urlencode($shareTitle . ' ') . $share }}" aria-label="Partager sur WhatsApp"><i class="bi bi-whatsapp"></i></a><a href="https://x.com/intent/post?url={{ $share }}" aria-label="Partager sur X"><i class="bi bi-twitter-x"></i></a><button data-copy aria-label="Copier le lien"><i class="bi bi-link-45deg"></i></button></div>
       <div class="author-box mt-5 rv"><span class="avatar" aria-hidden="true">B</span><div><strong style="color:var(--brun)">{{ $article->author_name }}</strong><div class="small text-muted mb-2">Agence de communication institutionnelle · Abidjan</div><p class="mb-2">Nos analyses s'appuient sur l'expérience de terrain de nos associés auprès des institutions publiques, des bailleurs et des entreprises.</p><a href="{{ route('equipe') }}" class="link-arrow">Voir l'équipe <i class="bi bi-arrow-right"></i></a></div></div>
     </div>
   </div></div>

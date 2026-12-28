@@ -78,6 +78,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('newsletter', [Admin\NewsletterController::class, 'store'])->name('newsletter.store');
         Route::delete('newsletter/{subscriber}', [Admin\NewsletterController::class, 'destroy'])->name('newsletter.destroy');
 
+        Route::get('version-anglaise', [Admin\TranslationController::class, 'index'])->name('translations.index');
+        Route::post('version-anglaise/automatique', [Admin\TranslationController::class, 'auto'])->name('translations.auto');
+        Route::put('version-anglaise/{hash}', [Admin\TranslationController::class, 'update'])->where('hash', '[0-9a-f]{40}')->name('translations.update');
+        Route::delete('version-anglaise/{hash}', [Admin\TranslationController::class, 'destroy'])->where('hash', '[0-9a-f]{40}')->name('translations.destroy');
+
         Route::get('seo', [Admin\SeoController::class, 'index'])->name('seo.index');
         Route::get('seo/pages/{seoPage}', [Admin\SeoController::class, 'edit'])->name('seo.edit');
         Route::put('seo/pages/{seoPage}', [Admin\SeoController::class, 'update'])->name('seo.update');

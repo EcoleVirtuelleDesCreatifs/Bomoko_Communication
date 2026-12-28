@@ -30,6 +30,20 @@ class Article extends Model
                 $a->published_at = now();
             }
         });
+        // Version anglaise : les textes nouveaux ou modifiés sont proposés à la traduction dès l'enregistrement
+        static::saved(function (Article $a) {
+            if (!$a->isLive()) {
+                return;
+            }
+            defer(fn () => rescue(function () use ($a) {
+                $t = new \App\Support\I18n\Translator();
+                $t->page('<title>' . e($a->metaTitle()) . '</title><h1>' . e($a->title) . '</h1><p>' . e($a->subtitle) . '</p><p>' . e($a->excerpt) . '</p><p>' . e($a->metaDescription()) . '</p>'
+                    . '<img alt="' . e($a->cover_alt) . '"><p>' . implode('</p><p>', array_map('e', $a->tagList())) . '</p>' . $a->contentWithToc()[0]);
+                if (Translation::note($t->missing(), '/analyses/' . $a->slug)) {
+                    \App\Support\I18n\DeepL::pending();
+                }
+            }, report: false));
+        });
     }
 
     public static function uniqueSlug(string $title, ?int $ignoreId = null): string

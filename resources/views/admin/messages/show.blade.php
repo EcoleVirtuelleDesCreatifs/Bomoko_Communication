@@ -11,7 +11,7 @@
       <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8"><a href="mailto:{{ $message->email }}">{{ $message->email }}</a></dd>
       <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ $message->phone ?: '—' }}</dd>
       <dt class="col-sm-4">Expertise recherchée</dt><dd class="col-sm-8">{{ $message->expertise }}</dd>
-      <dt class="col-sm-4">Budget indicatif</dt><dd class="col-sm-8">{{ $message->budget }}</dd>
+      @if($message->budget)<dt class="col-sm-4">Budget indicatif</dt><dd class="col-sm-8">{{ $message->budget }}</dd>@endif
       <dt class="col-sm-4">Échéance</dt><dd class="col-sm-8">{{ $message->deadline }}</dd>
     </dl>
     <hr><h3 class="h6 fw-bold">Besoin</h3>

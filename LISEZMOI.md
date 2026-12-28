@@ -89,6 +89,14 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 - `TRUSTED_PROXIES` : à renseigner seulement derrière Cloudflare ou un répartiteur.
 - Mises à jour : `composer audit` puis `composer update`, au moins une fois par mois.
 
+## 4 bis bis. Version anglaise
+
+- Chaque page publique existe en anglais à la même adresse précédée de `/en` (`/en/agence`, `/en/analyses/…`). Les gabarits et les contenus restent écrits en français : la page terminée est traduite texte par texte (`app/Support/I18n/Translator.php`, `app/Http/Middleware/EnglishVersion.php`).
+- Traductions livrées avec le site : `lang/en_site.php`. Corrections et textes en attente : Tableau de bord › Version anglaise (table `translations`), prioritaires sur le fichier.
+- Un texte sans traduction reste en français. Au-delà de 15 % de textes manquants, la page anglaise passe en `noindex`.
+- Facultatif : `DEEPL_API_KEY` dans `.env` traduit automatiquement les nouveaux textes. Seuls les textes du site sont envoyés, jamais les demandes des visiteurs.
+- Contrôle : `php artisan bomoko:traduire` parcourt toutes les pages anglaises et indique les textes à traduire.
+
 ## 4 ter. Notifications par e-mail
 
 - Demandes de contact : envoyées uniquement à l'« E-mail de réception des demandes » (Paramètres › Coordonnées), afriquinfos.all@gmail.com par défaut. Les comptes administrateurs et rédacteurs ne reçoivent rien.
