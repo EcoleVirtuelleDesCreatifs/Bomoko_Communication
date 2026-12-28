@@ -29,6 +29,8 @@ return [
     'Agence multiculturelle à vocation panafricaine, BOMOKO conçoit des stratégies de communication à forte dimension éditoriale pour rayonner en Afrique francophone et au-delà.' => 'A multicultural agency with a pan-African vocation, BOMOKO designs communication strategies with a strong editorial dimension, to help you shine in French-speaking Africa and beyond.',
     'Parlons de votre projet' => 'Let\'s talk about your project',
     'Nos références' => 'Our references',
+    'Dirigeante en interview face à une caméra' => 'Female leader being interviewed on camera',
+    'Deux femmes échangent en marchant devant un bâtiment public' => 'Two women talking as they walk past a public building',
     'Restauratrice au travail sur une sculpture africaine en bois' => 'Restorer working on an African wooden sculpture',
     'Identité · Création de sens' => 'Identity · Creating Meaning',
     'Donner du <x1>sens</x1> à vos engagements.' => 'Give <x1>meaning</x1> to your commitments.',

@@ -14,7 +14,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="2 sur 4">
-  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-identite-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-identite-1672.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-identite-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-identite-1672.webp') }} 1672w" sizes="max(100vw, 178vh)" style="object-position:75% 50%" alt="Restauratrice au travail sur une sculpture africaine en bois" loading="lazy" decoding="async"></picture></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-engagements-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-engagements-1817.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-engagements-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-engagements-1817.webp') }} 1817w" sizes="max(100vw, 210vh)" style="object-position:75% 50%" alt="Deux femmes échangent en marchant devant un bâtiment public" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Identité · Création de sens</span>
     <h2 class="hs-title anim a2">Donner du <span class="gold">sens</span> à vos engagements.</h2>
@@ -32,7 +32,7 @@
     
   </div></div>
 </div><div class="carousel-item" role="group" aria-roledescription="diapositive" aria-label="4 sur 4">
-  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-influence-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-influence-1672.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-influence-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-influence-1672.webp') }} 1672w" sizes="max(100vw, 178vh)" style="object-position:75% 50%" alt="Tournage d'une danseuse sur un toit d'Abidjan au crépuscule" loading="lazy" decoding="async"></picture></div>
+  <div class="hs-media"><picture><source media="(max-width: 767px)" srcset="{{ asset('assets/img/visuels/cover-accueil-interview-mobile.webp') }}"><img src="{{ asset('assets/img/visuels/cover-accueil-interview-1817.webp') }}" srcset="{{ asset('assets/img/visuels/cover-accueil-interview-1200.webp') }} 1200w, {{ asset('assets/img/visuels/cover-accueil-interview-1817.webp') }} 1817w" sizes="max(100vw, 210vh)" style="object-position:75% 50%" alt="Dirigeante en interview face à une caméra" loading="lazy" decoding="async"></picture></div>
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Influence · Production de contenu</span>
     <h2 class="hs-title anim a2">Démontrer et proposer pour <span class="gold">convaincre</span>.</h2>
