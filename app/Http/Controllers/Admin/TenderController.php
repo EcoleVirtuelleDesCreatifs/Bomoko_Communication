@@ -24,6 +24,7 @@ class TenderController extends Controller
         $tenders = $this->query($request, $view)->with('source')->paginate(30)->withQueryString();
         $relevant = fn () => Tender::open()->where('score', '>=', Config::minScore());
         return view('admin.veille.index', [
+            'since' => Runner::visit($request->user()->id), 'running' => (bool) Runner::current(),
             'tenders' => $tenders, 'view' => $view,
             'counts' => ['pertinentes' => $relevant()->where('status', '!=', 'dismissed')->count(), 'retenues' => Tender::where('status', 'kept')->count(), 'toutes' => Tender::open()->count(), 'ecartees' => Tender::where('status', 'dismissed')->count()],
             'kpis' => ['week' => $relevant()->where('status', '!=', 'dismissed')->where('created_at', '>=', now()->subDays(7))->count(),
@@ -48,6 +49,7 @@ class TenderController extends Controller
         return match ($request->query('tri')) {
             'limite' => $q->orderByRaw('deadline_at is null')->orderBy('deadline_at')->orderByDesc('score'),
             'recent' => $q->latest('id'),
+            'publication' => $q->orderByRaw('published_at is null')->orderByDesc('published_at')->orderByDesc('score'),
             default => $q->orderByDesc('score')->orderByRaw('deadline_at is null')->orderBy('deadline_at'),
         };
     }
@@ -58,14 +60,17 @@ class TenderController extends Controller
         return $request->expectsJson() ? response()->json(['status' => $tender->status, 'label' => Tender::STATUSES[$tender->status]]) : back()->with('status', 'Offre mise à jour : ' . mb_strtolower(Tender::STATUSES[$tender->status]) . '.');
     }
 
-    /** Une étape du passage lancé à la main : le tableau de bord rappelle cette adresse jusqu'à la fin. */
-    public function step()
+    /** Une étape du passage : le tableau de bord rappelle cette adresse jusqu'à la fin. Avec « auto », rien ne part avant l'heure. */
+    public function step(Request $request)
     {
-        $run = Runner::current() ?? Runner::start('manual');
-        Runner::step($run);
+        $run = $request->boolean('auto') ? Runner::automatic() : (Runner::current() ?? Runner::start('manual'));
+        if (!$run) {
+            return response()->json(['idle' => true]);
+        }
+        $busy = Runner::step($run) === null;                    // une étape avance déjà ailleurs
         $run->refresh();
         $done = $run->total - count($run->pending);
-        return response()->json(['done' => $done, 'total' => $run->total, 'finished' => (bool) $run->finished_at, 'next' => $run->pending ? TenderSource::find($run->pending[0])?->name : null,
+        return response()->json(['done' => $done, 'total' => $run->total, 'finished' => (bool) $run->finished_at, 'busy' => $busy, 'fresh' => $run->finished_at ? Runner::since($run->created_at->copy()->subSecond()) : 0, 'next' => $run->pending ? TenderSource::find($run->pending[0])?->name : null,
             'message' => "{$run->found} avis ouverts lus, {$run->created} nouveaux" . ($run->failed ? ", {$run->failed} source(s) en erreur" : '') . '.']);
     }
 
@@ -98,7 +103,7 @@ class TenderController extends Controller
     public function saveSettings(Request $request)
     {
         $data = $request->validate([
-            'emails' => 'nullable|string|max:1000', 'day' => 'required|integer|between:1,7', 'hour' => 'required|integer|between:0,23', 'min_score' => 'required|integer|between:1,100',
+            'emails' => 'nullable|string|max:1000', 'day' => 'required|integer|between:1,7', 'hour' => 'required|integer|between:0,23', 'every' => 'required|integer|in:' . implode(',', array_keys(Config::EVERY)), 'min_score' => 'required|integer|between:1,100',
             'countries' => 'required|array|min:1', 'countries.*' => 'in:' . implode(',', array_keys(Countries::ALL)),
             'keywords' => 'required|string|max:8000', 'excluded' => 'nullable|string|max:4000', 'ignored' => 'nullable|string|max:4000',
         ], ['countries.required' => 'Choisissez au moins un pays.'], ['emails' => 'destinataires', 'keywords' => 'mots recherchés']);
@@ -110,8 +115,8 @@ class TenderController extends Controller
             throw ValidationException::withMessages(['emails' => '15 destinataires au maximum.']);
         }
         Config::put(['emails' => implode("\n", $emails), 'countries' => count($data['countries']) === count(Countries::ALL) ? '' : implode(',', $data['countries']),
-            'excluded' => $data['excluded'] ?? ' ', 'ignored' => $data['ignored'] ?? ' ', 'enabled' => $request->boolean('enabled') ? 1 : 0, 'empty_mail' => $request->boolean('empty_mail') ? 1 : 0]
-            + collect($data)->only(['day', 'hour', 'min_score', 'keywords'])->all());
+            'excluded' => $data['excluded'] ?? ' ', 'ignored' => $data['ignored'] ?? ' ', 'enabled' => $request->boolean('enabled') ? 1 : 0, 'empty_mail' => $request->boolean('empty_mail') ? 1 : 0, 'blink' => $request->boolean('blink') ? 1 : 0]
+            + collect($data)->only(['day', 'hour', 'every', 'min_score', 'keywords'])->all());
         Runner::rescore();
         return back()->with('status', 'Réglages enregistrés, notes recalculées.');
     }

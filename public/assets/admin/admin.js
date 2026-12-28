@@ -35,26 +35,43 @@
 
   /* Veille des appels d'offres : passage lancé à la main, une source à la fois */
   const headers = {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'};
-  const run = $('#veilleRun');
-  run?.addEventListener('click', async () => {
+  const run = $('#veilleRun'), live = $('#veilleLive');
+  let working = false;
+  const wait = ms => new Promise(k => setTimeout(k, ms));
+  const state = (text, busy) => { $('#veilleState').textContent = text; live.classList.toggle('busy', busy); };
+  const search = async auto => {
+    if (working) return;
+    working = true;
     const box = $('#veilleProgress'), say = t => { $('#veilleText').textContent = t; };
-    run.disabled = true; box.classList.remove('d-none'); say('Lecture de la première source…');
-    let fails = 0;
-    for (;;) {
+    const show = () => { run.disabled = true; box.classList.remove('d-none'); state('Recherche en cours…', true); };
+    const stop = text => { working = false; run.disabled = false; state(text, false); };
+    if (!auto) { show(); say('Lecture de la première source…'); }
+    for (let fails = 0; ;) {
       try {
-        const r = await fetch(run.dataset.url, {method: 'POST', headers});
+        const r = await fetch(run.dataset.url, {method: 'POST', headers: {...headers, 'Content-Type': 'application/json'}, body: JSON.stringify({auto: auto ? 1 : 0})});
+        if ([401, 403, 419].includes(r.status)) { stop('Session expirée : rechargez la page'); return; }
         if (!r.ok) throw 0;
         const j = await r.json(); fails = 0;
+        if (j.idle) { working = false; return; }                 // rien à faire avant la prochaine échéance
+        show();
         $('#veilleFill').style.width = (j.total ? j.done / j.total * 100 : 100) + '%'; $('#veilleCount').textContent = `${j.done} / ${j.total}`;
-        if (j.finished) { say('Terminé : ' + j.message); setTimeout(() => location.reload(), 1800); return; }
+        if (j.finished) {
+          say('Terminé : ' + j.message); stop('Veille automatique active'); $('#veilleLast').textContent = 'Dernière recherche à l\'instant';
+          if (!auto) { setTimeout(() => location.reload(), 1800); return; }
+          if (j.fresh) { const n = $('#veilleNew'); n.textContent = j.fresh > 1 ? `${j.fresh} nouvelles offres : afficher` : '1 nouvelle offre : afficher'; n.classList.remove('d-none'); }
+          setTimeout(() => { if (!working) box.classList.add('d-none'); }, 8000);
+          return;
+        }
         say(`${j.message} En cours : ${j.next || '…'}`);
-        await new Promise(k => setTimeout(k, 300));
+        await wait(j.busy ? 3000 : 300);
       } catch {
-        if (++fails > 3) { say('La lecture s\'est interrompue. Relancez la veille : elle reprendra où elle en était.'); run.disabled = false; return; }
-        await new Promise(k => setTimeout(k, 3000));
+        if (++fails > 3) { say('La recherche s\'est interrompue. Elle reprendra toute seule où elle en était.'); stop('Recherche interrompue'); return; }
+        await wait(3000);
       }
     }
-  });
+  };
+  run?.addEventListener('click', () => search(false));
+  if (run && live?.dataset.auto) { search(true); setInterval(() => search(true), 300000); }   // page laissée ouverte : vérification toutes les 5 minutes
   /* Retenir ou écarter une offre sans recharger la page */
   $$('form[data-tender]').forEach(f => f.addEventListener('submit', async e => {
     if (!e.submitter) return;
@@ -83,7 +100,7 @@
       (j.items || []).forEach(i => {
         const d = document.createElement('div'); d.className = 'test-item small';
         const a = document.createElement('a'); a.textContent = i.title; a.href = /^https?:/.test(i.url) ? i.url : '#'; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        d.append(a, p(`${i.country} · ${i.deadline ? 'date limite ' + i.deadline : 'date limite non trouvée'} · note ${i.score}`, 'text-muted mb-0')); out.append(d);
+        d.append(a, p(`${i.country} · ${i.published ? 'publiée le ' + i.published : 'publication non indiquée'} · ${i.deadline ? 'date limite ' + i.deadline : 'date limite non trouvée'} · note ${i.score}`, 'text-muted mb-0')); out.append(d);
       });
     } catch { out.replaceChildren(p('Le site met trop de temps à répondre. Réessayez.', 'small text-danger')); }
     b.disabled = false;

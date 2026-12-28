@@ -124,13 +124,13 @@ Artisan::command('bomoko:traduire', function () {
 })->purpose('Contrôle les pages anglaises et relève les textes à traduire');
 
 Artisan::command('bomoko:veille {--maintenant : Lancer sans attendre le jour prévu}', function () {
-    if (!$this->option('maintenant') && !\App\Support\Veille\Runner::due() && !\App\Support\Veille\Runner::current()) {
-        $this->line('Rien à faire : prochain passage le ' . \App\Support\Veille\Runner::next()->format('d/m/Y à H:i') . '.');
+    if (!$this->option('maintenant') && !\App\Support\Veille\Runner::due() && !\App\Support\Veille\Runner::searchDue() && !\App\Support\Veille\Runner::current()) {
+        $this->line('Rien à faire : prochain envoi le ' . \App\Support\Veille\Runner::next()->format('d/m/Y à H:i') . '.');
         return 0;
     }
-    $run = \App\Support\Veille\Runner::all('auto');
+    $run = \App\Support\Veille\Runner::all($this->option('maintenant') || \App\Support\Veille\Runner::due() ? 'auto' : 'search');
     $this->info("{$run->found} avis ouverts lus, {$run->created} nouveaux, {$run->failed} source(s) en erreur. {$run->message}");
     return 0;
-})->purpose("Lit les sites d'appels d'offres et envoie la liste, si le jour prévu est arrivé");
+})->purpose("Cherche les appels d'offres si le délai est passé, et envoie la liste le jour prévu");
 
 Schedule::command('bomoko:veille')->hourly()->withoutOverlapping(60);

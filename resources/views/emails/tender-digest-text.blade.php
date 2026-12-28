@@ -9,6 +9,7 @@ La veille a bien fonctionné, mais aucun nouvel avis ne correspond à vos mots-c
 @foreach($tenders as $t)
 
 {!! $t->countryName() !!} : {!! $t->title !!}
+{!! $t->publishedLabel('DD/MM/YYYY') !!}
 {!! $t->deadline_at ? 'Date limite : ' . $t->deadline_at->format('d/m/Y') : 'Date limite à vérifier sur le site' !!}
 {!! $t->url !!}
 @endforeach

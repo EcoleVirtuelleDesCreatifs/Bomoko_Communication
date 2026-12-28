@@ -113,15 +113,20 @@ class VeilleTest extends TestCase
         $this->assertSame(['CI', 'PSO26111734629', '2027-01-07', 'https://www.marchespublics.ci/appel_offre'], [$ci->country, $ci->reference, $ci->deadline_at->toDateString(), $ci->url]);
         $this->assertSame('https://procurement-notices.undp.org/view_negotiation.cfm?nego_id=52810', Tender::where('country', 'NE')->value('url'));
 
-        Mail::assertSent(TenderDigestMail::class, 1);
+        Mail::assertSent(TenderDigestMail::class, 2);
         Mail::assertSent(TenderDigestMail::class, function ($m) {
             $html = $m->render();
             $this->assertStringContainsString('Branding de la CFEF', $html);
             $this->assertStringContainsString('18 janvier 2027', $html);
+            $this->assertStringContainsString('Publiée le 16 décembre 2026', $html);
+            $this->assertStringContainsString('repérée le 29 décembre 2026', $html);
             $this->assertStringNotContainsString('services traiteur', $html);
             $this->assertStringContainsString('Banque islamique de développement', $html);
-            return $m->hasTo('afriquinfos.all@gmail.com') && $m->total === 6;
+            return $m->total === 6;
         });
+        foreach (['afriquinfos.all@gmail.com', 'bilebossombra@bomoko-africa.com'] as $to) {
+            Mail::assertSent(TenderDigestMail::class, fn ($m) => $m->hasTo($to) && count($m->to) === 1);
+        }
         $this->assertSame(6, $run->sent);
 
         // Semaine suivante : rien de nouveau, aucun avis renvoyé
@@ -174,6 +179,42 @@ class VeilleTest extends TestCase
         $this->pages(['flux.example/*' => Http::response('<?xml version="1.0"?><rss version="2.0"><channel><item><title>Campagne de communication à Dakar</title><link>https://flux.example/1</link><pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Date limite : 15/01/2027&lt;/p&gt;</description></item></channel></rss>')]);
         $items = array_values(Collector::collect(new TenderSource(['type' => 'rss', 'url' => 'https://flux.example/feed'])));
         $this->assertSame(['SN', '2027-01-15', '2026-12-21'], [$items[0]['country'], $items[0]['deadline_at'], $items[0]['published_at']]);
+    }
+
+    public function test_recherche_automatique(): void
+    {
+        $this->pages();
+        Mail::fake();
+        $this->actingAs($admin = User::where('role', 'admin')->first());
+        $step = fn () => $this->postJson('/admin/appels-d-offres/etape', ['auto' => 1])->assertOk()->json();
+        $this->assertTrue(Runner::searchDue());                     // jamais lancée : la première recherche part seule
+        for ($i = 0; $i < 20 && !($j = $step())['finished']; $i++);
+        $this->assertSame(['search', 6], [TenderRun::first()->trigger, $j['fresh']]);
+        Mail::assertNothingSent();                                  // l'e-mail reste hebdomadaire
+        $this->assertTrue($step()['idle']);
+        $this->assertSame(1, TenderRun::count());
+
+        // Mention « Nouveau » et pastille du menu, jusqu'à la visite suivante
+        $this->get('/admin')->assertSee('badge-n blink', false);
+        $this->get('/admin/appels-d-offres')->assertSee('new-tag blink', false)->assertSee('Veille automatique active')->assertSee('Publiée le 16 décembre 2026');
+        $this->get('/admin/appels-d-offres?tri=publication')->assertOk()->assertSeeInOrder(['Publiée le 24 décembre 2026', 'Publiée le 20 décembre 2026', 'repérée le']);
+        $this->get('/admin/appels-d-offres?tri=recent')->assertSee('new-tag', false);
+        $this->get('/admin')->assertDontSee('badge-n blink', false);
+        Carbon::setTestNow('2026-12-29 11:00:00');
+        $this->get('/admin/appels-d-offres')->assertDontSee('new-tag', false);
+
+        // Le lendemain : nouvelle recherche ; le lundi : recherche et e-mail
+        Carbon::setTestNow('2026-12-30 09:05:00');
+        $this->assertTrue(Runner::searchDue());
+        Config::put(['every' => 0]);
+        $this->assertFalse(Runner::searchDue());
+        Carbon::setTestNow('2027-01-04 07:05:00');
+        $this->assertSame('auto', Runner::automatic()->trigger);
+        Runner::all('auto');
+        Mail::assertSent(TenderDigestMail::class, 2);
+        Config::put(['enabled' => 0, 'every' => 24]);
+        Carbon::setTestNow('2027-01-20 07:05:00');
+        $this->assertNull(Runner::automatic());
     }
 
     /** Présentations relevées sur les vrais sites le 28 décembre 2026. */
@@ -236,10 +277,10 @@ class VeilleTest extends TestCase
         $this->assertStringContainsString('Guinea Development Board', $this->get('/admin/appels-d-offres/export')->assertOk()->streamedContent());
         Mail::fake();
         $this->post('/admin/appels-d-offres/envoyer')->assertSessionHas('status');
-        Mail::assertSent(TenderDigestMail::class, 1);
+        Mail::assertSent(TenderDigestMail::class, 2);
 
         // Réglages
-        $ok = ['emails' => "a@example.ci, b@example.ci", 'day' => 3, 'hour' => 8, 'min_score' => 40, 'countries' => ['CI', 'SN'], 'keywords' => "traiteur = 80", 'enabled' => 1, 'empty_mail' => 0];
+        $ok = ['emails' => "a@example.ci, b@example.ci", 'day' => 3, 'hour' => 8, 'every' => 12, 'min_score' => 40, 'countries' => ['CI', 'SN'], 'keywords' => "traiteur = 80", 'enabled' => 1, 'empty_mail' => 0];
         $this->get('/admin/appels-d-offres/reglages')->assertOk()->assertSee('stratégie de communication = 70');
         $this->put('/admin/appels-d-offres/reglages', ['emails' => 'pas-une-adresse'] + $ok)->assertSessionHasErrors('emails');
         $this->put('/admin/appels-d-offres/reglages', $ok)->assertSessionHasNoErrors();

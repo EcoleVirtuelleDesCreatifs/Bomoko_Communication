@@ -108,12 +108,12 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 
 ## 4 quater. Veille des appels d'offres
 
-Tableau de bord › Appels d'offres. Une fois par semaine (lundi 7 h par défaut), le site lit les sources officielles, note chaque avis selon les mots-clés de l'agence et envoie les nouvelles offres pertinentes par e-mail.
+Tableau de bord › Appels d'offres. Le site cherche tout seul sur les sources officielles (chaque jour par défaut) et note chaque avis selon les mots-clés de l'agence. Les nouveautés clignotent dans le tableau de bord. Une fois par semaine (lundi 7 h par défaut), les nouvelles offres pertinentes partent par e-mail.
 
 - **Offres** : liste triée par pertinence, filtres, retenir ou écarter, export CSV, lancement et envoi à la main.
 - **Sources** : ajouter un portail en collant l'adresse de sa liste d'avis, puis « Essayer ». Une source en erreur est signalée ici et dans l'e-mail.
-- **Réglages** : destinataires, jour et heure, pays, mots-clés et note minimale.
-- **Déclenchement** : tâche planifiée `php artisan bomoko:veille` chaque heure (elle n'agit que si l'échéance est passée). Sans tâche planifiée, les visites du site font avancer la veille, si le serveur utilise PHP-FPM. Lancer tout de suite avec envoi : `php artisan bomoko:veille --maintenant`.
+- **Réglages** : rythme de la recherche, clignotement, destinataires, jour et heure de l'e-mail, pays, mots-clés et note minimale.
+- **Déclenchement** : tâche planifiée `php artisan bomoko:veille` chaque heure (elle n'agit que si l'échéance est passée). Sans tâche planifiée, l'ouverture de l'écran « Appels d'offres » lance la recherche si le délai est passé ; les visites du site la font aussi avancer, si le serveur utilise PHP-FPM. Lancer tout de suite avec envoi : `php artisan bomoko:veille --maintenant`.
 - **Limites** : le programme se présente, respecte robots.txt et ne contourne aucune protection. Les sites fermés aux programmes sont listés « à consulter vous-même ».
 - **Code** : `app/Support/Veille/` (`Collector` lit les sources, `PageReader` repère les avis d'une page, `Scorer` calcule la note, `Runner` conduit le passage, `Config` contient les valeurs de départ).
 

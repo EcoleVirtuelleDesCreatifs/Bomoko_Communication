@@ -10,6 +10,9 @@ class Config
 {
     public const DAYS = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
 
+    /** Rythme de la recherche automatique, en heures. L'e-mail reste hebdomadaire. */
+    public const EVERY = [6 => 'Toutes les 6 heures', 12 => 'Deux fois par jour', 24 => 'Chaque jour', 72 => 'Tous les 3 jours', 0 => 'Seulement le jour de l\'envoi'];
+
     /** Note à partir de laquelle un avis est présenté comme prioritaire. */
     public const HIGH = 60;
 
@@ -130,7 +133,7 @@ TXT;
         ['name' => "Côte d'Ivoire : SIGOMAP", 'type' => 'manual', 'url' => 'https://sigomap.gouv.ci/', 'country' => 'CI', 'note' => 'Compte nécessaire pour soumissionner.'],
     ];
 
-    private const DEFAULTS = ['enabled' => '1', 'emails' => '', 'day' => '1', 'hour' => '7', 'min_score' => '30', 'countries' => '', 'keywords' => self::KEYWORDS, 'ignored' => self::IGNORED, 'excluded' => self::EXCLUDED, 'empty_mail' => '1'];
+    private const DEFAULTS = ['enabled' => '1', 'emails' => "afriquinfos.all@gmail.com\nbilebossombra@bomoko-africa.com", 'day' => '1', 'hour' => '7', 'min_score' => '30', 'countries' => '', 'keywords' => self::KEYWORDS, 'ignored' => self::IGNORED, 'excluded' => self::EXCLUDED, 'empty_mail' => '1', 'every' => '24', 'blink' => '1'];
 
     public static function get(string $key): string
     {

@@ -32,7 +32,7 @@
     ['Relation client', [
       ['admin.messages.index', 'inbox', 'Demandes', ['admin.messages.*'], $newMessages],
       ['admin.newsletter.index', 'envelope-paper', 'Newsletter', ['admin.newsletter.*']],
-      ['admin.veille.index', 'binoculars', "Appels d'offres", ['admin.veille.*']],
+      ['admin.veille.index', 'binoculars', "Appels d'offres", ['admin.veille.*'], request()->routeIs('admin.veille.index') ? 0 : rescue(fn () => \App\Support\Veille\Runner::since(\App\Support\Veille\Runner::visits(auth()->id())[1]), 0, false)],
     ]],
     ['Référencement', [
       ['admin.seo.index', 'search', 'SEO des pages', ['admin.seo.index', 'admin.seo.edit']],
@@ -54,7 +54,7 @@
     @foreach($menu as [$group, $items])
       <div class="adm-group">{{ $group }}</div>
       @foreach($items as $it)
-        <a href="{{ route($it[0]) }}" @if(request()->routeIs(...$it[3])) class="on" aria-current="page"@endif><i class="bi bi-{{ $it[1] }}"></i><span>{{ $it[2] }}</span>@if(!empty($it[4]))<b class="badge-n">{{ $it[4] }}<span class="visually-hidden"> à traiter</span></b>@endif</a>
+        <a href="{{ route($it[0]) }}" @if(request()->routeIs(...$it[3])) class="on" aria-current="page"@endif><i class="bi bi-{{ $it[1] }}"></i><span>{{ $it[2] }}</span>@if(!empty($it[4]))<b class="badge-n{{ $it[0] === 'admin.veille.index' && setting('veille_blink', '1') === '1' ? ' blink' : '' }}">{{ $it[4] }}<span class="visually-hidden"> à traiter</span></b>@endif</a>
       @endforeach
     @endforeach
   </nav>

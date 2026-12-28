@@ -94,7 +94,7 @@ class Runner
             foreach ($chunk as $hash => $item) {
                 $rate = $scorer->rate($item['title'], trim($item['summary'] . ' ' . $item['category']), $item['country']);
                 if ($t = $known[$hash] ?? null) {
-                    $t->update($rate + ['last_seen_at' => now(), 'deadline_at' => $item['deadline_at'] ?? $t->deadline_at?->toDateString()]);
+                    $t->update($rate + ['last_seen_at' => now(), 'deadline_at' => $item['deadline_at'] ?? $t->deadline_at?->toDateString(), 'published_at' => $item['published_at'] ?? $t->published_at?->toDateString()]);
                     continue;
                 }
                 Tender::create($item + $rate + ['hash' => $hash, 'tender_source_id' => $source->id, 'last_seen_at' => now()]);
@@ -184,6 +184,50 @@ class Runner
         return $last !== null && Carbon::parse($last)->lt(self::slot());
     }
 
+    /** Recherche automatique, sans e-mail : plus aucun passage terminé depuis le délai réglé. */
+    public static function searchDue(): bool
+    {
+        $every = (int) Config::get('every');
+        if (!Config::enabled() || $every < 1) {
+            return false;
+        }
+        $last = TenderRun::max('finished_at');
+        return $last === null || Carbon::parse($last)->lte(now()->subHours($every));
+    }
+
+    /** Passage en cours ou, si le moment est venu, nouveau passage automatique ; sinon rien. */
+    public static function automatic(): ?TenderRun
+    {
+        if ($run = self::current()) {
+            return $run;
+        }
+        $trigger = self::due() ? 'auto' : (self::searchDue() ? 'search' : null);
+        return $trigger ? (Cache::lock('veille.start', 10)->get(fn () => self::current() ?? self::start($trigger)) ?: null) : null;
+    }
+
+    /** Offres pertinentes arrivées depuis une date. */
+    public static function since(?Carbon $date): int
+    {
+        return Tender::open()->where('status', 'new')->where('score', '>=', Config::minScore())->when($date, fn ($q) => $q->where('created_at', '>', $date))->count();
+    }
+
+    /** Dernière visite de la liste par un utilisateur : [visite précédente, visite en cours]. */
+    public static function visits(int $user): array
+    {
+        return array_map(fn ($d) => $d ? Carbon::parse($d) : now()->subDays(7), Cache::get("veille.vu.{$user}", [null, null]));
+    }
+
+    /** Une visite dure 30 minutes : filtrer ou changer de page n'efface pas les mentions « Nouveau ». */
+    public static function visit(int $user): Carbon
+    {
+        [$before, $at] = self::visits($user);
+        if ($at->lt(now()->subMinutes(30))) {
+            $before = $at;
+        }
+        Cache::forever("veille.vu.{$user}", [$before->toDateTimeString(), now()->toDateTimeString()]);
+        return $before;
+    }
+
     /** Passage complet (tâche planifiée). */
     public static function all(string $trigger): TenderRun
     {
@@ -204,14 +248,16 @@ class Runner
             return;                                             // au plus une vérification par minute
         }
         $run = self::current();
-        if (!$run && !self::due()) {
+        if (!$run && !self::due() && !self::searchDue()) {
             return;
         }
         if ($run && $run->trigger === 'manual' && $run->updated_at->gt(now()->subMinutes(5))) {
             return;                                             // conduit par le bouton du tableau de bord
         }
         ignore_user_abort(true);
-        $run ??= self::start('auto');
+        if (!$run ??= self::automatic()) {
+            return;
+        }
         $stop = microtime(true) + 45;
         while (!$run->finished_at && microtime(true) < $stop && self::step($run)) {
             $run->refresh();

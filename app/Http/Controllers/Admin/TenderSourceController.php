@@ -77,7 +77,7 @@ class TenderSourceController extends Controller
         $scorer = new Scorer();
         return response()->json([
             'message' => $items ? count($items) . ' avis ouvert(s) reconnu(s). Vérifiez que les intitulés et les dates sont justes.' : "Aucun avis ouvert reconnu. Vérifiez que l'adresse mène bien à la liste des avis, ou précisez la partie d'adresse commune.",
-            'items' => array_map(fn ($i) => ['title' => $i['title'], 'country' => Countries::name($i['country']), 'deadline' => $i['deadline_at'] ? date('d/m/Y', strtotime($i['deadline_at'])) : null, 'url' => $i['url'],
+            'items' => array_map(fn ($i) => ['title' => $i['title'], 'country' => Countries::name($i['country']), 'published' => $i['published_at'] ? date('d/m/Y', strtotime($i['published_at'])) : null, 'deadline' => $i['deadline_at'] ? date('d/m/Y', strtotime($i['deadline_at'])) : null, 'url' => $i['url'],
                 'score' => $scorer->rate($i['title'], trim($i['summary'] . ' ' . $i['category']), $i['country'])['score']], array_slice($items, 0, 8)),
         ]);
     }

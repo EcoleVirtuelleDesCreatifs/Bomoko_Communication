@@ -6,10 +6,12 @@
 <form method="post" action="{{ route('admin.veille.settings.save') }}" data-guard>@csrf @method('PUT')
 <div class="row g-3">
   <div class="col-lg-5">
-    <div class="card-a mb-3"><h2><i class="bi bi-envelope"></i>Envoi hebdomadaire</h2>
-      <x-admin.check name="enabled" label="Veille automatique chaque semaine" :checked="Config::enabled()" />
-      <x-admin.textarea name="emails" label="Destinataires" :value="implode(PHP_EOL, Config::emails())" rows="3" help="Une adresse par ligne, 15 au maximum. Vide : l'adresse qui reçoit les demandes du site." />
-      <div class="row"><div class="col-7"><x-admin.select name="day" label="Jour" :options="Config::DAYS" :value="Config::get('day')" /></div>
+    <div class="card-a mb-3"><h2><i class="bi bi-envelope"></i>Recherche et envoi automatiques</h2>
+      <x-admin.check name="enabled" label="Veille automatique" :checked="Config::enabled()" />
+      <x-admin.select name="every" label="Recherche sur les sites" :options="Config::EVERY" :value="Config::get('every')" />
+      <x-admin.check name="blink" label="Faire clignoter le voyant et les nouvelles offres" :checked="Config::get('blink') === '1'" />
+      <x-admin.textarea name="emails" label="Adresses qui reçoivent les offres" :value="implode(PHP_EOL, Config::emails())" rows="3" help="Ajoutez ou retirez une adresse, une par ligne, 15 au maximum. Vide : l'adresse qui reçoit les demandes du site." />
+      <div class="row"><div class="col-7"><x-admin.select name="day" label="Jour de l'e-mail" :options="Config::DAYS" :value="Config::get('day')" /></div>
       <div class="col-5"><x-admin.select name="hour" label="Heure (Abidjan)" :options="collect(range(0, 23))->map(fn ($h) => $h . ' h')->all()" :value="Config::get('hour')" /></div></div>
       <x-admin.check name="empty_mail" label="Écrire aussi quand il n'y a rien de nouveau" :checked="Config::get('empty_mail') === '1'" />
     </div>

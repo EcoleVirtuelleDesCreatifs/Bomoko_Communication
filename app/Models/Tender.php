@@ -31,6 +31,13 @@ class Tender extends Model
         return Countries::name($this->country);
     }
 
+    /** Date de publication de l'offre ; si le site ne la donne pas, jour où la veille l'a trouvée. */
+    public function publishedLabel(string $format = 'D MMMM YYYY'): string
+    {
+        return $this->published_at ? 'Publiée le ' . $this->published_at->locale('fr')->isoFormat($format)
+            : 'Publication non indiquée par le site, repérée le ' . $this->created_at->locale('fr')->isoFormat($format);
+    }
+
     /** Jours restants avant la date limite ; vide si elle est inconnue. */
     public function daysLeft(): ?int
     {
