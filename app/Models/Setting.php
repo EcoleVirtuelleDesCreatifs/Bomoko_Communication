@@ -24,7 +24,7 @@ class Setting extends Model
         'email' => 'info@bomoko-africa.com',
         'email_presse' => 'info@bomoko-africa.com',
         'email_rh' => 'info@bomoko-africa.com',
-        'notify_email' => 'info@bomoko-africa.com',
+        'notify_email' => 'afriquinfos.all@gmail.com',
         'address' => 'Immeuble Émeraude, 2 Plateaux',
         'city' => "Abidjan, Côte d'Ivoire",
         'opening_hours' => 'Lun – Ven · 8 h – 18 h',

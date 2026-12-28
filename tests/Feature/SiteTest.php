@@ -78,8 +78,8 @@ class SiteTest extends TestCase
         foreach ([['a2@example.com', 'admin', true], ['off@example.com', 'admin', false], ['redac@example.com', 'editor', true]] as [$email, $role, $active]) {
             User::create(['name' => $email, 'email' => $email, 'password' => 'motdepasse123', 'role' => $role, 'is_active' => $active]);
         }
-        Setting::put(['notify_email' => 'A2@example.com']);   // doublon volontaire
-        return [User::where('role', 'admin')->first()->email, 'a2@example.com'];
+        Setting::put(['notify_email' => 'Reception@example.com']);
+        return ['reception@example.com'];
     }
 
     private function assertNotified(array $to, string $subject): void
@@ -90,7 +90,7 @@ class SiteTest extends TestCase
         }
     }
 
-    public function test_une_demande_previent_tous_les_administrateurs(): void
+    public function test_une_demande_previent_uniquement_l_adresse_de_reception(): void
     {
         $to = $this->notifiedAddresses();
         Mail::fake();
@@ -105,13 +105,14 @@ class SiteTest extends TestCase
         $this->assertSame(['Répondre', 'Voir la demande'], array_column($mail->buttons, 0));
         $this->postJson('/contact', ['name' => 'Awa', 'email' => 'awa@example.ci', 'phone' => '+225 07 00 00 00 00', 'message' => 'Un projet.', 'consent' => 1])->assertOk();
         $this->assertContains(['WhatsApp', 'https://wa.me/2250700000000'], Mail::sent(VisitorRequestMail::class)->last()->buttons);
+        Setting::put(['notify_email' => '']);               // champ vidé : jamais les administrateurs
+        $this->assertSame(['afriquinfos.all@gmail.com'], \App\Support\AdminNotifier::recipients());
         \App\Support\AdminNotifier::testMail()->assertSeeInHtml('Les notifications fonctionnent');
     }
 
-    public function test_la_newsletter_previent_uniquement_l_adresse_info(): void
+    public function test_la_newsletter_previent_uniquement_l_adresse_de_reception(): void
     {
-        $this->notifiedAddresses();      // des administrateurs existent : ils ne doivent rien recevoir
-        $to = ['info@bomoko-africa.com'];
+        $to = $this->notifiedAddresses();      // des administrateurs existent : ils ne doivent rien recevoir
         Mail::fake();
         $this->postJson('/newsletter', ['email' => 'lecteur@example.com'])->assertOk();
         $this->postJson('/newsletter', ['email' => 'lecteur@example.com'])->assertOk();

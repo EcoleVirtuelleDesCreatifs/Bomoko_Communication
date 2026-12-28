@@ -5,25 +5,20 @@ namespace App\Support;
 use App\Mail\VisitorRequestMail;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
-use App\Models\User;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Prévient les administrateurs, par e-mail, de chaque demande envoyée par un visiteur.
+ * Prévient BOMOKO, par e-mail, de chaque demande envoyée par un visiteur.
  * L'envoi se fait après la réponse au visiteur : une messagerie lente ou en panne ne bloque jamais le site.
  */
 class AdminNotifier
 {
-    /** Seule adresse prévenue des inscriptions et désinscriptions à la newsletter. */
-    public const NEWSLETTER_EMAIL = 'info@bomoko-africa.com';
-
-    /** Demandes de contact : administrateurs actifs + adresse « E-mail de réception des demandes » des paramètres, sans doublon. */
+    /** Une seule adresse : « E-mail de réception des demandes » des paramètres. Les comptes administrateurs ne reçoivent rien. */
     public static function recipients(): array
     {
-        return User::where('role', 'admin')->where('is_active', true)->orderBy('id')->pluck('email')
-            ->push(setting('notify_email') ?: setting('email'))
-            ->filter()->map(fn ($e) => strtolower(trim($e)))->unique()->values()->all();
+        return [strtolower(trim(setting('notify_email') ?: Setting::DEFAULTS['notify_email']))];
     }
 
     public static function contact(ContactMessage $msg): void
@@ -57,7 +52,7 @@ class AdminNotifier
 
     public static function newsletter(NewsletterSubscriber $sub, bool $subscribed): void
     {
-        self::send([self::NEWSLETTER_EMAIL], new VisitorRequestMail(
+        self::send(self::recipients(), new VisitorRequestMail(
             subjectLine: ($subscribed ? 'Nouvelle inscription à la newsletter : ' : 'Désinscription de la newsletter : ') . $sub->email,
             heading: $subscribed ? 'Nouvelle inscription à la newsletter' : 'Désinscription de la newsletter',
             groups: ['Abonné' => ['E-mail' => $sub->email, 'Formulaire' => ['footer' => 'Pied de page', 'analyses' => 'Page Analyses'][$sub->source] ?? $sub->source]],
@@ -75,7 +70,7 @@ class AdminNotifier
             groups: [],
             url: route('admin.dashboard'),
             button: 'Ouvrir le tableau de bord',
-            intro: 'Cet essai confirme que le site BOMOKO peut vous écrire. Les demandes de contact arrivent chez tous les administrateurs ; les mouvements de la newsletter, uniquement sur ' . self::NEWSLETTER_EMAIL . '.',
+            intro: 'Cet essai confirme que le site BOMOKO peut vous écrire. Les demandes de contact et les mouvements de la newsletter arrivent uniquement sur ' . self::recipients()[0] . '.',
         );
     }
 
