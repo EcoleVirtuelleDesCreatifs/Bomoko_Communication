@@ -15,8 +15,8 @@
 <link rel="alternate" type="application/rss+xml" title="Analyses BOMOKO" href="{{ route('feed') }}">
 <link rel="preload" href="{{ asset('assets/fonts/montserrat-var.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ asset('assets/fonts/sourcesans3-var.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
-<link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+{{-- Bootstrap et icônes réduits aux classes utilisées (outils/styles-allegees.sh) ; fichiers complets dans public/vendor pour le tableau de bord --}}
+<link href="{{ asset('assets/css/vendor.min.css') }}?v={{ filemtime(public_path('assets/css/vendor.min.css')) }}" rel="stylesheet">
 <link href="{{ asset('assets/css/bomoko.min.css') }}?v={{ filemtime(public_path('assets/css/bomoko.min.css')) }}" rel="stylesheet">
 <link href="{{ asset('assets/css/bomoko-app.css') }}?v={{ filemtime(public_path('assets/css/bomoko-app.css')) }}" rel="stylesheet">
 <noscript><style>.rv,.hs .anim{opacity:1!important;transform:none!important}</style></noscript>

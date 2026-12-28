@@ -2,6 +2,9 @@
 # toutes les requêtes sont envoyées vers public/. Les fichiers .env, vendor, storage… restent inaccessibles.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Infomaniak remplace /robots.txt par le sien (« Crawl-delay: 10 ») : on sert une copie sous un autre nom
+    # https://www.infomaniak.com/fr/support/faq/2136
+    RewriteRule ^robots\.txt$ public/robots-bomoko.txt [L]
     RewriteRule ^(\.env|\.git|composer\.(json|lock)|artisan|storage|database|app|config|routes|resources|bootstrap|tests|_maquette-v5)(/|$) - [F,L]
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]

@@ -502,13 +502,13 @@ class SiteTest extends TestCase
     public function test_mentions_legales_completes_ou_signalees(): void
     {
         $admin = User::where('role', 'admin')->first();
-        $this->get('/mentions-legales')->assertDontSee('Hébergeur')->assertDontSee('Directeur de la publication')->assertDontSee('Unsplash')->assertSeeInOrder(['société par actions simplifiée (SAS) au capital de 10 000 000 FCFA.', 'Abidjan Plateau 01, Boîte Postale 12662', 'Immeuble Émeraude', 'CI-ABJ-03-2022-B16-00105', 'CI-2022-0032003-D', '2243445-Y', '2. Propriété intellectuelle', '2016-555', '2013-450', '7. Droit applicable', '28 décembre 2026']);
+        $this->get('/mentions-legales')->assertDontSee('Hébergeur')->assertDontSee('Directeur de la publication')->assertDontSee('Unsplash')->assertSeeInOrder(["société par actions simplifiée (SAS) au capital de 10\u{A0}000\u{A0}000 FCFA.", 'Abidjan Plateau 01, Boîte Postale 12662', 'Immeuble Émeraude', 'CI-ABJ-03-2022-B16-00105', 'CI-2022-0032003-D', '2243445-Y', '2. Propriété intellectuelle', '2016-555', '2013-450', '7. Droit applicable', '28 décembre 2026']);
         Setting::put(['rccm' => '', 'capital' => '5 000 000']);     // champ enregistré vide : rempli ; valeur saisie : respectée
         (require database_path('migrations/2026_12_28_000002_fill_legal_information.php'))->up();
         $this->assertSame(['CI-ABJ-03-2022-B16-00105', '5 000 000'], [setting('rccm'), setting('capital')]);
         $this->actingAs($admin)->get('/admin')->assertSee('Mentions légales incomplètes')->assertSee('À renseigner : directeur de la publication, hébergeur.');
         Setting::put(['legal_form' => 'SARL', 'capital' => '1 000 000', 'rccm' => 'RCCM-TEST', 'ncc' => 'NCC-TEST', 'publication_director' => 'Awa Koné', 'host_info' => 'Hébergeur test, Abidjan']);
-        $this->get('/mentions-legales')->assertSeeInOrder(['SARL au capital de 1 000 000 FCFA.', 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', 'Hébergeur', 'Hébergeur test, Abidjan', '2. Propriété intellectuelle']);
+        $this->get('/mentions-legales')->assertSeeInOrder(["SARL au capital de 1\u{A0}000\u{A0}000 FCFA.", 'RCCM-TEST', 'NCC-TEST', 'Awa Koné', 'Hébergeur', 'Hébergeur test, Abidjan', '2. Propriété intellectuelle']);
         $this->get('/admin')->assertDontSee('Mentions légales incomplètes');
     }
 
@@ -545,5 +545,48 @@ class SiteTest extends TestCase
         $this->get('/')->assertSee('data-to="46"', false);
         $this->put(route('admin.secteurs.update', $sector), ['name' => $sector->name, 'slug' => 'cooperation', 'position' => 3, 'displayed_count' => '']);
         $this->assertSame($sector->clients()->where('is_active', true)->count(), $sector->fresh()->total());
+    }
+
+    /** Les styles allégés doivent contenir chaque classe Bootstrap et chaque icône utilisée ; sinon : bash outils/styles-allegees.sh */
+    public function test_les_styles_alleges_couvrent_les_pages_publiques(): void
+    {
+        $classes = function (string $css) {
+            preg_match_all('~\.([a-zA-Z][\w-]*)~', preg_replace('~url\([^)]*\)|/\*.*?\*/~s', '', $css), $m);
+            return array_flip($m[1]);
+        };
+        $full = $classes(file_get_contents(public_path('vendor/bootstrap/bootstrap.min.css')) . file_get_contents(public_path('vendor/bootstrap-icons/bootstrap-icons.min.css')));
+        $light = $classes(file_get_contents(public_path('assets/css/vendor.min.css')));
+        $used = [];
+        foreach (['/', '/agence', '/expertises', '/expertises/creation-de-sens', '/expertises/communication-a-impact', '/expertises/production-de-contenu', '/references',
+                  '/equipe', '/analyses', '/contact', '/mentions-legales', '/confidentialite', '/plan-du-site', '/page-inexistante', ...Article::all()->map(fn ($a) => parse_url($a->url(), PHP_URL_PATH))] as $url) {
+            preg_match_all('~class="([^"]*)"~', $this->get($url)->getContent(), $m);
+            $used += array_flip(preg_split('~\s+~', implode(' ', $m[1])));
+        }
+        preg_match_all('~\bbi-[a-z0-9-]+~', file_get_contents(public_path('assets/js/bomoko.js')), $m);
+        $used += array_flip($m[0]);
+        $missing = array_diff(array_keys(array_diff_key(array_intersect_key($used, $full), $light)), ['nav-item']);   // nav-item : seulement utile aux onglets
+        $this->assertSame([], array_values($missing));
+    }
+
+    public function test_les_reglages_sont_lus_une_seule_fois_par_page(): void
+    {
+        config(['cache.default' => 'database']);
+        $this->get('/');
+        \Illuminate\Support\Facades\Cache::forgetDriver();
+        $n = 0;
+        \Illuminate\Support\Facades\DB::listen(function () use (&$n) { $n++; });
+        $this->get('/')->assertOk();
+        $this->assertLessThan(20, $n);
+        Setting::put(['email' => 'nouveau@example.ci']);        // une modification est visible tout de suite
+        $this->assertSame('nouveau@example.ci', setting('email'));
+    }
+
+    public function test_typographie_francaise(): void
+    {
+        $t = \App\Http\Middleware\FrenchTypography::apply('<p title="a : b">Réseaux : « oui » ? 10 000 F, 59 %</p><script>a ? b : c</script>');
+        $this->assertSame("<p title=\"a : b\">Réseaux\u{A0}: «\u{A0}oui\u{A0}»\u{A0}? 10\u{A0}000 F, 59\u{A0}%</p><script>a ? b : c</script>", $t);
+        $this->assertStringContainsString("\u{A0}:", $this->get('/')->getContent());
+        $this->assertStringNotContainsString("\u{A0}:", $this->get('/en')->getContent());
+        $this->assertFileEquals(public_path('robots.txt'), public_path('robots-bomoko.txt'));
     }
 }

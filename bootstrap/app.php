@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\HandleRedirects::class);
         $middleware->prepend(\App\Http\Middleware\EnglishVersion::class);     // avant les redirections
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(\App\Http\Middleware\FrenchTypography::class);
         $middleware->web(append: [\App\Http\Middleware\TrackPageView::class]);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class, 'active' => \App\Http\Middleware\EnsureActive::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));

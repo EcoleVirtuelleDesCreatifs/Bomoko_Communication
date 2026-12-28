@@ -37,7 +37,7 @@
   @if($n > 1)
   <div class="hs-controls"><div class="container">
     <span class="hs-count" aria-hidden="true"><b>01</b> / {{ sprintf('%02d', $n) }}</span>
-    <div class="hs-bars">@foreach($slides as $i => $s)<button type="button" aria-label="Aller à la diapositive {{ $i + 1 }}"><span class="track"><span class="fill"></span></span><span class="lbl">{!! $s['label'] ?? $s['kicker'] !!}</span></button>@endforeach</div>
+    <div class="hs-bars">@foreach($slides as $i => $s)<button type="button"><span class="visually-hidden">Diapositive {{ $i + 1 }} :</span><span class="track"><span class="fill"></span></span><span class="lbl">{!! $s['label'] ?? $s['kicker'] !!}</span></button>@endforeach</div>
     <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
   </div></div>
   @endif

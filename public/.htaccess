@@ -6,6 +6,10 @@
 
     RewriteEngine On
 
+    # Infomaniak remplace /robots.txt par le sien (« Crawl-delay: 10 ») : on sert une copie sous un autre nom
+    # https://www.infomaniak.com/fr/support/faq/2136
+    RewriteRule ^robots\.txt$ robots-bomoko.txt [L]
+
     # Aucun script exécutable dans les dossiers de téléversement, ni fichier caché ou de sauvegarde
     RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|svg|html?)$ - [F,L,NC]
     RewriteRule (^|/)\.(?!well-known/) - [F,L]

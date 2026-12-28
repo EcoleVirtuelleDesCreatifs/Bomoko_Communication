@@ -67,7 +67,8 @@ class Setting extends Model
 
     public static function all_cached(): array
     {
-        return Cache::rememberForever('settings.all', function () {
+        // memo : une seule lecture du cache par page, au lieu d'une par réglage affiché
+        return Cache::memo()->rememberForever('settings.all', function () {
             $db = [];
             try {
                 if (Schema::hasTable('settings')) {
@@ -91,6 +92,6 @@ class Setting extends Model
         foreach ($values as $k => $v) {
             static::updateOrCreate(['key' => $k], ['value' => $v]);
         }
-        Cache::forget('settings.all');
+        Cache::memo()->forget('settings.all');
     }
 }

@@ -35,7 +35,7 @@
   </div>
   <div class="hs-controls"><div class="container">
   <span class="hs-count" aria-hidden="true"><b>01</b> / 03</span>
-  <div class="hs-bars"><button type="button" aria-label="Aller à la diapositive 1"><span class="track"><span class="fill"></span></span><span class="lbl">Contact</span></button><button type="button" aria-label="Aller à la diapositive 2"><span class="track"><span class="fill"></span></span><span class="lbl">Rendez-vous</span></button><button type="button" aria-label="Aller à la diapositive 3"><span class="track"><span class="fill"></span></span><span class="lbl">Nous trouver</span></button></div>
+  <div class="hs-bars"><button type="button"><span class="visually-hidden">Diapositive 1 :</span><span class="track"><span class="fill"></span></span><span class="lbl">Contact</span></button><button type="button"><span class="visually-hidden">Diapositive 2 :</span><span class="track"><span class="fill"></span></span><span class="lbl">Rendez-vous</span></button><button type="button"><span class="visually-hidden">Diapositive 3 :</span><span class="track"><span class="fill"></span></span><span class="lbl">Nous trouver</span></button></div>
   <div class="hs-arrows"><button type="button" class="hs-pause" aria-label="Mettre le diaporama en pause"><i class="bi bi-pause-fill"></i></button><button type="button" class="hs-prev" aria-label="Diapositive précédente"><i class="bi bi-arrow-left"></i></button><button type="button" class="hs-next" aria-label="Diapositive suivante"><i class="bi bi-arrow-right"></i></button></div>
 </div></div>
 </header>

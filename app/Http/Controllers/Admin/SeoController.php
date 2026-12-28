@@ -88,7 +88,7 @@ class SeoController extends Controller
     {
         Cache::forget('seo.sitemap');
         Cache::forget('site.home_clients');
-        Cache::forget('settings.all');
+        Cache::memo()->forget('settings.all');
         Cache::forget('redirects.map');
         try {
             Artisan::call('view:clear');

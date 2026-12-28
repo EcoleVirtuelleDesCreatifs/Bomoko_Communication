@@ -64,7 +64,7 @@ Artisan::command('bomoko:nettoyer', function () {
             $this->info("Numéro d'exemple retiré des paramètres : {$key}");
         }
     }
-    Cache::forget('settings.all');      // les anciennes valeurs d'exemple y restaient
+    Cache::memo()->forget('settings.all');      // les anciennes valeurs d'exemple y restaient
 
     // 2. Essais : seul un humain peut les distinguer des vraies demandes
     $pick = function (string $label, $rows, array $head, callable $line, string $model) {

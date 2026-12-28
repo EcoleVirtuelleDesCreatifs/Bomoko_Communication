@@ -131,7 +131,8 @@ database/seeders              contenus de départ (plaquette 2025, 21 référenc
 
 ## Optimisations (décembre 2026)
 
-- `public/robots.txt` est un fichier réel : il remplace celui de l'hébergeur et déclare le sitemap. Sur une préproduction, remplacez-le par `Disallow: /`.
+- `public/robots-bomoko.txt` : règles pour les moteurs de recherche, servies à l'adresse `/robots.txt` par `.htaccess` (Infomaniak remplace sinon ce fichier par le sien). `public/robots.txt` doit rester identique. Sur une préproduction, mettez `Disallow: /` dans les deux.
 - Visuels de partage (LinkedIn, WhatsApp, Facebook) : `public/assets/img/og/{page}.jpg` (1200 × 630). Une image choisie dans SEO › Pages reste prioritaire.
-- Icônes : `bomoko-icones.woff2` contient les icônes utilisées sur le site public ; toute autre icône Bootstrap fonctionne, la police complète est alors chargée.
+- Styles : `vendor.min.css` et `bomoko-icones.woff2` contiennent seulement les classes Bootstrap et les icônes utilisées sur le site public (le tableau de bord garde les fichiers complets). Après l'ajout d'une nouvelle classe Bootstrap ou icône dans une page : `bash outils/styles-allegees.sh`. Les tests signalent un oubli.
+- Typographie : les espaces insécables françaises sont ajoutées automatiquement (`FrenchTypography`), inutile de les saisir.
 - Anciennes adresses WordPress (`/notre-credo`, `/nos-solutions`) redirigées en 301.
