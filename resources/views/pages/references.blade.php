@@ -9,7 +9,7 @@
   <div class="container hs-caption"><div class="inner">
     <span class="kicker anim">Références</span>
     <h1 class="anim a2">Ce que nous avons <span class="gold">accompli ensemble</span>.</h1>
-    <p class="lead anim a3">{{ $clientCount }} références publiques et privées, en Côte d'Ivoire, en RD Congo, au Congo et en Guinée.</p>
+    <p class="lead anim a3">{{ $clientCount }} références publiques et privées, en Côte d'Ivoire et dans plusieurs pays d'Afrique.</p>
     
     
   </div></div>
@@ -84,7 +84,7 @@
   <div class="container position-relative">
     <div class="row g-4">
       <div class="col-6 col-lg-3 rv"><div class="fig"><div class="fig-n"><span class="count" data-to="{{ $clientCount }}">{{ $clientCount }}</span></div><div class="fig-l">références publiques et privées</div></div></div>
-      <div class="col-6 col-lg-3 rv d1"><div class="fig"><div class="fig-n">{{ $countries->count() }}+</div><div class="fig-l">pays d'Afrique : {{ $countries->implode(', ') }}</div></div></div>
+      <div class="col-6 col-lg-3 rv d1"><div class="fig"><div class="fig-n">{{ \App\Support\Presence::count() }}</div><div class="fig-l">pays d'Afrique : {{ \App\Support\Presence::list() }}</div></div></div>
       <div class="col-6 col-lg-3 rv d2"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'public')?->total() ?? 0 }}</div><div class="fig-l">institutions publiques et administrations</div></div></div>
       <div class="col-6 col-lg-3 rv d3"><div class="fig"><div class="fig-n">{{ $sectors->firstWhere('slug', 'cooperation')?->total() ?? 0 }}</div><div class="fig-l">partenaires de la coopération internationale</div></div></div>
     </div>

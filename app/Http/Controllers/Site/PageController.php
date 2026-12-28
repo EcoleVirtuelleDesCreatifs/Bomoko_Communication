@@ -47,7 +47,6 @@ class PageController extends Controller
         if ($key === 'references') {
             $data['clients'] = Client::active()->with('sector')->get();
             $data['sectors'] = Sector::withCount(['clients' => fn ($q) => $q->where('is_active', true)])->orderBy('position')->get();
-            $data['countries'] = $data['clients']->pluck('country')->filter()->unique()->values();
         }
         if ($key === 'equipe') {
             $data['members'] = TeamMember::active()->get();

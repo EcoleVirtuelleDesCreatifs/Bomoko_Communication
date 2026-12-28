@@ -95,7 +95,7 @@
     <div class="row g-4 mt-2">
       <div class="col-6 col-lg-3 rv"><div class="fig"><div class="fig-n"><span class="count" data-to="10">10</span>+</div><div class="fig-l">ans d'expériences professionnelles sur le continent</div></div></div>
       <div class="col-6 col-lg-3 rv d1"><div class="fig"><div class="fig-n"><span class="count" data-to="{{ $clientCount }}">{{ $clientCount }}</span></div><div class="fig-l">références publiques et privées</div></div></div>
-      <div class="col-6 col-lg-3 rv d2"><div class="fig"><div class="fig-n">4+</div><div class="fig-l">pays : Côte d'Ivoire, RD Congo, Congo, Guinée</div></div></div>
+      <div class="col-6 col-lg-3 rv d2"><div class="fig"><div class="fig-n">{{ \App\Support\Presence::count() }}</div><div class="fig-l">pays : {{ \App\Support\Presence::list() }}</div></div></div>
       <div class="col-6 col-lg-3 rv d3"><div class="fig"><div class="fig-n"><span class="count" data-to="20">20</span></div><div class="fig-l">savoir-faire, du plaidoyer au country branding</div></div></div>
     </div>
   </div>

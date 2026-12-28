@@ -77,10 +77,10 @@
     <div class="col-lg-5">
       <span class="kicker rv">Présence</span>
       <h2 class="h-section rv d1">Depuis Abidjan, <em>en Afrique francophone et au-delà</em></h2>
-      <p class="sub rv d2">Nos bureaux sont situés {{ setting('address') }}, à Abidjan. Nos références couvrent notamment la Côte d'Ivoire, la République démocratique du Congo, le Congo et la Guinée, ainsi que des partenaires de la coopération internationale.</p>
-      <div class="country-list rv d3"><span class="hq">Côte d'Ivoire · Siège</span><span>RD Congo</span><span>Congo</span><span>Guinée</span></div>
+      <p class="sub rv d2">Nos bureaux sont situés {{ setting('address') }}, à Abidjan. Nos références et notre présence couvrent {{ \App\Support\Presence::count() }} pays d'Afrique. Nous travaillons aussi avec des partenaires de la coopération internationale.</p>
+      <div class="country-list rv d3"><span class="hq">Côte d'Ivoire · Siège</span>@foreach(array_slice(\App\Support\Presence::COUNTRIES, 1) as $country)<span>{{ $country }}</span>@endforeach</div>
     </div>
-    <div class="col-lg-7 rv d1"><div class="presence p-0 overflow-hidden"><div class="ph-img ratio-43"><img width="1536" height="1024" src="{{ asset('assets/img/visuels/carte-presence-abidjan-800.webp') }}" srcset="{{ asset('assets/img/visuels/carte-presence-abidjan-800.webp') }} 800w, {{ asset('assets/img/visuels/carte-presence-abidjan-1536.webp') }} 1536w" sizes="(min-width: 992px) 58vw, 100vw" alt="Carte de l'Afrique : siège à Abidjan, références en RD Congo, au Congo et en Guinée" loading="lazy" decoding="async"></div></div></div>
+    <div class="col-lg-7 rv d1"><div class="presence p-0 overflow-hidden"><div class="ph-img ratio-43"><img width="1800" height="1350" src="{{ asset('assets/img/visuels/carte-presence-pays' . (is_english() ? '-en' : '') . '-900.webp') }}" srcset="{{ asset('assets/img/visuels/carte-presence-pays' . (is_english() ? '-en' : '') . '-900.webp') }} 900w, {{ asset('assets/img/visuels/carte-presence-pays' . (is_english() ? '-en' : '') . '-1800.webp') }} 1800w" sizes="(min-width: 992px) 58vw, 100vw" alt="Carte de l'Afrique : siège à Abidjan et pays de référence ou de présence de BOMOKO" loading="lazy" decoding="async"></div></div></div>
   </div></div>
 </section>
 
