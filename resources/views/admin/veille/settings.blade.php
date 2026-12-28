@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', "Appels d'offres : réglages")
+@section('title', 'Radar BOMOKO : réglages')
 @section('content')
 @php use App\Support\Veille\Config; @endphp
 @include('admin.veille._tabs')
@@ -7,7 +7,7 @@
 <div class="row g-3">
   <div class="col-lg-5">
     <div class="card-a mb-3"><h2><i class="bi bi-envelope"></i>Recherche et envoi automatiques</h2>
-      <x-admin.check name="enabled" label="Veille automatique" :checked="Config::enabled()" />
+      <x-admin.check name="enabled" label="Radar actif" :checked="Config::enabled()" />
       <x-admin.select name="every" label="Recherche sur les sites" :options="Config::EVERY" :value="Config::get('every')" />
       <x-admin.check name="blink" label="Faire clignoter le voyant et les nouvelles offres" :checked="Config::get('blink') === '1'" />
       <x-admin.textarea name="emails" label="Adresses qui reçoivent les offres" :value="implode(PHP_EOL, Config::emails())" rows="3" help="Ajoutez ou retirez une adresse, une par ligne, 15 au maximum. Vide : l'adresse qui reçoit les demandes du site." />

@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', "Appels d'offres : sources")
+@section('title', 'Radar BOMOKO : sources')
 @section('actions')<a href="{{ route('admin.veille.sources.create') }}" class="btn btn-sm btn-brun"><i class="bi bi-plus-lg me-1"></i>Ajouter un site</a>@endsection
 @section('content')
 @include('admin.veille._tabs')

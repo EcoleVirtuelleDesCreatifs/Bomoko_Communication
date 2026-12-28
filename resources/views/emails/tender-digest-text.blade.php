@@ -1,7 +1,7 @@
 {!! $heading !!}
 @if(!$total)
 
-La veille a bien fonctionné, mais aucun nouvel avis ne correspond à vos mots-clés cette semaine.
+Le Radar BOMOKO a bien fonctionné, mais aucun nouvel avis ne correspond à vos mots-clés cette semaine.
 @endif
 @foreach($groups as $name => $tenders)
 
@@ -15,4 +15,4 @@ La veille a bien fonctionné, mais aucun nouvel avis ne correspond à vos mots-c
 @endforeach
 @endforeach
 
-Tableau de bord : {!! route('admin.veille.index') !!}
+Radar BOMOKO : {!! route('admin.veille.index') !!}

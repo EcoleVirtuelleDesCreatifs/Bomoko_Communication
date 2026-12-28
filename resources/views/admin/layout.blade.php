@@ -32,7 +32,7 @@
     ['Relation client', [
       ['admin.messages.index', 'inbox', 'Demandes', ['admin.messages.*'], $newMessages],
       ['admin.newsletter.index', 'envelope-paper', 'Newsletter', ['admin.newsletter.*']],
-      ['admin.veille.index', 'binoculars', "Appels d'offres", ['admin.veille.*'], request()->routeIs('admin.veille.index') ? 0 : rescue(fn () => \App\Support\Veille\Runner::since(\App\Support\Veille\Runner::visits(auth()->id())[1]), 0, false)],
+      ['admin.veille.index', 'binoculars', 'Radar BOMOKO', ['admin.veille.*'], request()->routeIs('admin.veille.index') ? 0 : rescue(fn () => \App\Support\Veille\Runner::since(\App\Support\Veille\Runner::visits(auth()->id())[1]), 0, false)],
     ]],
     ['Référencement', [
       ['admin.seo.index', 'search', 'SEO des pages', ['admin.seo.index', 'admin.seo.edit']],

@@ -56,7 +56,7 @@
         show();
         $('#veilleFill').style.width = (j.total ? j.done / j.total * 100 : 100) + '%'; $('#veilleCount').textContent = `${j.done} / ${j.total}`;
         if (j.finished) {
-          say('Terminé : ' + j.message); stop('Veille automatique active'); $('#veilleLast').textContent = 'Dernière recherche à l\'instant';
+          say('Terminé : ' + j.message); stop('Radar actif'); $('#veilleLast').textContent = 'Dernière recherche à l\'instant';
           if (!auto) { setTimeout(() => location.reload(), 1800); return; }
           if (j.fresh) { const n = $('#veilleNew'); n.textContent = j.fresh > 1 ? `${j.fresh} nouvelles offres : afficher` : '1 nouvelle offre : afficher'; n.classList.remove('d-none'); }
           setTimeout(() => { if (!working) box.classList.add('d-none'); }, 8000);

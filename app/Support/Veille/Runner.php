@@ -122,17 +122,17 @@ class Runner
         }
     }
 
-    /** Avis pertinents, ouverts et jamais envoyés. */
-    public static function fresh(): Collection
+    /** Avis pertinents, ouverts et jamais envoyés ; avec $all, ceux déjà envoyés aussi. */
+    public static function fresh(bool $all = false): Collection
     {
-        return Tender::open()->with('source')->whereNull('emailed_at')->where('status', '!=', 'dismissed')->where('score', '>=', Config::minScore())
+        return Tender::open()->with('source')->when(!$all, fn ($q) => $q->whereNull('emailed_at'))->where('status', '!=', 'dismissed')->where('score', '>=', Config::minScore())
             ->orderByDesc('score')->orderByRaw('deadline_at is null')->orderBy('deadline_at')->get();
     }
 
     /** Envoie la liste ; rend le texte à afficher. */
-    public static function mail(?TenderRun $run = null): array
+    public static function mail(?TenderRun $run = null, bool $all = false): array
     {
-        $tenders = self::fresh();
+        $tenders = self::fresh($all);
         $to = Config::emails();
         if ($tenders->isEmpty() && ($run === null || Config::get('empty_mail') !== '1')) {
             return self::log($run, true, 0, 'Aucune nouvelle offre à envoyer.');
@@ -143,7 +143,7 @@ class Runner
         $failed = [];
         foreach ($to as $address) {
             try {
-                Mail::to($address)->send(new TenderDigestMail($tenders, TenderSource::where('is_active', true)->where('last_status', 'error')->pluck('name')->all()));
+                Mail::to($address)->send(new TenderDigestMail($tenders, TenderSource::where('is_active', true)->where('last_status', 'error')->pluck('name')->all(), $all));
             } catch (\Throwable $e) {
                 Log::error("Veille, e-mail non envoyé à {$address} : " . $e->getMessage());
                 $failed[] = $address;

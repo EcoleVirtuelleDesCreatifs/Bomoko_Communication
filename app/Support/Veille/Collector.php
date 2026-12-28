@@ -15,7 +15,7 @@ class Collector
     public const WINDOW = 45;
 
     /** Annonces qui ne sont pas des consultations ouvertes : résultats, attributions, plans et avis généraux. */
-    private const NOT_OPEN = '/^\W*(r[eé]sultats?|plan (annuel )?de passation|avis d.annulation)\b|\b(avis|publication|portant|d[eé]cision)\b.{0,40}\b(r[eé]sultats?|attribution|infructueu|annulation)|\battribution (provisoire|d[eé]finitive|du|des) ?(contrat|march[eé]|lot)?|\bcontract award|\b(GPN|AGPM)\b|avis g[eé]n[eé]ral de passation/iu';
+    private const NOT_OPEN = '/^\W*(r[eé]sultats?|general procurement notice|annual procurement plan|avis d.annulation)\b|\b(avis|publication|portant|d[eé]cision)\b.{0,40}\b(r[eé]sultats?|attribution|infructueu|annulation)|\battribution (provisoire|d[eé]finitive|du|des) ?(contrat|march[eé]|lot)?|\bcontract award|\b(GPN|AGPM)\b|avis g[eé]n[eé]rale? de passation|\bplan (annuel )?de passation|proc[eè]s.verbal d.ouverture/iu';
 
     /** @return array<int, array<string, ?string>> */
     public static function collect(TenderSource $source): array
@@ -40,12 +40,16 @@ class Collector
     {
         $html = Fetcher::page($source->url);
         $out = $seen = [];
-        $stop = microtime(true) + 40;
+        $stop = microtime(true) + 35;
+        $pause = Fetcher::delay($source->url);
         $recent = today()->subDays(10)->toDateString();
         foreach ([null, ...PageReader::next($html, $source->url)] as $n => $url) {
             if ($url) {
-                if ($n > 25 || microtime(true) > $stop) {
+                if ($n > 25 || microtime(true) + $pause > $stop) {
                     break;
+                }
+                if ($pause && !app()->runningUnitTests()) {
+                    sleep($pause);                              // rythme demandé par le site (Crawl-delay)
                 }
                 try {
                     $html = Fetcher::page($url);
@@ -57,13 +61,18 @@ class Collector
             $new = array_filter($items, fn ($i) => !isset($seen[$i['title'] . $i['url']]));
             foreach ($new as $i) {
                 $seen[$i['title'] . $i['url']] = true;
+                if ($n && !$i['published'] && !$i['deadline'] && array_filter($out, fn ($o) => $o['deadline'])) {
+                    continue;                                   // sans date et loin dans la liste : avis ancien
+                }
                 $out[] = ($i['url'] === $url ? ['url' => $source->url] : []) + $i;
             }
             if ($n >= 3 && !array_filter($new, fn ($i) => $i['published'] && $i['published'] >= $recent)) {
                 break;
             }
         }
-        return $out;
+        // Dates sans libellé : si l'une est à venir, ce sont des dates limites et les dates passées sont des avis clos
+        $guess = array_filter(array_column($out, 'guess'));
+        return $guess && max($guess) >= today()->toDateString() ? array_filter($out, fn ($i) => empty($i['guess']) || $i['guess'] >= today()->toDateString()) : $out;
     }
 
     /** Pays, dates et textes contrôlés ; avis clos, trop anciens ou hors de la zone retirés. */
@@ -76,7 +85,7 @@ class Collector
             if (mb_strlen($title) < 8 || preg_match(self::NOT_OPEN, $title) || !preg_match('~^https?://~i', (string) ($r['url'] ?? ''))) {
                 continue;
             }
-            $country = $source->country === Countries::REGION ? (Countries::detect($title) ?? Countries::REGION) : ($source->country ?: (isset(Countries::ALL[$r['country'] ?? '']) ? $r['country'] : (Countries::detect($r['country'] ?? '') ?? (($r['country'] ?? null) ? null : Countries::detect($title . ' ' . ($r['summary'] ?? ''))))));
+            $country = $source->country === Countries::REGION ? (Countries::detect($title) ?? Countries::REGION) : ($source->country ?: (isset(Countries::ALL[$r['country'] ?? '']) ? $r['country'] : (Countries::detect($r['country'] ?? '') ?? (($r['country'] ?? null) ? null : Countries::detect($title . ' ' . ($r['summary'] ?? '')) ?? Countries::detect(str_replace(['/', '-'], ' ', (string) parse_url($r['url'], PHP_URL_PATH)))))));
             if (!$country || !Config::follows($country)) {
                 continue;
             }

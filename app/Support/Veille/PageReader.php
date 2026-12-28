@@ -16,9 +16,9 @@ class PageReader
         'published' => '/publi|posted|mise en ligne|date d.?ajout|lancement/iu',
         'buyer' => '/autorit|ma[iî]tre|acheteur|entreprise|entit|organi[sz]|minist|structure|buyer|agency|client/iu',
         'country' => '/pays|country/iu',
-        'title' => '/objet|intitul|titre|title|d[eé]signation|description|libell/iu',
+        'title' => '/objet|subject|intitul|titre|title|d[eé]signation|description|libell/iu',
         'category' => '/type|cat[eé]gorie|nature|category/iu',
-        'reference' => '/num[eé]ro|n[°ºo]\b|r[eé]f/iu',
+        'reference' => '/num[eé]ro|number|n[°ºo]\b|r[eé]f/iu',
     ];
     private const NOISE = '/^(accueil|contact|lire (la suite|plus)|en savoir plus|voir (plus|tout|d[eé]tails?)|t[eé]l[eé]charger|consulter|suivant|pr[eé]c[eé]dent|read more|next|previous|home|imprimer|aper[cç]u)\b/iu';
     /** Mentions affichées à côté d'un avis auquel on ne peut plus, ou pas encore, répondre. */
@@ -53,7 +53,8 @@ class PageReader
         $best = [];
         foreach ([$me->tables(...), $me->labelled(...), $me->links(...), $me->cards(...)] as $method) {
             $items = $method();
-            if (count($items) > count($best)) {
+            $rank = fn ($list) => [$list && count(array_filter($list, fn ($i) => $i['deadline'])) * 2 >= count($list) ? 1 : 0, count($list)];
+            if ($rank($items) > $rank($best)) {                 // une liste avec des dates limites l'emporte sur de simples liens
                 $best = $items;
             }
             if (count($best) >= 3) {
@@ -113,8 +114,9 @@ class PageReader
                 if (mb_strlen($title) < 12) {
                     continue;
                 }
+                $limits = Dates::all((string) $get('deadline'));                 // « 2026-07-30 - 2026-08-13 » : ouverture, puis clôture
                 $out[] = ['title' => $title, 'reference' => $get('reference'), 'buyer' => $get('buyer'), 'category' => $get('category'), 'country' => $get('country'),
-                    'published' => Dates::parse($get('published')), 'deadline' => Dates::parse($get('deadline')), 'url' => $this->link($tr), 'summary' => null];
+                    'published' => Dates::parse($get('published')) ?? (count($limits) > 1 ? min($limits) : null), 'deadline' => $limits ? max($limits) : Dates::parse($get('deadline')), 'url' => $this->link($tr), 'summary' => null];
             }
         }
         return $out;
@@ -161,6 +163,17 @@ class PageReader
                 $title = $this->title($el);
                 $deadline = $this->dated(Dates::DEADLINE, $text, $title);
                 if ($title && ($deadline || $this->dated(Dates::PUBLISHED, $text, $title))) {
+                    // Lien placé juste à côté du bloc : l'inclure, sans englober l'avis suivant
+                    $n = preg_match_all('~\b' . Dates::DEADLINE . '~iu', $text);
+                    for ($up = $el->parentNode, $j = 0; $j < 3 && $this->link($el) === $this->url && $up instanceof \DOMElement && !in_array($up->nodeName, ['body', 'main', 'html'], true); $up = $up->parentNode, $j++) {
+                        if (preg_match_all('~\b' . Dates::DEADLINE . '~iu', $this->text($up)) > $n) {
+                            break;
+                        }
+                        if ($this->link($up) !== $this->url) {
+                            [$el, $text] = [$up, $this->text($up)];
+                            break;
+                        }
+                    }
                     if (!$seen->contains($el)) {
                         $seen->attach($el);
                         $out[$title . $deadline] ??= $this->item($el, $title, $text, $deadline) ?? false;
@@ -244,8 +257,10 @@ class PageReader
         if (mb_strlen($rest) < 200 && preg_match(self::OVER, $rest)) {
             return null;
         }
+        $guess = null;
         $published = $this->dated(Dates::PUBLISHED, $text, $title);
         if (!$deadline && !$published && ($dates = Dates::all($rest))) {        // « 21/12/2026 – 26/01/2027 », ou une date seule
+            $guess = count($dates) === 1 ? $dates[0] : null;
             [$published, $deadline] = count($dates) > 1 ? [min($dates), max($dates)] : ($dates[0] >= today()->toDateString() ? [null, $dates[0]] : [$dates[0], null]);
         }
         $country = preg_match('~\b(?:pays|country)\s*:?\s*(.{3,40})~iu', $text, $m) ? $m[1] : (mb_strlen($rest) < 160 && Countries::detect($rest) ? $rest : null);
@@ -264,7 +279,7 @@ class PageReader
             $title = $short;
         }
         return ['title' => $title, 'reference' => $reference ?? (preg_match('~^([A-Z]{2,}[\w/.-]*\d[\w/.-]*)\s+[–-]\s~u', $title, $m) ? $m[1] : null), 'buyer' => $buyer, 'category' => null, 'country' => $country,
-            'published' => $published, 'deadline' => $deadline, 'url' => $url ?? $this->link($el), 'summary' => mb_strlen($text) > mb_strlen($title) + 40 ? mb_substr($text, 0, 700) : null];
+            'guess' => $guess, 'published' => $published, 'deadline' => $deadline, 'url' => $url ?? $this->link($el), 'summary' => mb_strlen($text) > mb_strlen($title) + 40 ? mb_substr($text, 0, 700) : null];
     }
 
     /** Intitulé d'un bloc : titre, puis lien, puis première longue ligne. */

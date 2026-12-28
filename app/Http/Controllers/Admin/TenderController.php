@@ -74,9 +74,10 @@ class TenderController extends Controller
             'message' => "{$run->found} avis ouverts lus, {$run->created} nouveaux" . ($run->failed ? ", {$run->failed} source(s) en erreur" : '') . '.']);
     }
 
-    public function send()
+    /** Envoie les nouvelles offres ; avec « toutes », aussi celles déjà envoyées. */
+    public function send(Request $request)
     {
-        [$ok, $message] = Runner::mail();
+        [$ok, $message] = Runner::mail(all: $request->boolean('toutes'));
         return back()->with($ok ? 'status' : 'problem', $message);
     }
 

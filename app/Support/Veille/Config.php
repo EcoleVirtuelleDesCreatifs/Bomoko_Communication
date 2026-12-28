@@ -8,6 +8,9 @@ use App\Support\Presence;
 /** Réglages de la veille (Tableau de bord › Appels d'offres › Réglages) et valeurs de départ. */
 class Config
 {
+    /** Nom du système, affiché dans le tableau de bord et les e-mails. */
+    public const NAME = 'Radar BOMOKO';
+
     public const DAYS = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
 
     /** Rythme de la recherche automatique, en heures. L'e-mail reste hebdomadaire. */
@@ -80,6 +83,10 @@ TXT;
 
     /** Expressions trompeuses, ignorées avant la lecture. */
     public const IGNORED = <<<'TXT'
+ministère de la communication
+ministère de l'information et de la communication
+ministry of communication
+ministry of information and communication
 technologies de l'information et de la communication
 technologie de l'information et de la communication
 information and communication technology
@@ -122,11 +129,28 @@ TXT;
         ['name' => 'Bénin : gouvernement, marchés publics', 'type' => 'page', 'url' => 'https://www.gouv.bj/opportunites/marches-publics/', 'country' => 'BJ', 'link_pattern' => '/opportunite/'],
         ['name' => 'Cameroun : ARMP, journal des marchés', 'type' => 'page', 'url' => 'https://www.armp.cm/', 'country' => 'CM'],
         ['name' => 'BCEAO', 'type' => 'page', 'url' => 'https://www.bceao.int/fr/appels-offres/appels-offres-marches-publics-achats', 'country' => 'REG'],
-        ['name' => 'BOAD', 'type' => 'page', 'url' => 'https://www.boad.org/fr/opportunites-contact/appels-doffres/', 'country' => 'REG'],
+        ['name' => 'Guinée : DGCMP, marchés publics', 'type' => 'page', 'url' => 'https://dgcmp.gov.gn/appels-doffres/', 'country' => 'GN'],
+        ['name' => 'LuxDev (coopération luxembourgeoise)', 'type' => 'page', 'url' => 'https://luxdev.lu/fr/marches/avis-dappels-doffres'],
+        ['name' => 'COMESA (Afrique orientale et australe)', 'type' => 'page', 'url' => 'https://www.comesa.int/category/c14-tenders/open-tenders/', 'country' => 'REG'],
+        ['name' => 'UEMOA', 'type' => 'page', 'url' => 'https://www.uemoa.int/appel-d-offre', 'country' => 'REG'],
+        ['name' => 'CEDEAO', 'type' => 'page', 'url' => 'https://www.ecowas.int/procurement/', 'country' => 'REG', 'link_pattern' => '/nwp_events/'],
+        ['name' => 'Union africaine', 'type' => 'page', 'url' => 'https://au.int/en/bids', 'country' => 'REG'],
+        ['name' => 'SADC (Afrique australe)', 'type' => 'page', 'url' => 'https://www.sadc.int/procurement-opportunities', 'country' => 'REG', 'link_pattern' => '/procurement-opportunities/'],
+        ['name' => 'Délégations de l\'Union européenne', 'type' => 'page', 'url' => 'https://www.eeas.europa.eu/eeas/appel-d%E2%80%99offres_fr', 'link_pattern' => '/delegations/'],
+        ['name' => 'Francophonie (OIF)', 'type' => 'page', 'url' => 'https://www.francophonie.org/marches-publics', 'country' => 'REG'],
         ['name' => 'Enabel (coopération belge)', 'type' => 'page', 'url' => 'https://www.enabel.be/fr/liste-marches-publics/'],
         ['name' => 'Banque islamique de développement', 'type' => 'page', 'url' => 'https://www.isdb.org/project-procurement/fr/appels-doffres', 'link_pattern' => '/tenders/|/appels-doffres/20'],
         ['name' => 'Afrique du Sud : eTenders', 'type' => 'ocds', 'url' => 'https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=1&PageSize=100&dateFrom={from}&dateTo={to}', 'country' => 'ZA'],
         ['name' => 'Banque africaine de développement', 'type' => 'manual', 'url' => 'https://www.afdb.org/fr/documents/project-related-procurement/procurement-notices/invitation-for-bids', 'note' => 'Le site bloque les programmes automatiques. Inscrivez-vous à leurs alertes ou consultez la page.'],
+        ['name' => 'Nations unies : portail commun (UNGM)', 'type' => 'manual', 'url' => 'https://www.ungm.org/Public/Notice', 'note' => 'UNICEF, UNESCO, UNFPA, OMS… Le site ne fournit pas de liste lisible par un programme. Cherchez « communication » et filtrez par pays.'],
+        ['name' => 'BOAD', 'type' => 'manual', 'url' => 'https://www.boad.org/fr/opportunites-contact/appels-doffres/', 'country' => 'REG', 'note' => 'La liste ne s\'affiche que dans un navigateur : le programme ne la voit pas.'],
+        ['name' => 'OOAS (santé, CEDEAO)', 'type' => 'manual', 'url' => 'https://tenders.wahooas.org/', 'country' => 'REG', 'note' => 'La liste ne s\'affiche que dans un navigateur : le programme ne la voit pas.'],
+        ['name' => 'Communauté d\'Afrique de l\'Est (EAC)', 'type' => 'manual', 'url' => 'https://www.eac.int/opportunities/procurement-procedures', 'country' => 'REG', 'note' => 'Liste non lisible par un programme.'],
+        ['name' => 'GIZ (coopération allemande)', 'type' => 'manual', 'url' => 'https://www.giz.de/en/partner/contractor', 'note' => 'Une page par pays, sans date limite affichée.'],
+        ['name' => 'Sierra Leone : NPPA', 'type' => 'manual', 'url' => 'https://nppa.gov.sl/bid/', 'country' => 'SL', 'note' => 'Le site bloque les programmes automatiques.'],
+        ['name' => 'Ouganda : portail e-GP', 'type' => 'manual', 'url' => 'https://egpuganda.go.ug/bid-notices', 'country' => 'UG', 'note' => 'La liste ne s\'affiche que dans un navigateur : le programme ne la voit pas.'],
+        ['name' => 'Kenya : PPIP', 'type' => 'manual', 'url' => 'https://tenders.go.ke/tenders', 'country' => 'KE', 'note' => 'Le site limite les programmes automatiques.'],
+        ['name' => 'Ghana : PPA', 'type' => 'manual', 'url' => 'https://tenders.ppa.gov.gh/tenders', 'country' => 'GH', 'note' => 'Portail injoignable lors de la vérification.'],
         ['name' => 'Congo : ARMP', 'type' => 'manual', 'url' => 'https://armp.cg/services-portal.php?lang=fr', 'country' => 'CG', 'note' => 'Le site bloque les programmes automatiques.'],
         ['name' => 'Sénégal : portail des marchés publics', 'type' => 'manual', 'url' => 'http://www.marchespublics.sn/', 'country' => 'SN', 'note' => 'Portail injoignable lors de la vérification. S\'il répond, choisissez la lecture « Page web », puis Essayer.'],
         ['name' => 'Madagascar : ARMP', 'type' => 'manual', 'url' => 'https://www.armp.mg/', 'country' => 'MG', 'note' => 'Portail injoignable lors de la vérification. S\'il répond, choisissez la lecture « Page web », puis Essayer.'],

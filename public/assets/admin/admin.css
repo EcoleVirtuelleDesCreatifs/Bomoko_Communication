@@ -111,3 +111,4 @@ tr.dragging{opacity:.4}
 @keyframes blink{0%,55%{opacity:1}75%{opacity:.15}100%{opacity:1}}.blink{animation:blink 1.4s ease-in-out infinite}.blink:hover,.tender:hover .blink{animation-play-state:paused;opacity:1}
 @media(prefers-reduced-motion:reduce){.blink{animation:none}}
 .tender-pub{font-size:.9rem;font-weight:600;color:var(--brun);margin-top:.2rem}.tender-pub.unknown{font-weight:400;font-size:.85rem;color:#6b5a4c}
+@media(max-width:991px){.adm-actions{flex-wrap:wrap;overflow:visible}}

@@ -73,6 +73,13 @@ class Fetcher
         }
     }
 
+    /** Secondes à attendre entre deux pages, si le site le demande ; 10 au maximum. */
+    public static function delay(string $url): int
+    {
+        $p = parse_url($url);
+        return (int) Cache::get('veille.delay.' . sha1(($p['scheme'] ?? 'https') . '://' . ($p['host'] ?? '')), 0);
+    }
+
     /** Règles robots.txt destinées à tous les programmes. */
     private static function allowed(string $url): void
     {
@@ -81,7 +88,11 @@ class Fetcher
         $rules = Cache::remember('veille.robots.' . sha1($root), now()->addDays(6), function () use ($root) {
             try {
                 $r = self::send($root . '/robots.txt', fn ($http) => $http->timeout(10)->get($root . '/robots.txt'));
-                return $r->successful() && !str_contains(strtolower(substr($r->body(), 0, 300)), '<html') ? self::rules($r->body()) : [];
+                if (!$r->successful() || str_contains(strtolower(substr($r->body(), 0, 300)), '<html')) {
+                    return [];
+                }
+                Cache::put('veille.delay.' . sha1($root), self::pause($r->body()), now()->addDays(7));
+                return self::rules($r->body());
             } catch (\Throwable) {
                 return [];
             }
@@ -97,6 +108,11 @@ class Fetcher
         if (!$best[1]) {
             throw new SourceException('Le site demande de ne pas lire cette page automatiquement (robots.txt) : à consulter à la main.');
         }
+    }
+
+    private static function pause(string $txt): int
+    {
+        return preg_match('/^\s*user-agent\s*:\s*\*\s*$(?:(?!^\s*user-agent\s*:).)*?^\s*crawl-delay\s*:\s*(\d+)/imsu', substr($txt, 0, 100000), $m) ? min(10, (int) $m[1]) : 0;
     }
 
     /** @return array<int, array{0: bool, 1: string}> */

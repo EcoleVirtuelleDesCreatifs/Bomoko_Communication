@@ -1,7 +1,11 @@
 @extends('admin.layout')
-@section('title', "Appels d'offres")
+@section('title', "Radar BOMOKO : appels d'offres")
 @section('actions')<a href="{{ route('admin.veille.export', request()->query()) }}" class="btn btn-sm btn-light"><i class="bi bi-download me-1"></i>Exporter (CSV)</a>
-@if(auth()->user()->isAdmin())<button type="button" class="btn btn-sm btn-brun" id="veilleRun" data-url="{{ route('admin.veille.step') }}"><i class="bi bi-arrow-repeat me-1"></i>Chercher maintenant</button>@endif
+@if(auth()->user()->isAdmin())
+@php $n = $kpis['fresh'] ?: $counts['pertinentes']; $to = implode(', ', \App\Support\Veille\Config::emails()); @endphp
+<form method="post" action="{{ route('admin.veille.send') }}" class="d-inline" data-confirm="{{ $kpis['fresh'] ? "Envoyer {$n} nouvelle(s) offre(s) à {$to} ?" : "Ces offres ont déjà été envoyées. Renvoyer les {$n} offre(s) pertinente(s) à {$to} ?" }}">@csrf @if(!$kpis['fresh'])<input type="hidden" name="toutes" value="1">@endif
+<button class="btn btn-sm btn-or" @disabled(!$n)><i class="bi bi-send me-1"></i>Envoyer les offres{{ $n ? " ({$n})" : '' }}</button></form>
+<button type="button" class="btn btn-sm btn-brun" id="veilleRun" data-url="{{ route('admin.veille.step') }}"><i class="bi bi-arrow-repeat me-1"></i>Chercher maintenant</button>@endif
 @endsection
 @section('content')
 @php use App\Support\Veille\{Config, Runner, Countries}; $isAdmin = auth()->user()->isAdmin(); @endphp
@@ -9,7 +13,7 @@
 @php $blink = Config::get('blink') === '1' ? ' blink' : ''; $every = (int) Config::get('every'); @endphp
 <div class="veille-live mb-3{{ $running ? ' busy' : '' }}{{ Config::enabled() ? '' : ' off' }}" id="veilleLive"@if($isAdmin && Config::enabled()) data-auto="{{ route('admin.veille.step') }}"@endif>
   <span class="dot{{ $blink }}" aria-hidden="true"></span>
-  <span id="veilleState">{{ !Config::enabled() ? 'Veille automatique en pause' : ($running ? 'Recherche en cours…' : 'Veille automatique active') }}</span>
+  <span id="veilleState">{{ !Config::enabled() ? 'Radar en pause' : ($running ? 'Recherche en cours…' : 'Radar actif') }}</span>
   <span class="small text-muted" id="veilleLast">@if($last)Dernière recherche {{ $last->finished_at->locale('fr')->diffForHumans() }}@endif @if(Config::enabled()) · {{ mb_strtolower(Config::EVERY[$every] ?? Config::EVERY[24]) }}@endif</span>
   <a href="{{ route('admin.veille.index', ['tri' => 'recent']) }}" class="btn btn-sm btn-or ms-auto d-none{{ $blink }}" id="veilleNew"></a>
 </div>
@@ -23,11 +27,11 @@
   <div class="col-6 col-xl-3"><div class="kpi"><div class="n">{{ $kpis['soon'] }}</div><div class="l">à rendre d'ici 7 jours</div></div></div>
   <div class="col-6 col-xl-3"><div class="kpi"><div class="n" style="font-size:1.1rem;line-height:1.6">{{ Config::enabled() ? Runner::next()->locale('fr')->isoFormat('ddd D MMM, H [h]') : 'En pause' }}</div><div class="l">prochain envoi par e-mail @if($isAdmin) · <a href="{{ route('admin.veille.settings') }}">régler</a>@endif</div></div></div>
 </div>
-@if($kpis['fresh'] && $isAdmin)
-<form method="post" action="{{ route('admin.veille.send') }}" class="card-a mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 py-3" data-confirm="Envoyer {{ $kpis['fresh'] }} offre(s) à {{ implode(', ', Config::emails()) }} ?">@csrf
-  <span><strong>{{ $kpis['fresh'] }} offre(s) pas encore envoyée(s)</strong> à {{ implode(', ', Config::emails()) }}. <a href="{{ route('admin.veille.settings') }}#f-emails" class="small">Modifier les adresses</a></span>
-  <button class="btn btn-sm btn-light"><i class="bi bi-send me-1"></i>Envoyer maintenant</button>
-</form>
+@if($isAdmin)
+<div class="card-a mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+  <span><strong>{{ $kpis['fresh'] ? $kpis['fresh'] . ' offre(s) pas encore envoyée(s)' : ($counts['pertinentes'] ? 'Toutes les offres ont été envoyées' : 'Aucune offre à envoyer') }}</strong>. Destinataires : {{ implode(', ', Config::emails()) }}. <a href="{{ route('admin.veille.settings') }}#f-emails" class="small">Modifier les adresses</a></span>
+  @if($kpis['fresh'] && $counts['pertinentes'] > $kpis['fresh'])<form method="post" action="{{ route('admin.veille.send') }}" data-confirm="Envoyer les {{ $counts['pertinentes'] }} offres pertinentes, déjà envoyées comprises, à {{ implode(', ', Config::emails()) }} ?">@csrf<input type="hidden" name="toutes" value="1"><button class="btn btn-sm btn-light"><i class="bi bi-send me-1"></i>Tout renvoyer ({{ $counts['pertinentes'] }})</button></form>@endif
+</div>
 @endif
 <div class="d-flex flex-wrap gap-2 mb-3">
   @foreach(\App\Http\Controllers\Admin\TenderController::VIEWS as $k => $l)<a href="{{ route('admin.veille.index', ['vue' => $k]) }}" class="btn btn-sm {{ $view === $k ? 'btn-brun' : 'btn-light' }}"@if($view === $k) aria-current="true"@endif>{{ $l }} <span class="opacity-75">{{ $counts[$k] }}</span></a>@endforeach

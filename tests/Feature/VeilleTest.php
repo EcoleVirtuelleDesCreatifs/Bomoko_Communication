@@ -62,7 +62,7 @@ class VeilleTest extends TestCase
                 . '<div class="card" onclick="window.location=\'https://www.enabel.be/fr/marche/gin23008/\'"><p><span>GIN23008-10369 – Appui à la communication du Guinea Development Board pour sa participation au Africa CEO Forum 2027</span></p><p><strong>Pays :</strong> Guinée</p><p><strong>Date de clôture :</strong> 18 January 2027 12:00</p></div>'
                 . '<div class="card"><p><span>2108BDI-10634 – Accord-cadre de services traiteur pour les réunions et ateliers à Bujumbura</span></p><p><strong>Pays :</strong> Burundi</p><p><strong>Date de clôture :</strong> 15 January 2027 10:00</p></div>'
                 . '<div class="card"><p><span>BXL-15886 – Public supply contract for Off-the-shelf Digital learning content</span></p><p><strong>Pays :</strong> Belgique</p><p><strong>Date de clôture :</strong> 25 January 2027 14:00</p></div></div>'),
-            'www.armp.cm*' => Http::response(''), 'www.bceao.int/*' => Http::response(''), 'www.boad.org/*' => Http::response(''),
+            'www.armp.cm*' => Http::response(''), 'www.bceao.int/*' => Http::response(''), 'dgcmp.gov.gn/*' => Http::response(''), 'luxdev.lu/*' => Http::response(''), 'www.comesa.int/*' => Http::response(''), 'www.uemoa.int/*' => Http::response(''), 'www.ecowas.int/*' => Http::response(''), 'au.int/*' => Http::response(''), 'www.sadc.int/*' => Http::response(''), 'www.eeas.europa.eu/*' => Http::response(''), 'www.francophonie.org/*' => Http::response('<p>Il n\'y a actuellement pas de marchés en cours</p>'),
             'www.isdb.org/*' => Http::response('<p>Entretien</p>', 503),
             'ocds-api.etenders.gov.za/*' => Http::response(['releases' => [['ocid' => 'ocds-1', 'date' => '2026-12-24T00:00:00Z', 'buyer' => ['name' => 'Western Cape'], 'tender' => ['title' => 'WC/03', 'description' => 'Appointment of a communications agency for a media campaign', 'documents' => [['url' => 'https://www.etenders.gov.za/home/Download?blobName=a.pdf']], 'tenderPeriod' => ['endDate' => '2027-01-29T16:30:00Z']]]], 'links' => []]),
         ]);
@@ -86,6 +86,7 @@ class VeilleTest extends TestCase
         $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate('Élaboration de stratégies de communication')['score']);
         $this->assertSame(0, $s->rate('Politique des Nouvelles Technologies de l’Information et de la Communication')['score']);
         $this->assertSame(0, $s->rate('Réseau de télécommunications rural')['score']);
+        $this->assertSame(0, $s->rate('Études du service postal au compte du Ministère de la Communication', null, 'GN')['score']);
         $this->assertLessThan(Config::minScore(), $s->rate('Travaux de construction d’un centre de communication')['score']);
         $this->assertSame(0, $s->rate('Sécurité privée du siège', null, 'CI')['score']);        // le pays seul ne suffit pas
     }
@@ -188,7 +189,7 @@ class VeilleTest extends TestCase
         $this->actingAs($admin = User::where('role', 'admin')->first());
         $step = fn () => $this->postJson('/admin/appels-d-offres/etape', ['auto' => 1])->assertOk()->json();
         $this->assertTrue(Runner::searchDue());                     // jamais lancée : la première recherche part seule
-        for ($i = 0; $i < 20 && !($j = $step())['finished']; $i++);
+        for ($i = 0; $i < 30 && !($j = $step())['finished']; $i++);
         $this->assertSame(['search', 6], [TenderRun::first()->trigger, $j['fresh']]);
         Mail::assertNothingSent();                                  // l'e-mail reste hebdomadaire
         $this->assertTrue($step()['idle']);
@@ -196,7 +197,7 @@ class VeilleTest extends TestCase
 
         // Mention « Nouveau » et pastille du menu, jusqu'à la visite suivante
         $this->get('/admin')->assertSee('badge-n blink', false);
-        $this->get('/admin/appels-d-offres')->assertSee('new-tag blink', false)->assertSee('Veille automatique active')->assertSee('Publiée le 16 décembre 2026');
+        $this->get('/admin/appels-d-offres')->assertSee('new-tag blink', false)->assertSee('Radar actif')->assertSee('Publiée le 16 décembre 2026');
         $this->get('/admin/appels-d-offres?tri=publication')->assertOk()->assertSeeInOrder(['Publiée le 24 décembre 2026', 'Publiée le 20 décembre 2026', 'repérée le']);
         $this->get('/admin/appels-d-offres?tri=recent')->assertSee('new-tag', false);
         $this->get('/admin')->assertDontSee('badge-n blink', false);
@@ -247,6 +248,7 @@ class VeilleTest extends TestCase
         $this->assertSame('2027-01-20', $cm[2][3]);                 // deuxième page
         $is = $read('Banque islamique');
         $this->assertSame([['CI', '2027-01-05'], ['TG', '2027-02-05']], array_map(fn ($i) => [$i[1], $i[3]], $is));
+        TenderSource::where('name', 'BOAD')->update(['type' => 'page']);         // même présentation en cartes sur d'autres sites
         $bo = $read('BOAD');
         $this->assertSame([['REG', '2026-12-21', '2027-01-26'], ['NE', '2026-12-11', '2026-12-29']], array_map(fn ($i) => [$i[1], $i[2], $i[3]], $bo));
         $this->assertSame('https://www.boad.org/fr/opportunites-contact/appels-doffres/bor/', $bo[0][6]);
@@ -255,13 +257,47 @@ class VeilleTest extends TestCase
         $this->assertSame(["Sélection d'un prestataire pour la migration de la solution d'impression", 'REG', '2026-12-15', '2027-01-20', 'AO/Z00/DBA/0163/2026', null, 'https://www.bceao.int/fr/appels-offres/hpac'], $bc[1]);
     }
 
+    /** UEMOA, CEDEAO, SADC, Union africaine et délégations de l'UE : présentations relevées le 28 décembre 2026. */
+    public function test_organisations_regionales(): void
+    {
+        $ue = fn ($t, $end, $pdf) => "<div class=\"row\"><div><p>{$t}</p><div>Date limite de dépôt : <time>{$end} - 10:00</time></div></div><div>Télécharger les termes de reférences <a href=\"/sites/default/files/{$pdf}.pdf\"><i></i></a></div></div>";
+        $eu = fn ($pays, $slug, $t, $date) => "<div><div><div>Services</div><h3><a href=\"/delegations/{$pays}/{$slug}_fr\">{$t}</a></h3></div><div><div>€ 60.000 - € 143.000</div>" . ($date ? "<div><time>{$date}</time></div>" : '') . '</div></div>';
+        $this->pages([
+            'www.uemoa.int/robots.txt' => Http::response("User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nCrawl-delay: 10\nDisallow: /admin/\n"),
+            'www.uemoa.int/*' => Http::response('<div>' . $ue('Avis d\'Appel d\'Offres N° 001/2027 relatif à la sélection d\'une agence de voyage', '05/01/2027', 'voyage') . $ue('Avis DAOI N° 033 relatif à l’équipement du data center', '17/12/2026', 'clos')
+                . $ue('Appel d’Offres pour l\'acquisition de 5000 kits à Lokossa en République du Bénin', '02/02/2027', 'kits') . '</div>'),
+            'dgcmp.gov.gn/*' => Http::response('<main>' . collect([['ami-ucep', 'Avis à Manifestation d’Intérêt relatif au recrutement d’un Consultant firme au compte de l’UCEP', '14 décembre 2026'], ['pv', 'Procès verbal d’ouverture des plis relatifs aux travaux de 65 Agences', '12 décembre 2026'], ['ppm', 'Avis de Plan de passation des marchés publics (PPM) de l’AGRASC', '10 décembre 2026'], ['agpm', 'Avis Générale de Passation des Marchés du Ministère de la Communication', '9 décembre 2026'], ['vieux', 'Avis d’Appel d’Offres Ouvert relatif aux travaux du réseau postal', '24 août 2026']])
+                ->map(fn ($a) => "<article><a href=\"https://dgcmp.gov.gn/{$a[0]}/\"><img></a><div><h3><a href=\"https://dgcmp.gov.gn/{$a[0]}/\">{$a[1]}</a></h3><div><time>{$a[2]}</time></div><p>À TÉLÉCHARGER EN PDF</p><a href=\"https://dgcmp.gov.gn/{$a[0]}/\">Lire la suite »</a></div></article>")->implode('') . '</main>'),
+            'luxdev.lu/*' => Http::response('<main><ul>' . collect([['/fr/node/8388', 'Malawi', 'Formulation of the project Support to secondary education', 'A-MWI001-2026-0001', '08.01.2027'], ['/fr/marches/avis-dappels-doffres/etude', 'Togo', 'Étude diagnostic des besoins en compétences du secteur privé', 'TGO003-2026-0061', '04.01.2027'], ['/fr/node/8295', 'Costa Rica', 'Framework contract for communication services', 'A-OPESJO-2026-8261', '06.01.2027'], ['/fr/node/8313', 'Rwanda', 'Construction and commissioning of 40 fishponds', 'A-RWA030', '05.11.2026']])
+                ->map(fn ($a) => "<li><a href=\"{$a[0]}\"><div><div><span>Ouvert</span><span>{$a[1]}</span></div><h3>{$a[2]}</h3><div><div>{$a[3]}</div><div>Services</div><div>Date limite : {$a[4]}</div></div></div></a></li>")->implode('') . '</ul></main>'),
+            'www.comesa.int/*' => Http::response('<div><div><a href="https://www.comesa.int/framework/"><img></a></div><div><h3><a href="https://www.comesa.int/framework/">Framework Agreement for Policy and Regulatory Advisory Services</a></h3><div>16/12/2026</div><div><p>The services to be provided under the Framework Agreement. <a href="https://www.comesa.int/framework/">Read more</a></p></div></div></div><div><h5>Recent Posts and other news items</h5><ul><li><a href="https://www.comesa.int/uganda/">Uganda and COMESA Call for Innovative Financing</a></li></ul></div>'),
+            'www.ecowas.int/*' => Http::response('<ul><li><a href="https://www.ecowas.int/nwp_events/supply/"><span>Closing date: 06 Jan, 2027</span><h6>SUPPLY AND INSTALLATION OF FURNITURE FOR THE TRAINING CENTRE, LUNGI, SIERRA LEONE</h6></a></li></ul><ul>'
+                . collect(['General Procurement Notice', 'Publications of Contact Award', 'Resources & Offical Documents', 'Annual Procurement Plan 2027'])->map(fn ($t, $i) => "<li><a href=\"https://www.ecowas.int/nwp_events/p{$i}/\"><h6>{$t}</h6></a><span><a href=\"https://www.ecowas.int/nwp_events/p{$i}/\">→</a></span></li>")->implode('') . '</ul>'),
+            'www.sadc.int/*' => Http::response('<div><div><div>Closing Date</div><div>31</div><div>Dec 2026</div><div><a href="/procurement-opportunities/gpn">GENERAL PROCUREMENT NOTICE</a></div><a href="/procurement-opportunities/gpn">view</a></div><div><div>Closing Date</div><div>20</div><div>Jan 2027</div><div><a href="/procurement-opportunities/security">TENDER FOR THE PROVISION OF SECURITY SERVICES AT SPGRC</a></div><a href="/procurement-opportunities/security">view</a></div></div>'),
+            'au.int/*' => Http::response('<table><thead><tr><th>Deadline</th><th>Bid Title</th><th>Bid Type</th><th>Bid Number</th></tr></thead><tbody><tr><td>2026-12-20 - 2027-01-15</td><td><a href="/en/bids/20261220/study">Consulting Services to Conduct a Continental Study in Africa</a></td><td>Consultancy</td><td>ET-AUC-555560-CS-QCBS</td></tr></tbody></table>'),
+            'www.eeas.europa.eu/*' => Http::response('<main>' . $eu('algeria', 'pub', 'Publicité ex-ante en vue du lancement d\'une procédure', '06.01.2027') . $eu('tchad', 'ami', 'Publication AMI pour les Appels d\'offres 2027 de la Délégation', '30.06.2027') . $eu('senegal', 'veh', 'Appel à Manifestation d’Intérêt – Acquisition de véhicules', '16.12.2026')
+                . $eu('dr-congo-kinshasa', 'visib', 'Appel d\'offres : campagne de communication et de visibilité', '20.01.2027') . '</main>'),
+        ]);
+        $read = fn ($name) => collect(Collector::collect(TenderSource::where('name', 'like', $name . '%')->firstOrFail()))->values()->map(fn ($i) => [$i['country'], $i['published_at'], $i['deadline_at'], $i['url'], $i['reference']])->all();
+        $this->assertSame([['REG', null, '2027-01-05', 'https://www.uemoa.int/sites/default/files/voyage.pdf', null], ['BJ', null, '2027-02-02', 'https://www.uemoa.int/sites/default/files/kits.pdf', null]], $read('UEMOA'));
+        $this->assertSame(10, Fetcher::delay('https://www.uemoa.int/appel-d-offre'));
+        $this->assertSame([['SL', null, '2027-01-06', 'https://www.ecowas.int/nwp_events/supply/', null]], $read('CEDEAO'));
+        $this->assertSame([['REG', null, '2027-01-20', 'https://www.sadc.int/procurement-opportunities/security', null]], $read('SADC'));
+        $this->assertSame([['REG', '2026-12-20', '2027-01-15', 'https://au.int/en/bids/20261220/study', 'ET-AUC-555560-CS-QCBS']], $read('Union africaine'));
+        $this->assertSame([['TD', '2027-06-30'], ['CD', '2027-01-20']], array_map(fn ($i) => [$i[0], $i[2]], $read('Délégations')));
+        $this->assertSame([], $read('Francophonie'));
+        $this->assertSame([['GN', '2026-12-14', null, 'https://dgcmp.gov.gn/ami-ucep/', null]], $read('Guinée'));
+        $this->assertSame([['MW', null, '2027-01-08', 'https://luxdev.lu/fr/node/8388', null], ['TG', null, '2027-01-04', 'https://luxdev.lu/fr/marches/avis-dappels-doffres/etude', null]], $read('LuxDev'));
+        $this->assertSame([['REG', '2026-12-16', null, 'https://www.comesa.int/framework/', null]], $read('COMESA'));
+    }
+
     public function test_ecrans_et_droits(): void
     {
         $this->pages();
         $admin = User::where('role', 'admin')->first();
         $this->actingAs($admin);
         $this->get('/admin/appels-d-offres')->assertOk()->assertSee('pas encore été lancée')->assertSee('Banque africaine de développement');
-        for ($i = 0; $i < 15; $i++) {
+        for ($i = 0; $i < 30; $i++) {
             $j = $this->postJson('/admin/appels-d-offres/etape')->assertOk()->json();
             if ($j['finished']) {
                 break;
@@ -278,6 +314,13 @@ class VeilleTest extends TestCase
         Mail::fake();
         $this->post('/admin/appels-d-offres/envoyer')->assertSessionHas('status');
         Mail::assertSent(TenderDigestMail::class, 2);
+
+        // Le bouton reste après l'envoi : il renvoie alors toute la liste
+        $this->get('/admin/appels-d-offres')->assertSee('Envoyer les offres (5)')->assertSee('Toutes les offres ont été envoyées')->assertSee('name="toutes"', false);
+        $this->post('/admin/appels-d-offres/envoyer')->assertSessionHas('status', 'Aucune nouvelle offre à envoyer.');
+        $this->post('/admin/appels-d-offres/envoyer', ['toutes' => 1])->assertSessionHas('status');
+        Mail::assertSent(TenderDigestMail::class, 4);
+        Mail::assertSent(TenderDigestMail::class, fn ($m) => $m->heading === "5 appels d'offres ouverts");
 
         // Réglages
         $ok = ['emails' => "a@example.ci, b@example.ci", 'day' => 3, 'hour' => 8, 'every' => 12, 'min_score' => 40, 'countries' => ['CI', 'SN'], 'keywords' => "traiteur = 80", 'enabled' => 1, 'empty_mail' => 0];

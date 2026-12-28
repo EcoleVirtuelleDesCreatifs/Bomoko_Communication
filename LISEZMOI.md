@@ -106,9 +106,9 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 - En production, `.env` doit contenir `MAIL_MAILER=smtp`, les accès de la boîte et `MAIL_FROM_ADDRESS` = cette même boîte, puis `php artisan config:cache`.
 - Vérification : `php artisan bomoko:test-mail` envoie un e-mail d'essai à cette adresse et affiche l'erreur en cas d'échec. Les échecs d'envoi sont notés dans `storage/logs/laravel.log`.
 
-## 4 quater. Veille des appels d'offres
+## 4 quater. Radar BOMOKO (veille des appels d'offres)
 
-Tableau de bord › Appels d'offres. Le site cherche tout seul sur les sources officielles (chaque jour par défaut) et note chaque avis selon les mots-clés de l'agence. Les nouveautés clignotent dans le tableau de bord. Une fois par semaine (lundi 7 h par défaut), les nouvelles offres pertinentes partent par e-mail.
+Tableau de bord › Radar BOMOKO. Le site cherche tout seul sur les sources officielles (chaque jour par défaut) et note chaque avis selon les mots-clés de l'agence. Les nouveautés clignotent dans le tableau de bord. Une fois par semaine (lundi 7 h par défaut), les nouvelles offres pertinentes partent par e-mail.
 
 - **Offres** : liste triée par pertinence, filtres, retenir ou écarter, export CSV, lancement et envoi à la main.
 - **Sources** : ajouter un portail en collant l'adresse de sa liste d'avis, puis « Essayer ». Une source en erreur est signalée ici et dans l'e-mail.
