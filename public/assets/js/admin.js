@@ -2167,10 +2167,14 @@
   }
   function readImage(file, maxW, done) {
     if (!file || !/^image\//.test(file.type)) { toast('Choisissez un fichier image (JPG, PNG, WebP ou GIF)', 'error'); return; }
+    var gif = file.type === 'image/gif';
+    if (gif && file.size > 5 * 1024 * 1024) { toast('Ce GIF dépasse 5 Mo : allégez-le avant de l’importer', 'error'); return; }
     var r = new FileReader();
     r.onload = function () {
       var img = new Image();
       img.onload = function () {
+        // un canvas ne garde que la première image : le GIF est transmis tel quel pour rester animé
+        if (gif) { done({ data: r.result, w: img.width, h: img.height, name: file.name }); return; }
         var k = Math.min(1, maxW / img.width), c = document.createElement('canvas');
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
@@ -2204,7 +2208,7 @@
         function prev() {
           var s = slotById($('#pbS', b).value);
           $('#pbPrev', b).innerHTML = adVisual(a, s);
-          $('#pbHint', b).textContent = 'Format attendu : ' + s.format + ' px. JPG, PNG ou GIF.' + (a.vw ? ' Fichier importé : ' + a.vw + ' × ' + a.vh + ' px.' : '');
+          $('#pbHint', b).textContent = 'Format attendu : ' + s.format + ' px. JPG, PNG ou GIF animé (5 Mo maximum).' + (a.vw ? ' Fichier importé : ' + a.vw + ' × ' + a.vh + ' px.' : '');
           $('#pbFx', b).hidden = !a.visual;
           var lab = $('label[for="pbF"]', b); lab.lastChild.textContent = a.visual ? 'Remplacer le visuel' : 'Importer le visuel';
         }

@@ -786,3 +786,20 @@ test('an expired session returns to the login page only when nothing would be lo
   }
   for (const status of [200, 403, 500]) assert.deepEqual(check(status), { href: 'ici', message: '' });
 });
+
+test('ad import keeps animated GIF bytes, still converts other images, and rejects heavy GIFs', () => {
+  const toasts = [], drawn = [];
+  const ctx = vm.createContext({
+    toast: message => toasts.push(message),
+    FileReader: class { readAsDataURL(f) { this.result = f.url; this.onload(); } },
+    Image: class { set src(v) { this.width = 300; this.height = 250; this.onload(); } },
+    document: { createElement: () => ({ getContext: () => ({ fillRect() {}, drawImage() { drawn.push(1); } }), toDataURL: () => 'data:image/jpeg;base64,FLAT' }) },
+  });
+  vm.runInContext(source.slice(source.indexOf('  function readImage('), source.indexOf('  function adVisual(')), ctx);
+  const read = file => { let out = null; ctx.readImage(file, 1600, r => { out = r; }); return out; };
+  assert.equal(read({ type: 'image/gif', size: 1000, name: 'a.gif', url: 'data:image/gif;base64,ANIM' }).data, 'data:image/gif;base64,ANIM');
+  assert.equal(drawn.length, 0);
+  assert.equal(read({ type: 'image/png', size: 1000, name: 'a.png', url: 'data:image/png;base64,X' }).data, 'data:image/jpeg;base64,FLAT');
+  assert.equal(read({ type: 'image/gif', size: 6 * 1024 * 1024, name: 'b.gif', url: 'x' }), null);
+  assert.match(toasts[0], /5 Mo/);
+});
