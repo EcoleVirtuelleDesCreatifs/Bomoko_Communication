@@ -1,5 +1,5 @@
 <x-email.layout :title="$heading" :preheader="collect($groups)->flatten()->take(2)->map(fn ($t) => $t->title)->implode(' · ')" footer="Vous recevez cette liste parce que votre adresse figure dans les réglages du Radar BOMOKO.">
-      <p style="margin:6px 0 0;font-size:14px;color:#6B5E55">Afrique subsaharienne, Radar BOMOKO, semaine du {{ now()->locale('fr')->isoFormat('D MMMM YYYY') }}</p>
+      <p style="margin:6px 0 0;font-size:14px;color:#6B5E55">Afrique subsaharienne, Radar BOMOKO, {{ $alert ? 'alerte du ' . now()->locale('fr')->isoFormat('D MMMM YYYY [à] HH[h]mm') : 'semaine du ' . now()->locale('fr')->isoFormat('D MMMM YYYY') }}</p>
       @if(!$total)<p style="margin:20px 0 0">Le Radar BOMOKO a bien fonctionné, mais aucun nouvel avis ne correspond à vos mots-clés cette semaine.</p>@endif
       @foreach($groups as $name => $tenders)
       <h2 style="margin:32px 0 4px;font-family:Montserrat,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;font-weight:bold;color:#3A2218">{{ $name }} ({{ $tenders->count() }})</h2>
@@ -17,5 +17,5 @@
       @endforeach
       @if($more)<p style="margin:20px 0 0">Et {{ $more }} autre(s) offre(s) dans le tableau de bord.</p>@endif
       <x-email.buttons :items="[['Ouvrir le Radar BOMOKO', route('admin.veille.index')]]" />
-      <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6B5E55">Vérifiez toujours les dates et les conditions sur le site officiel avant de répondre.@if($broken) Sources non lues cette semaine : {{ implode(', ', $broken) }}.@endif</p>
+      <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6B5E55">Vérifiez toujours les dates et les conditions sur le site officiel avant de répondre.@if($broken) Sources non lues cette semaine : {{ implode(', ', array_slice($broken, 0, 8)) }}{{ count($broken) > 8 ? ' et ' . (count($broken) - 8) . ' autres' : '' }}.@endif</p>
 </x-email.layout>

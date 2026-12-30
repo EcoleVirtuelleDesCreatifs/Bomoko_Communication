@@ -82,7 +82,7 @@
       if (!r.ok) throw 0;
       const j = await r.json();
       f.innerHTML = `<span class="st st-${j.status === 'kept' ? 'done' : 'draft'}" role="status">${j.label}</span>`;
-      if (j.status === 'dismissed' && f.dataset.tender !== 'toutes') setTimeout(() => card.remove(), 700);
+      if (j.status === 'dismissed') setTimeout(() => card.remove(), 700);
       card.classList.toggle('opacity-50', j.status === 'dismissed');
     } catch { alert('Le changement n\'a pas été enregistré. Rechargez la page et réessayez.'); }
   }));

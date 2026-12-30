@@ -8,12 +8,12 @@ use Illuminate\Support\Str;
 class Dates
 {
     private const MONTHS = ['jan' => 1, 'fev' => 2, 'feb' => 2, 'mar' => 3, 'avr' => 4, 'apr' => 4, 'mai' => 5, 'may' => 5, 'juin' => 6, 'jun' => 6, 'juil' => 7, 'jul' => 7,
-        'aou' => 8, 'aug' => 8, 'sep' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12];
-    private const MONTH = '(janvier|january|jan|fevrier|fevr|fev|february|feb|mars|march|mar|avril|avr|april|apr|mai|may|juin|june|jun|juillet|juil|july|jul|aout|august|aug|septembre|september|sept|sep|octobre|october|oct|novembre|november|nov|decembre|december|dec)';
+        'aou' => 8, 'aug' => 8, 'sep' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12, 'abr' => 4, 'ago' => 8, 'set' => 9, 'out' => 10, 'dez' => 12];
+    private const MONTH = '(janvier|january|janeiro|jan|fevrier|fevereiro|fevr|fev|february|feb|mars|march|marco|mar|avril|avr|april|apr|abril|abr|maio|mai|may|junho|julho|juin|june|jun|juillet|juil|july|jul|aout|august|aug|septembre|september|sept|sep|octobre|october|oct|novembre|november|novembro|nov|decembre|december|dec|agosto|ago|setembro|set|outubro|out|dezembro|dez)';
 
     /** Expressions qui annoncent la date limite, puis la date de publication. */
-    public const DEADLINE = '(date\s+(et\s+heure\s+)?limite|date\s+de\s+cl[oô]ture|cl[oô]tur[eé]e?(\s+le)?|date\s+d\W?expiration|expire\s+le|limite\b|deadline|closing\s+date|closes?\b(\s+on)?|submission\s+date|date\s+de\s+remise|au\s+plus\s+tard\s+le)';
-    public const PUBLISHED = '(publi[eé]e?\b(\s+le)?|date\s+de\s+publication|date\s+d\W?ajout|mis\s+en\s+ligne(\s+le)?|posted(\s+on)?|published(\s+on(\s+the)?)?|publication\s+date)';
+    public const DEADLINE = '(date\s+(et\s+heure\s+)?limite|date\s+de\s+cl[oô]ture|cl[oô]tur[eé]e?(\s+le)?|date\s+d\W?expiration|expire\s+le|limite\b|deadline|closing\s+date|closing\s*(?=:)|tender\s+end\s+date(\s*&\s*time)?|validade|data\s+limite|encerramento|abertura|closes?\b(\s+on)?|submission\s+date|date\s+de\s+remise|au\s+plus\s+tard\s+le)';
+    public const PUBLISHED = '(publi[eé]e?\b(\s+le)?|date\s+de\s+publication|date\s+d\W?ajout|mis\s+en\s+ligne(\s+le)?|posted(\s+on)?|published(\s+on(\s+the)?)?|publication\s+date|tender\s+start\s+date(\s*&\s*time)?)';
 
     /** Première date du texte, au format AAAA-MM-JJ. */
     public static function parse(?string $text): ?string

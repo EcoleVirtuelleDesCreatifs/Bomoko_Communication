@@ -14,7 +14,7 @@
 <div class="veille-live mb-3{{ $running ? ' busy' : '' }}{{ Config::enabled() ? '' : ' off' }}" id="veilleLive"@if($isAdmin && Config::enabled()) data-auto="{{ route('admin.veille.step') }}"@endif>
   <span class="dot{{ $blink }}" aria-hidden="true"></span>
   <span id="veilleState">{{ !Config::enabled() ? 'Radar en pause' : ($running ? 'Recherche en cours…' : 'Radar actif') }}</span>
-  <span class="small text-muted" id="veilleLast">@if($last)Dernière recherche {{ $last->finished_at->locale('fr')->diffForHumans() }}@endif @if(Config::enabled()) · {{ mb_strtolower(Config::EVERY[$every] ?? Config::EVERY[24]) }}@endif</span>
+  <span class="small text-muted" id="veilleLast">@if($last)Dernière recherche {{ $last->finished_at->locale('fr')->diffForHumans() }}@endif @if(Config::enabled()) · {{ mb_strtolower(Config::EVERY[$every] ?? Config::EVERY[1]) }}@endif</span>
   <a href="{{ route('admin.veille.index', ['tri' => 'recent']) }}" class="btn btn-sm btn-or ms-auto d-none{{ $blink }}" id="veilleNew"></a>
 </div>
 <div class="card-a mb-3 d-none" id="veilleProgress" role="status">
@@ -22,10 +22,10 @@
   <div class="veille-bar"><span id="veilleFill"></span></div>
 </div>
 <div class="row g-3 mb-3">
-  <div class="col-6 col-xl-3"><div class="kpi"><div class="n">{{ $counts['pertinentes'] }}</div><div class="l">offre(s) pertinente(s) ouvertes</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi"><div class="n">{{ $counts['pertinentes'] }}</div><div class="l">offre(s) pour BOMOKO, sur {{ $counts['toutes'] }} marchés ouverts</div></div></div>
   <div class="col-6 col-xl-3"><div class="kpi"><div class="n">{{ $kpis['week'] }}</div><div class="l">trouvée(s) ces 7 derniers jours</div></div></div>
   <div class="col-6 col-xl-3"><div class="kpi"><div class="n">{{ $kpis['soon'] }}</div><div class="l">à rendre d'ici 7 jours</div></div></div>
-  <div class="col-6 col-xl-3"><div class="kpi"><div class="n" style="font-size:1.1rem;line-height:1.6">{{ Config::enabled() ? Runner::next()->locale('fr')->isoFormat('ddd D MMM, H [h]') : 'En pause' }}</div><div class="l">prochain envoi par e-mail @if($isAdmin) · <a href="{{ route('admin.veille.settings') }}">régler</a>@endif</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi"><div class="n" style="font-size:1.1rem;line-height:1.6">{{ Config::enabled() ? Runner::next()->locale('fr')->isoFormat('ddd D MMM, H [h]') : 'En pause' }}</div><div class="l">récapitulatif par e-mail @if($isAdmin) · <a href="{{ route('admin.veille.settings') }}">régler</a>@endif</div></div></div>
 </div>
 @if($isAdmin)
 <div class="card-a mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
@@ -37,16 +37,18 @@
   @foreach(\App\Http\Controllers\Admin\TenderController::VIEWS as $k => $l)<a href="{{ route('admin.veille.index', ['vue' => $k]) }}" class="btn btn-sm {{ $view === $k ? 'btn-brun' : 'btn-light' }}"@if($view === $k) aria-current="true"@endif>{{ $l }} <span class="opacity-75">{{ $counts[$k] }}</span></a>@endforeach
 </div>
 <form class="row g-2 mb-3"><input type="hidden" name="vue" value="{{ $view }}">
-  <div class="col-md-4"><input class="form-control" name="q" value="{{ request('q') }}" placeholder="Rechercher un mot, un acheteur…" aria-label="Rechercher"></div>
-  <div class="col-6 col-md-2"><select name="pays" class="form-select" aria-label="Pays"><option value="">Tous les pays</option>@foreach($countries as $c => $n)<option value="{{ $c }}" @selected(request('pays') === $c)>{{ $n }}</option>@endforeach</select></div>
-  <div class="col-6 col-md-2"><select name="source" class="form-select" aria-label="Source"><option value="">Toutes les sources</option>@foreach($sources as $s)<option value="{{ $s->id }}" @selected(request('source') == $s->id)>{{ $s->name }}</option>@endforeach</select></div>
-  <div class="col-6 col-md-2"><select name="tri" class="form-select" aria-label="Trier"><option value="">Par pertinence</option><option value="limite" @selected(request('tri') === 'limite')>Par date limite</option><option value="recent" @selected(request('tri') === 'recent')>Dernières trouvées</option><option value="publication" @selected(request('tri') === 'publication')>Par publication</option></select></div>
-  <div class="col-6 col-md-2"><button class="btn btn-light w-100"><i class="bi bi-funnel me-1"></i>Filtrer</button></div>
+  <div class="col-md-6 col-xl-3"><input class="form-control" name="q" value="{{ request('q') }}" placeholder="Rechercher un mot, un acheteur…" aria-label="Rechercher"></div>
+  <div class="col-6 col-md-3 col-xl-2"><select name="pays" class="form-select" aria-label="Pays"><option value="">Tous les pays</option>@foreach($countries as $c => $n)<option value="{{ $c }}" @selected(request('pays') === $c)>{{ $n }}</option>@endforeach</select></div>
+  <div class="col-6 col-md-3 col-xl-2"><select name="emetteur" class="form-select" aria-label="Émetteur"><option value="">Tous les émetteurs</option>@foreach(\App\Http\Controllers\Admin\TenderController::ISSUERS as $k => $l)<option value="{{ $k }}" @selected(request('emetteur') === $k)>{{ $l }}</option>@endforeach</select></div>
+  <div class="col-6 col-md-4 col-xl-2"><select name="source" class="form-select" aria-label="Source"><option value="">Toutes les sources</option>@foreach($sources as $s)<option value="{{ $s->id }}" @selected(request('source') == $s->id)>{{ $s->name }}</option>@endforeach</select></div>
+  <div class="col-6 col-md-4 col-xl-2"><select name="tri" class="form-select" aria-label="Trier">@foreach(\App\Http\Controllers\Admin\TenderController::SORTS as $k => $l)<option value="{{ $k }}" @selected($sort === $k)>{{ $l }}</option>@endforeach</select></div>
+  <div class="col-12 col-md-4 col-xl-1"><button class="btn btn-light w-100 px-1 text-nowrap"><i class="bi bi-funnel me-1 d-xl-none"></i>Filtrer</button></div>
 </form>
+@if($view === 'actualites')<p class="small text-muted">Articles des 30 derniers jours qui parlent de marchés publics, et bulletins des régulateurs. Presse : <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>.</p>@endif
 @forelse($tenders as $t)
 @php $d = $t->daysLeft(); $isNew = $t->status === 'new' && $t->created_at->gt($since); @endphp
 <article class="card-a tender mb-2" id="offre-{{ $t->id }}">
-  <span class="score score-{{ $t->score >= Config::HIGH ? 'success' : ($t->score >= Config::minScore() ? 'warning' : 'none') }}" title="Note de pertinence sur 100">{{ $t->score }}</span>
+  @if($t->kind === 'news')<span class="score score-none" title="Actualité"><i class="bi bi-newspaper" aria-hidden="true"></i></span>@else<span class="score score-{{ $t->score >= Config::HIGH ? 'success' : ($t->score >= Config::minScore() ? 'warning' : 'none') }}" title="Note de pertinence sur 100">{{ $t->score }}</span>@endif
   <div class="tender-main">
     <div class="small text-muted">@if($isNew)<span class="new-tag{{ $blink }}">Nouveau</span> @endif<strong class="tender-country">{{ $t->countryName() }}</strong>@if($t->buyer) · {{ $t->buyer }}@endif</div>
     <h2><a href="{{ $t->url }}" target="_blank" rel="noopener noreferrer">{{ $t->title }}</a></h2>
@@ -55,7 +57,7 @@
     @if($t->matched)<details class="small mt-1"><summary>Pourquoi cette note ?</summary><div class="text-muted">{{ implode(', ', $t->matched) }}</div></details>@endif
   </div>
   <div class="tender-side">
-    <div class="deadline{{ $d !== null && $d <= 7 ? ' near' : '' }}">@if($t->deadline_at)<span>Date limite</span><strong>{{ $t->deadline_at->format('d/m/Y') }}</strong>@endif<span>{{ $t->deadlineLabel() }}</span></div>
+    @if($t->kind !== 'news')<div class="deadline{{ $d !== null && $d <= 7 ? ' near' : '' }}">@if($t->deadline_at)<span>Date limite</span><strong>{{ $t->deadline_at->format('d/m/Y') }}</strong>@endif<span>{{ $t->deadlineLabel() }}</span></div>@endif
     <form method="post" action="{{ route('admin.veille.update', $t) }}" data-tender="{{ $view }}">@csrf @method('PUT')
       @if($t->status !== 'kept')<button name="status" value="kept" class="btn btn-sm btn-light" aria-label="Retenir : {{ \Illuminate\Support\Str::limit($t->title, 60) }}"><i class="bi bi-star me-1"></i>Retenir</button>@else<button name="status" value="new" class="btn btn-sm btn-or"><i class="bi bi-star-fill me-1"></i>Retenue</button>@endif
       @if($t->status !== 'dismissed')<button name="status" value="dismissed" class="btn btn-sm btn-light" aria-label="Écarter : {{ \Illuminate\Support\Str::limit($t->title, 60) }}"><i class="bi bi-x-lg me-1"></i>Écarter</button>@else<button name="status" value="new" class="btn btn-sm btn-light">Remettre</button>@endif
@@ -63,7 +65,7 @@
   </div>
 </article>
 @empty
-<div class="card-a empty"><i class="bi bi-binoculars"></i>@if(!$last)La veille n'a pas encore été lancée.@if($isAdmin) La première recherche démarre toute seule : comptez quelques minutes.@endif @else Aucune offre ici avec ces filtres.@endif</div>
+<div class="card-a empty"><i class="bi bi-binoculars"></i>@if(!$last)La veille n'a pas encore été lancée.@if($isAdmin) La première recherche démarre toute seule : comptez quelques minutes.@endif @else Rien ici avec ces filtres.@endif</div>
 @endforelse
 <div class="mt-3">{{ $tenders->links() }}</div>
 @if($manual->isNotEmpty())

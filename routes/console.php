@@ -133,4 +133,16 @@ Artisan::command('bomoko:veille {--maintenant : Lancer sans attendre le jour pr�
     return 0;
 })->purpose("Cherche les appels d'offres si le délai est passé, et envoie la liste le jour prévu");
 
+Artisan::command('bomoko:veille-sources {pays? : Code du pays, par exemple SN}', function () {
+    $bad = 0;
+    $sources = \App\Models\TenderSource::where('is_active', true)->where('type', '!=', 'manual')->when($this->argument('pays'), fn ($q, $c) => $q->where('country', strtoupper($c)))->orderBy('position')->get();
+    foreach ($sources as $s) {
+        [$found, $new] = \App\Support\Veille\Runner::read($s);
+        $bad += in_array($s->last_status, ['error', 'blind'], true) ? 1 : 0;
+        $this->line(sprintf('%-18s %-46s %4d avis, %d nouveaux. %s', $s->state()[0], Str::limit($s->name, 44), $found, $new, $s->last_message));
+    }
+    $this->info("{$sources->count()} source(s) lue(s), {$bad} à revoir. Aucun e-mail envoyé.");
+    return 0;
+})->purpose('Lit chaque source du radar et affiche son état, sans envoyer d\'e-mail');
+
 Schedule::command('bomoko:veille')->hourly()->withoutOverlapping(60);

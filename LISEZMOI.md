@@ -108,14 +108,17 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 
 ## 4 quater. Radar BOMOKO (veille des appels d'offres)
 
-Tableau de bord › Radar BOMOKO. Le site cherche tout seul sur les sources officielles (chaque jour par défaut) et note chaque avis selon les mots-clés de l'agence. Les nouveautés clignotent dans le tableau de bord. Une fois par semaine (lundi 7 h par défaut), les nouvelles offres pertinentes partent par e-mail.
+Tableau de bord › Radar BOMOKO. Le site écoute les portails publics des 49 pays d'Afrique subsaharienne, les bailleurs et la presse. Il cherche chaque heure, garde tous les marchés et note chaque avis selon les mots-clés de l'agence. Une nouvelle offre prioritaire part tout de suite par e-mail ; le récapitulatif part une fois par semaine (lundi 7 h par défaut).
 
-- **Offres** : liste triée par pertinence, filtres, retenir ou écarter, export CSV, lancement et envoi à la main.
-- **Sources** : ajouter un portail en collant l'adresse de sa liste d'avis, puis « Essayer ». Une source en erreur est signalée ici et dans l'e-mail.
-- **Réglages** : rythme de la recherche, clignotement, destinataires, jour et heure de l'e-mail, pays, mots-clés et note minimale.
-- **Déclenchement** : tâche planifiée `php artisan bomoko:veille` chaque heure (elle n'agit que si l'échéance est passée). Sans tâche planifiée, l'ouverture de l'écran « Appels d'offres » lance la recherche si le délai est passé ; les visites du site la font aussi avancer, si le serveur utilise PHP-FPM. Lancer tout de suite avec envoi : `php artisan bomoko:veille --maintenant`.
+- **Offres** : tous les marchés ouverts, du plus récent au plus ancien ; onglets « Pour BOMOKO » et « Actualités » ; filtres par pays, émetteur (ministères, collectivités…) et source ; export CSV.
+- **Pays** : portails de chaque pays, état de lecture, nombre d'avis et d'actualités ; annuaire complet en CSV.
+- **Sources** : ajouter un portail ou le site d'un ministère, puis « Essayer ». Avec une page d'accueil, le radar cherche lui-même la liste des avis. « Illisible » : page lue, mais aucun avis reconnu.
+- **Réglages** : rythme de la recherche, alerte immédiate et sa note minimale, destinataires, jour et heure du récapitulatif, pays, mots-clés.
+- **Déclenchement** : tâche planifiée `php artisan schedule:run` chaque minute, ou `php artisan bomoko:veille` chaque heure. Sans elle, la recherche n'avance que lorsque quelqu'un visite le site ou ouvre le radar. Lancer tout de suite avec envoi : `php artisan bomoko:veille --maintenant`.
+- **Contrôle des sources** : `php artisan bomoko:veille-sources` lit chaque source et affiche son état, sans e-mail. Ajouter un code de pays pour n'en lire qu'un : `php artisan bomoko:veille-sources SN`.
+- **Pannes** : une source en erreur est réessayée à chaque recherche, puis une fois par jour après 3 échecs, une fois par semaine après 10.
 - **Limites** : le programme se présente, respecte robots.txt et ne contourne aucune protection. Les sites fermés aux programmes sont listés « à consulter vous-même ».
-- **Code** : `app/Support/Veille/` (`Collector` lit les sources, `PageReader` repère les avis d'une page, `Scorer` calcule la note, `Runner` conduit le passage, `Config` contient les valeurs de départ).
+- **Code** : `app/Support/Veille/` (`Collector` lit les sources, `PageReader` repère les avis d'une page, `Scorer` calcule la note, `Runner` conduit le passage, `Config` et `Directory` contiennent les valeurs de départ et l'annuaire).
 
 ## 5. Organisation du code
 

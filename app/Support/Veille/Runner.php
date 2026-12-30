@@ -29,7 +29,8 @@ class Runner
 
     public static function start(string $trigger): TenderRun
     {
-        $ids = TenderSource::where('is_active', true)->where('type', '!=', 'manual')->orderBy('position')->pluck('id')->all();
+        $ids = TenderSource::where('is_active', true)->where('type', '!=', 'manual')->orderBy('position')->get()
+            ->reject(fn ($s) => $trigger !== 'manual' && $s->resting())->pluck('id')->values()->all();
         return TenderRun::create(['trigger' => $trigger, 'pending' => $ids, 'total' => count($ids)]);
     }
 
@@ -73,14 +74,19 @@ class Runner
         try {
             $items = Collector::collect($source);
             [$found, $new] = [count($items), self::store($source, $items)];
-            [$status, $message] = $found ? ['ok', null] : ['empty', "Aucun avis ouvert dans vos pays lors du dernier passage."];
+            [$status, $message] = match (true) {
+                $found > 0 => ['ok', null],
+                Collector::$raw === 0 && $source->type === 'page' => ['blind', 'Page lue, mais aucun avis reconnu : liste vide, ou visible seulement dans un navigateur.'],
+                default => ['empty', 'Aucun avis ouvert dans vos pays lors du dernier passage.'],
+            };
         } catch (SourceException $e) {
             [$status, $message] = ['error', $e->getMessage()];
         } catch (\Throwable $e) {
             Log::error("Veille, source {$source->name} : " . $e->getMessage());
             [$status, $message] = ['error', 'Erreur pendant la lecture : le détail est dans le journal du site.'];
         }
-        $source->update(['last_run_at' => now(), 'last_status' => $status, 'last_message' => $message ? Str::limit($message, 250) : null, 'last_count' => $found]);
+        $source->update(['last_run_at' => now(), 'last_status' => $status, 'last_message' => $message ? Str::limit($message, 250) : null, 'last_count' => $found,
+            'fails' => $status === 'error' ? $source->fails + 1 : 0, 'last_ok_at' => $status === 'ok' ? now() : $source->last_ok_at]);
         return [$found, $new];
     }
 
@@ -119,13 +125,43 @@ class Runner
         TenderRun::where('created_at', '<', now()->subYear())->delete();
         if ($run->trigger === 'auto') {
             self::mail($run);
+        } else {
+            self::alert($run);
+        }
+    }
+
+    /** Nouvelles offres prioritaires, envoyées dès la fin de la recherche ; chacune une seule fois. */
+    public static function alert(?TenderRun $run = null): void
+    {
+        if (Config::get('alert') !== '1' || !Config::enabled() || (in_array(config('mail.default'), ['log', 'array'], true) && !app()->runningUnitTests())) {
+            return;
+        }
+        $tenders = Tender::open()->notices()->with('source')->where('status', 'new')->whereNull('alerted_at')->whereNull('emailed_at')->where('score', '>=', Config::alertScore())
+            ->orderByDesc('score')->orderByRaw('deadline_at is null')->orderBy('deadline_at')->get();
+        if ($tenders->isEmpty()) {
+            return;
+        }
+        $sent = 0;
+        foreach (Config::emails() as $address) {
+            try {
+                Mail::to($address)->send(new TenderDigestMail($tenders, alert: true));
+                $sent++;
+            } catch (\Throwable $e) {
+                Log::error("Veille, alerte non envoyée à {$address} : " . $e->getMessage());
+            }
+        }
+        if ($sent) {
+            Tender::whereIn('id', $tenders->pluck('id'))->update(['alerted_at' => now()]);
+            self::log($run, true, $tenders->count(), 'Alerte : ' . $tenders->count() . ' offre(s) prioritaire(s).');
+        } else {
+            self::log($run, false, null, "L'alerte n'a pas pu partir : vérifiez les réglages MAIL_… du fichier .env.");
         }
     }
 
     /** Avis pertinents, ouverts et jamais envoyés ; avec $all, ceux déjà envoyés aussi. */
     public static function fresh(bool $all = false): Collection
     {
-        return Tender::open()->with('source')->when(!$all, fn ($q) => $q->whereNull('emailed_at'))->where('status', '!=', 'dismissed')->where('score', '>=', Config::minScore())
+        return Tender::open()->notices()->with('source')->when(!$all, fn ($q) => $q->whereNull('emailed_at'))->where('status', '!=', 'dismissed')->where('score', '>=', Config::minScore())
             ->orderByDesc('score')->orderByRaw('deadline_at is null')->orderBy('deadline_at')->get();
     }
 
@@ -184,15 +220,15 @@ class Runner
         return $last !== null && Carbon::parse($last)->lt(self::slot());
     }
 
-    /** Recherche automatique, sans e-mail : plus aucun passage terminé depuis le délai réglé. */
+    /** Recherche automatique : délai réglé écoulé depuis le début du dernier passage, à dix minutes près (la tâche planifiée tourne à heure fixe). */
     public static function searchDue(): bool
     {
         $every = (int) Config::get('every');
         if (!Config::enabled() || $every < 1) {
             return false;
         }
-        $last = TenderRun::max('finished_at');
-        return $last === null || Carbon::parse($last)->lte(now()->subHours($every));
+        $last = TenderRun::whereNotNull('finished_at')->max('created_at');
+        return $last === null || Carbon::parse($last)->lte(now()->subHours($every)->addMinutes(10));
     }
 
     /** Passage en cours ou, si le moment est venu, nouveau passage automatique ; sinon rien. */
@@ -208,7 +244,7 @@ class Runner
     /** Offres pertinentes arrivées depuis une date. */
     public static function since(?Carbon $date): int
     {
-        return Tender::open()->where('status', 'new')->where('score', '>=', Config::minScore())->when($date, fn ($q) => $q->where('created_at', '>', $date))->count();
+        return Tender::open()->notices()->where('status', 'new')->where('score', '>=', Config::minScore())->when($date, fn ($q) => $q->where('created_at', '>', $date))->count();
     }
 
     /** Dernière visite de la liste par un utilisateur : [visite précédente, visite en cours]. */

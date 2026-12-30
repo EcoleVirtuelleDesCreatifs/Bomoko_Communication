@@ -6,8 +6,9 @@
 <div class="col-lg-6"><form method="post" action="{{ $source->exists ? route('admin.veille.sources.update', $source) : route('admin.veille.sources.store') }}" class="card-a" id="sourceForm" data-test="{{ route('admin.veille.sources.test') }}" data-guard>
   @csrf @if($source->exists) @method('PUT') @endif
   <x-admin.input name="name" label="Nom du site" :value="$source->name" placeholder="Sénégal : portail des marchés publics" required />
-  <x-admin.input name="url" type="url" label="Adresse de la liste des avis" :value="$source->url" placeholder="https://" help="La page qui affiche les appels d'offres, pas l'accueil du site." required />
+  <x-admin.input name="url" type="url" label="Adresse de la liste des avis" :value="$source->url" placeholder="https://" help="De préférence la page qui affiche les appels d'offres. Avec l'accueil du site, le radar cherche la bonne page." required />
   <x-admin.select name="country" label="Pays" :options="$countries" :value="$source->country" empty="Plusieurs pays (lu dans chaque avis)" />
+  <x-admin.select name="kind" label="Contenu" :options="\App\Models\TenderSource::KINDS" :value="$source->kind ?: 'notice'" />
   <x-admin.select name="type" label="Lecture" :options="\App\Models\TenderSource::TYPES" :value="$source->type" />
   <details class="mb-3"{{ $source->link_pattern || $source->note ? ' open' : '' }}><summary class="small fw-semibold mb-2">Options</summary>
     <x-admin.input name="link_pattern" label="Partie d'adresse commune aux avis" :value="$source->link_pattern" placeholder="/avis/" help="Seulement si la détection automatique se trompe. Plusieurs possibilités : séparez-les par |" />

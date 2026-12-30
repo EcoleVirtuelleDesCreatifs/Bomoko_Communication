@@ -37,7 +37,7 @@ class VeilleTest extends TestCase
 
     private function pages(array $extra = []): void
     {
-        Http::fake($extra + [
+        Http::fake($extra + ['api.marches-publics.bj/*' => Http::response('<rss version="2.0"><channel></channel></rss>'), 'api.gdeltproject.org/*' => Http::response(['articles' => []])] + [
             '*/robots.txt' => Http::response("User-agent: *\nDisallow: /prive/\n"),
             'search.worldbank.org/*' => Http::response(['total' => '3', 'procnotices' => [
                 ['id' => 'OP1', 'notice_type' => 'Request for Expression of Interest', 'noticedate' => '10-Dec-2026', 'submission_deadline_date' => '2027-01-21T00:00:00Z', 'project_ctry_name' => "Cote d'Ivoire", 'bid_description' => 'Recrutement d’une agence de communication pour la campagne de sensibilisation du projet', 'project_name' => 'Projet eau', 'contact_organization' => 'UCP'],
@@ -65,6 +65,7 @@ class VeilleTest extends TestCase
             'www.armp.cm*' => Http::response(''), 'www.bceao.int/*' => Http::response(''), 'dgcmp.gov.gn/*' => Http::response(''), 'luxdev.lu/*' => Http::response(''), 'www.comesa.int/*' => Http::response(''), 'www.uemoa.int/*' => Http::response(''), 'www.ecowas.int/*' => Http::response(''), 'au.int/*' => Http::response(''), 'www.sadc.int/*' => Http::response(''), 'www.eeas.europa.eu/*' => Http::response(''), 'www.francophonie.org/*' => Http::response('<p>Il n\'y a actuellement pas de marchés en cours</p>'),
             'www.isdb.org/*' => Http::response('<p>Entretien</p>', 503),
             'ocds-api.etenders.gov.za/*' => Http::response(['releases' => [['ocid' => 'ocds-1', 'date' => '2026-12-24T00:00:00Z', 'buyer' => ['name' => 'Western Cape'], 'tender' => ['title' => 'WC/03', 'description' => 'Appointment of a communications agency for a media campaign', 'documents' => [['url' => 'https://www.etenders.gov.za/home/Download?blobName=a.pdf']], 'tenderPeriod' => ['endDate' => '2027-01-29T16:30:00Z']]]], 'links' => []]),
+            '*' => Http::response(''),                          // portails de l'annuaire sans contenu dans cet essai
         ]);
     }
 
@@ -189,16 +190,17 @@ class VeilleTest extends TestCase
         $this->actingAs($admin = User::where('role', 'admin')->first());
         $step = fn () => $this->postJson('/admin/appels-d-offres/etape', ['auto' => 1])->assertOk()->json();
         $this->assertTrue(Runner::searchDue());                     // jamais lancée : la première recherche part seule
-        for ($i = 0; $i < 30 && !($j = $step())['finished']; $i++);
+        for ($i = 0; $i < 80 && !($j = $step())['finished']; $i++);
         $this->assertSame(['search', 6], [TenderRun::first()->trigger, $j['fresh']]);
-        Mail::assertNothingSent();                                  // l'e-mail reste hebdomadaire
+        Mail::assertSent(TenderDigestMail::class, 2);               // alerte immédiate : offres prioritaires seulement
+        Mail::assertSent(TenderDigestMail::class, fn ($m) => $m->alert && $m->total === Tender::where('score', '>=', Config::HIGH)->count() && str_contains($m->render(), 'alerte du 29 décembre 2026') && !str_contains($m->render(), 'services traiteur'));
         $this->assertTrue($step()['idle']);
         $this->assertSame(1, TenderRun::count());
 
         // Mention « Nouveau » et pastille du menu, jusqu'à la visite suivante
         $this->get('/admin')->assertSee('badge-n blink', false);
         $this->get('/admin/appels-d-offres')->assertSee('new-tag blink', false)->assertSee('Radar actif')->assertSee('Publiée le 16 décembre 2026');
-        $this->get('/admin/appels-d-offres?tri=publication')->assertOk()->assertSeeInOrder(['Publiée le 24 décembre 2026', 'Publiée le 20 décembre 2026', 'repérée le']);
+        $this->get('/admin/appels-d-offres?tri=publication')->assertOk()->assertSeeInOrder(['repérée le 29 décembre 2026', 'Publiée le 24 décembre 2026', 'Publiée le 20 décembre 2026']);
         $this->get('/admin/appels-d-offres?tri=recent')->assertSee('new-tag', false);
         $this->get('/admin')->assertDontSee('badge-n blink', false);
         Carbon::setTestNow('2026-12-29 11:00:00');
@@ -212,7 +214,7 @@ class VeilleTest extends TestCase
         Carbon::setTestNow('2027-01-04 07:05:00');
         $this->assertSame('auto', Runner::automatic()->trigger);
         Runner::all('auto');
-        Mail::assertSent(TenderDigestMail::class, 2);
+        Mail::assertSent(TenderDigestMail::class, 4);               // aucune offre n'a donné deux alertes
         Config::put(['enabled' => 0, 'every' => 24]);
         Carbon::setTestNow('2027-01-20 07:05:00');
         $this->assertNull(Runner::automatic());
@@ -297,7 +299,7 @@ class VeilleTest extends TestCase
         $admin = User::where('role', 'admin')->first();
         $this->actingAs($admin);
         $this->get('/admin/appels-d-offres')->assertOk()->assertSee('pas encore été lancée')->assertSee('Banque africaine de développement');
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 80; $i++) {
             $j = $this->postJson('/admin/appels-d-offres/etape')->assertOk()->json();
             if ($j['finished']) {
                 break;
@@ -305,7 +307,8 @@ class VeilleTest extends TestCase
         }
         $this->assertTrue($j['finished']);
         $this->assertSame($j['total'], $j['done']);
-        $this->get('/admin/appels-d-offres')->assertOk()->assertSee('Branding')->assertDontSee('services traiteur')->assertSee('6 offre(s) pas encore envoyée(s)');
+        $this->get('/admin/appels-d-offres')->assertOk()->assertSee('Branding')->assertSee('services traiteur')->assertSee('6 offre(s) pas encore envoyée(s)');
+        $this->get('/admin/appels-d-offres?vue=pertinentes')->assertOk()->assertSee('Branding')->assertDontSee('services traiteur');
         $this->get('/admin/appels-d-offres?vue=toutes&pays=BI')->assertSee('services traiteur')->assertDontSee('Branding');
         $t = Tender::where('title', 'like', '%Branding%')->first();
         $this->putJson("/admin/appels-d-offres/offres/{$t->id}", ['status' => 'dismissed'])->assertOk()->assertJson(['label' => 'Écarté']);
@@ -350,5 +353,118 @@ class VeilleTest extends TestCase
         $this->get('/admin/appels-d-offres')->assertOk()->assertDontSee('Lancer la veille');
         $this->get('/admin/appels-d-offres/reglages')->assertForbidden();
         $this->post('/admin/appels-d-offres/etape')->assertForbidden();
+    }
+
+    /** Présentations relevées le 30 décembre 2026 : Bénin, Mozambique, Eswatini, Zambie, Seychelles, Gambie. */
+    public function test_nouveaux_portails(): void
+    {
+        $mz = fn ($ref, $objet, $org, $date) => "<font>CONCURSO PUBLICO: {$ref}<br>{$objet}<br>{$org}<br>VALIDADE: {$date} <a href=\"concurso_detalhes.php?referencia={$ref} \">VER DETALHES</a></font>______";
+        $sz = fn ($org, $t, $end, $pdf) => "<div class=\"card\"><div><span>{$t}</span><h2>{$org}</h2><p>Tender no.03 of 2026/2027</p><p>Tender Type: Open Tender</p><p>Submission Deadline: {$end}</p><p><a href=\"documents/tenders/{$pdf}.pdf\">Download Tender</a></p></div></div>";
+        $this->pages([
+            'api.marches-publics.bj/*' => Http::response('<?xml version="1.0"?><rss version="2.0"><channel><item><title>Appel d\'Offre</title><link>https://www.marches-public.bj/appels-doffres</link><description>Conception d\'une campagne de communication sur la vaccination</description><pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate><author>Ministère de la Santé</author></item></channel></rss>'),
+            'www.ufsa.gov.mz/*' => Http::response('<table><tr><td>' . $mz('01/SDJT/2026', 'CONTRATACAO DE SERVICOS DE PUBLICIDADE NA RADIO', 'MINISTERIO DA SAUDE', '2027-01-04') . $mz('02/CP/2026', 'OBRAS DE REQUALIFICACAO DO LABORATORIO', 'AGENCIA DE TRANSPORTES', '2027-01-08') . $mz('03/CP/2026', 'AQUISICAO DE MATERIAL DE HIGIENE', 'COMISSAO NACIONAL', '2026-12-20') . '</td></tr></table>'),
+            'esppra.co.sz/*' => Http::response($sz('Nhlangano Town Council', 'Construction Of Mathendele Multipurpose Court', '05 Jan 2027 12:00:00pm', 'a') . $sz('Eswatini Nazarene Health Institutions (ENHI)', 'External Audit Services', 'Wednesday 6th January 2027, 10:00 am', 'b') . $sz('NATIONAL MAIZE CORPORATION (NMC)', 'Supply and Delivery of Personal Protective Equipment', '06 Jan 2027 10:00:00am', 'c')),
+            'eprocure.zppa.org.zm/*' => Http::response('<ul><li><a href="/epps/viewInfo.do?section=newItems&entryId=1"><span>15</span> <span>Aug</span> <span>25</span> MARKET PRICE INDEX - 2ND QUARTER 2025</a></li><li><a href="/epps/cft/prepareViewCfTWS.do?resourceId=34041177"><div><span>29</span><span>Dec</span><span>26</span></div>Tender for the Construction of Four Waterborne Sanitation Facilities</a></li></ul>'),
+            'www.ntb.sc/*' => Http::response(implode('', array_map(fn ($s, $t, $d) => "<div><h5><a href=\"/tenders/{$s}\">{$t}</a></h5><div>{$d}</div><p><a href=\"/tenders/{$s}\">View Details</a></p></div>", ['a', 'b', 'c'], ['RENOVATION OF WATER SPORT FACILITIES, GRAND ANSE, PRASLIN', 'CONSTRUCTION OF BOUNDARY WALL FOR SFRSA AT EVE ISLAND', 'DEMOLITION WORKS AT THE AGRICULTURE DEPARTMENT OFFICES'], ['Tuesday, 15 December 2026 12:59', 'Friday, 11 December 2026 08:10', 'Friday, 02 January 2026 08:10']))),
+            'www.gppa.gm/*' => Http::response('<div><h3>Six (6) Command Vehicles and three (3) Double Cabin Pickups</h3><span>Awarded</span><p>Published: Jun 22, 2026</p><p>Closing: Jan 30, 2027</p><a href="/tenders/x1">View Details</a></div><div><h3>Communication campaign for the national health programme</h3><p>Published: Dec 22, 2026</p><p>Closing: Jan 30, 2027</p><a href="/tenders/x2">View Details</a></div>'),
+        ]);
+        $read = fn ($country) => collect(Collector::collect(TenderSource::where('country', $country)->where('kind', 'notice')->where('type', '!=', 'manual')->latest('id')->firstOrFail()))->values()->map(fn ($i) => [$i['title'], $i['published_at'], $i['deadline_at'], $i['url']])->all();
+        $this->assertSame([["Conception d'une campagne de communication sur la vaccination", '2026-12-28', null, 'https://www.marches-publics.bj/appels-doffres']], $read('BJ'));
+        $this->assertSame([['CONTRATACAO DE SERVICOS DE PUBLICIDADE NA RADIO', null, '2027-01-04', 'https://www.ufsa.gov.mz/concurso_detalhes.php?referencia=01/SDJT/2026'], ['OBRAS DE REQUALIFICACAO DO LABORATORIO', null, '2027-01-08', 'https://www.ufsa.gov.mz/concurso_detalhes.php?referencia=02/CP/2026']], $read('MZ'));
+        $this->assertSame([['Construction Of Mathendele Multipurpose Court', '2027-01-05'], ['External Audit Services', '2027-01-06'], ['Supply and Delivery of Personal Protective Equipment', '2027-01-06']], array_map(fn ($i) => [$i[0], $i[2]], $read('SZ')));
+        $this->assertSame([['Tender for the Construction of Four Waterborne Sanitation Facilities', '2026-12-29', null, 'https://eprocure.zppa.org.zm/epps/cft/prepareViewCfTWS.do?resourceId=34041177']], $read('ZM'));
+        $this->assertSame(['2026-12-15', '2026-12-11'], array_column($read('SC'), 1));
+        $this->assertSame([['Communication campaign for the national health programme', '2026-12-22', '2027-01-30', 'https://www.gppa.gm/tenders/x2']], $read('GM'));
+    }
+
+    public function test_actualites(): void
+    {
+        $this->pages(['api.gdeltproject.org/*' => Http::response(['articles' => [
+            ['url' => 'https://journal.example/1', 'title' => "Sénégal : lancement d' un appel d' offres pour la fibre", 'seendate' => '20261229T101500Z', 'domain' => 'journal.example', 'sourcecountry' => 'Ivory Coast'],
+            ['url' => 'https://journal.example/2', 'title' => 'Ministry opens tender for rural roads', 'seendate' => '20261228T101500Z', 'domain' => 'journal.example', 'sourcecountry' => 'Zambia'],
+            ['url' => 'https://journal.example/3', 'title' => 'Football : la finale reportée', 'seendate' => '20261228T101500Z', 'domain' => 'journal.example', 'sourcecountry' => 'Zambia'],
+        ]]),
+            'www.dgcmef.gov.bf/*' => Http::response('<a href="/fr/node/63">Atelier de formation des agents de la revue des marchés publics</a><table><tr><th>Titre</th><th>Fichier</th></tr><tr><td><a href="/fr/node/2466">Quotidien n° 4560 – Mercredi 23 décembre 2026</a></td><td><a href="/x.pdf">Quotidien n°4560.pdf</a></td></tr></table>')]);
+        $gdelt = TenderSource::firstWhere('type', 'gdelt');
+        Runner::read($gdelt);
+        Runner::read(TenderSource::firstWhere('url', 'https://www.dgcmef.gov.bf/'));
+        Http::assertSentCount(7 + 2);                               // sept groupes de pays ; robots.txt et page du Burkina
+        $this->assertSame(['BF' => 'Quotidien n° 4560 – Mercredi 23 décembre 2026', 'SN' => "Sénégal : lancement d'un appel d'offres pour la fibre", 'ZM' => 'Ministry opens tender for rural roads'], Tender::where('kind', 'news')->orderBy('country')->pluck('title', 'country')->all());
+        $this->assertSame([0, 0], [Runner::fresh()->count(), Tender::open()->notices()->count()]);      // jamais mêlées aux offres envoyées
+        $this->actingAs(User::where('role', 'admin')->first());
+        $this->get('/admin/appels-d-offres')->assertOk()->assertDontSee('rural roads');
+        $this->get('/admin/appels-d-offres?vue=actualites')->assertOk()->assertSee('rural roads')->assertSee('GDELT Project');
+        $this->get('/admin/appels-d-offres?vue=actualites&pays=BF')->assertSee('4560')->assertDontSee('rural roads');
+    }
+
+    /** Un site muet est signalé, une panne est réessayée de moins en moins souvent, une page d'accueil mène à la bonne liste. */
+    public function test_etat_des_sources(): void
+    {
+        $list = '<table><tr><th>Objet</th><th>Date limite</th></tr>' . implode('', array_map(fn ($n) => "<tr><td><a href=\"/avis/{$n}\">Acquisition de matériel informatique, lot {$n}</a></td><td>1{$n}/01/2027</td></tr>", [1, 2, 3])) . '</table>';
+        $down = false;
+        $this->pages([
+            'accueil.example/marches/appels-d-offres' => fn () => Http::response($list),
+            'accueil.example/' => Http::response('<article><h3><a href="/a/1">Le ministre reçoit une délégation étrangère</a></h3><time>28 décembre 2026</time></article><article><h3><a href="/a/2">Retour sur la fête de fin d’année du personnel</a></h3><time>27 décembre 2026</time></article><article><h3><a href="/a/3">Une nouvelle salle pour les visiteurs du musée</a></h3><time>26 décembre 2026</time></article><a href="/marches/appels-d-offres">Appels d’offres</a><a href="/marches/resultats">Résultats des appels d’offres</a>'),
+            'muet.example/*' => Http::response('<div id="app"></div>'),
+            'panne.example/*' => function () use (&$down) {
+                return $down ? Http::response('', 500) : Http::response('');
+            },
+        ]);
+        $make = fn ($host) => TenderSource::create(['name' => $host, 'type' => 'page', 'url' => "https://{$host}/", 'country' => 'SN']);
+        Runner::read($home = $make('accueil.example'));
+        $this->assertSame(['ok', 3, 'https://accueil.example/marches/appels-d-offres'], [$home->last_status, $home->last_count, $home->fresh()->found_url]);
+        Runner::read($mute = $make('muet.example'));
+        $this->assertSame(['blind', 0], [$mute->last_status, $mute->fails]);
+
+        $down = true;
+        $broken = $make('panne.example');
+        foreach ([1, 2, 3] as $n) {
+            $this->assertFalse($broken->resting());
+            Runner::read($broken);
+            $this->assertSame(['error', $n], [$broken->last_status, $broken->fails]);
+        }
+        $this->assertTrue($broken->resting());
+        $this->assertNotContains($broken->id, Runner::start('search')->pending);
+        $this->assertContains($broken->id, Runner::start('manual')->pending);
+        Carbon::setTestNow(now()->addDay());
+        $this->assertFalse($broken->resting());
+        $down = false;
+        Runner::read($broken);
+        $this->assertSame(0, $broken->fails);
+    }
+
+    public function test_couverture_et_emetteurs(): void
+    {
+        $this->pages();
+        Runner::all('search');
+        // Chaque pays a au moins un portail, ou une explication
+        $covered = TenderSource::whereNotNull('country')->pluck('country')->unique()->all();
+        $this->assertSame([], array_values(array_diff(array_keys(Countries::ALL), $covered, array_keys(\App\Support\Veille\Directory::GAPS))));
+        $this->assertSame([], array_values(array_intersect($covered, array_keys(\App\Support\Veille\Directory::GAPS))));
+        $this->actingAs(User::where('role', 'admin')->first());
+        $page = $this->get('/admin/appels-d-offres/pays')->assertOk()->assertSee('Portail national non trouvé')->assertSee('Banque mondiale');
+        foreach (Countries::ALL as $c) {
+            $page->assertSee($c[0]);
+        }
+        $csv = $this->get('/admin/appels-d-offres/pays/annuaire')->assertOk()->streamedContent();
+        $this->assertStringContainsString('Mozambique', $csv);
+        $this->get('/admin/appels-d-offres?emetteur=collectivites')->assertSee('DISPOSITIF DE POMPAGE')->assertDontSee('SECURITE PRIVEE');
+        $this->get('/admin/appels-d-offres?emetteur=agences')->assertSee('SECURITE PRIVEE')->assertDontSee('DISPOSITIF DE POMPAGE')->assertDontSee('services traiteur');
+        $this->get('/admin/appels-d-offres?emetteur=organisations')->assertSee('services traiteur')->assertDontSee('SECURITE PRIVEE');
+        $this->get('/admin/appels-d-offres?emetteur=ministeres')->assertOk()->assertDontSee('SECURITE PRIVEE');
+        $this->artisan('bomoko:veille-sources', ['pays' => 'CI'])->expectsOutputToContain('Aucun e-mail envoyé')->assertExitCode(0);
+    }
+
+    /** La tâche planifiée tourne à heure fixe : une recherche de quelques minutes ne doit pas faire sauter l'heure suivante. */
+    public function test_rythme_horaire(): void
+    {
+        $this->assertSame('1', Config::get('every'));
+        Carbon::setTestNow('2026-12-29 10:00:30');
+        $run = TenderRun::create(['trigger' => 'search', 'pending' => []]);
+        $run->update(['finished_at' => now()->addMinutes(12)]);
+        Carbon::setTestNow('2026-12-29 10:30:00');
+        $this->assertFalse(Runner::searchDue());
+        Carbon::setTestNow('2026-12-29 11:00:05');
+        $this->assertTrue(Runner::searchDue());
     }
 }

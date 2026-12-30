@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Avis d'appel d'offres trouvé par la veille. */
 class Tender extends Model
 {
-    protected $fillable = ['tender_source_id', 'hash', 'title', 'reference', 'buyer', 'country', 'category', 'summary', 'url', 'published_at', 'deadline_at', 'score', 'matched', 'status', 'emailed_at', 'last_seen_at'];
-    protected $casts = ['matched' => 'array', 'published_at' => 'date', 'deadline_at' => 'date', 'emailed_at' => 'datetime', 'last_seen_at' => 'datetime'];
+    protected $fillable = ['tender_source_id', 'hash', 'kind', 'title', 'reference', 'buyer', 'country', 'category', 'summary', 'url', 'published_at', 'deadline_at', 'score', 'matched', 'status', 'emailed_at', 'alerted_at', 'last_seen_at'];
+    protected $casts = ['matched' => 'array', 'published_at' => 'date', 'deadline_at' => 'date', 'emailed_at' => 'datetime', 'alerted_at' => 'datetime', 'last_seen_at' => 'datetime'];
 
     public const STATUSES = ['new' => 'À examiner', 'kept' => 'Retenu', 'dismissed' => 'Écarté'];
 
@@ -20,10 +20,16 @@ class Tender extends Model
         return $this->belongsTo(TenderSource::class, 'tender_source_id');
     }
 
-    /** Encore ouvert, ou sans date limite connue. */
+    /** Avis de marchés, sans les actualités. */
+    public function scopeNotices(Builder $q): Builder
+    {
+        return $q->where('kind', 'notice');
+    }
+
+    /** Encore ouvert, ou sans date limite connue et publié depuis moins de deux mois. */
     public function scopeOpen(Builder $q): Builder
     {
-        return $q->where(fn ($w) => $w->whereNull('deadline_at')->orWhere('deadline_at', '>=', today()->toDateString()));
+        return $q->where(fn ($w) => $w->where(fn ($n) => $n->whereNull('deadline_at')->where(fn ($p) => $p->whereNull('published_at')->orWhere('published_at', '>=', today()->subDays(60)->toDateString())))->orWhere('deadline_at', '>=', today()->toDateString()));
     }
 
     public function countryName(): string

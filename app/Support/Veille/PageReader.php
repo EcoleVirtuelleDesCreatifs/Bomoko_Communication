@@ -12,17 +12,20 @@ namespace App\Support\Veille;
 class PageReader
 {
     private const COLUMNS = [
-        'deadline' => '/limite|cl[oô]ture|expir|deadline|closing|remise|d[eé]p[oô]t/iu',
-        'published' => '/publi|posted|mise en ligne|date d.?ajout|lancement/iu',
-        'buyer' => '/autorit|ma[iî]tre|acheteur|entreprise|entit|organi[sz]|minist|structure|buyer|agency|client/iu',
+        'deadline' => '/limite|cl[oô]ture|expir|deadline|closing|remise|d[eé]p[oô]t|abertura|encerr|validade/iu',
+        'published' => '/publi|posted|mise en ligne|date d.?ajout|lancement|lan.{1,3}amento|date du dossier/iu',
+        'buyer' => '/autorit|ma[iî]tre|acheteur|entreprise|entit|organi[sz]|minist|structure|buyer|agency|client|ugea|entidade|procuring/iu',
         'country' => '/pays|country/iu',
-        'title' => '/objet|subject|intitul|titre|title|d[eé]signation|description|libell/iu',
+        'title' => '/objet|objec?to\b|subject|intitul|titre|title|d[eé]signation|description|libell/iu',
         'category' => '/type|cat[eé]gorie|nature|category/iu',
-        'reference' => '/num[eé]ro|number|n[°ºo]\b|r[eé]f/iu',
+        'reference' => '/num[eé]ro|number|n[°ºo]\b|r[eé]f|^concurso$/iu',
     ];
-    private const NOISE = '/^(accueil|contact|lire (la suite|plus)|en savoir plus|voir (plus|tout|d[eé]tails?)|t[eé]l[eé]charger|consulter|suivant|pr[eé]c[eé]dent|read more|next|previous|home|imprimer|aper[cç]u)\b/iu';
+    private const NOISE = '/^(accueil|contact|lire (la suite|plus)|en savoir plus|voir (plus|tout|d[eé]tails?)|t[eé]l[eé]charger|consulter|suivant|pr[eé]c[eé]dent|read more|next|previous|home|imprimer|aper[cç]u|ver detalhes|view (details?|tender|more)|download)\b/iu';
+    /** Un titre qui n'est que le nom d'un organisme. */
+    private const BODY = '/\b(council|authority|agency|minist\w+|corporation|commission|institutions?|enterprise|university|board|company|department|hospital|limited)\b|\([A-Z]{2,}\)$/iu';
+    private const TENDER = '/appel|offre|avis|march[eé]|s[eé]lection|recrutement|consultan|fourniture|travaux|acquisition|tender|bid|procurement|proposal|suppl|services|construction|provision/iu';
     /** Mentions affichées à côté d'un avis auquel on ne peut plus, ou pas encore, répondre. */
-    private const OVER = '/\b(clos|cl[oô]tur[eé]e?s?|ferm[eé]e?|closed|r[eé]sultats?|contract award|attribution|annul[eé]e?|annulation|pr[eé]vision|plan de passation|general procurement notice)\b(?!\s*(le|:))/iu';
+    private const OVER = '/\b(clos|cl[oô]tur[eé]e?s?|ferm[eé]e?|closed|r[eé]sultats?|contract award|awarded|cancell?ed|attribution|annul[eé]e?|annulation|pr[eé]vision|plan de passation|general procurement notice)\b(?!\s*(le|:))/iu';
 
     private \DOMXPath $x;
 
@@ -77,7 +80,7 @@ class PageReader
         $pages = [];
         foreach ($me->x->query('//a[@href]') as $a) {
             $u = $me->absolute($a->getAttribute('href'));
-            if ($u && $base($u) === $base($url) && preg_match('~(?:[?&](?:page|paged)=|/page/)(\d{1,4})(?=[/?&#]|$)~', $u, $m)) {
+            if ($u && $base($u) === $base($url) && preg_match('~(?:[?&](?:page|paged)=|/page/)(\d{1,4})(?=[/?&#]|$)~i', $u, $m)) {
                 $pages[(int) $m[1]] ??= $u;
             }
         }
@@ -85,14 +88,51 @@ class PageReader
             return [];
         }
         ksort($pages);
-        $here = preg_match('~(?:[?&](?:page|paged)=|/page/)(\d{1,4})(?=[/?&#]|$)~', $url, $m) ? (int) $m[1] : (isset($pages[0]) ? 0 : 1);
+        $here = preg_match('~(?:[?&](?:page|paged)=|/page/)(\d{1,4})(?=[/?&#]|$)~i', $url, $m) ? (int) $m[1] : (isset($pages[0]) ? 0 : 1);
         $last = max(array_keys($pages));
         $model = $pages[$last];                                 // les numéros masqués (« … ») suivent le même modèle
         $out = [];
         for ($n = $here + 1; $n <= min($last, $here + 30); $n++) {
-            $out[] = $pages[$n] ?? preg_replace('~((?:[?&](?:page|paged)=|/page/))\d{1,4}~', '${1}' . $n, $model, 1);
+            $out[] = $pages[$n] ?? preg_replace('~((?:[?&](?:page|paged)=|/page/))\d{1,4}~i', '${1}' . $n, $model, 1);
         }
         return $out;
+    }
+
+    /** Liens d'une page d'accueil qui mènent sans doute à la liste des avis, les plus probables d'abord. */
+    public static function listings(string $html, string $url): array
+    {
+        $doc = new \DOMDocument();
+        $old = libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="UTF-8">' . ($html ?: '<p></p>'), LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE);
+        libxml_clear_errors();
+        libxml_use_internal_errors($old);
+        $me = new self($doc, $url, null);
+        $site = fn ($u) => preg_replace('~^www\.~', '', strtolower((string) parse_url($u, PHP_URL_HOST)));
+        $found = [];
+        foreach ($me->x->query('//a[@href]') as $a) {
+            $u = preg_replace('~#.*$~', '', (string) $me->absolute($a->getAttribute('href')));
+            $text = Countries::plain($me->text($a)) . ' ' . Countries::plain((string) parse_url($u, PHP_URL_PATH));
+            if ($u === '' || rtrim($u, '/') === rtrim($url, '/') || $site($u) !== $site($url) || preg_match('~\.(pdf|docx?|xlsx?|zip)$~i', $u) || preg_match('/\b(attribution|resultats?|award\w*|plans?|archives?|clos|closed|login|inscription|registration)\b/', $text)) {
+                continue;
+            }
+            $score = match (true) {
+                (bool) preg_match('/appels? d ?offres?|avis d appel|(open|current|active|latest) (tenders?|bids?)|tender notices?|concursos abertos|appels? a (la )?concurrence/', $text) => 3,
+                (bool) preg_match('/\b(tenders?|bids?|bid notices?|concursos|anuncios|manifestations? d interet|opportunit\w+)\b/', $text) => 2,
+                (bool) preg_match('/\b(marches publics|procurement|avis)\b/', $text) => 1,
+                default => 0,
+            };
+            if ($score) {
+                $found[$u] = max($found[$u] ?? 0, $score);
+            }
+        }
+        arsort($found);
+        return array_slice(array_keys($found), 0, 3);
+    }
+
+    /** Une liste d'avis, et non les actualités d'une page d'accueil : dates limites ou intitulés de marchés. */
+    public static function convincing(array $items): bool
+    {
+        return $items && count(array_filter($items, fn ($i) => $i['deadline'] || preg_match(self::TENDER, $i['title']))) * 2 >= count($items);
     }
 
     private function tables(): array
@@ -265,6 +305,9 @@ class PageReader
         }
         $country = preg_match('~\b(?:pays|country)\s*:?\s*(.{3,40})~iu', $text, $m) ? $m[1] : (mb_strlen($rest) < 160 && Countries::detect($rest) ? $rest : null);
         $buyer = preg_match('~(?:PO/CA|MO/AC|autorit[eé] contractante|ma[iî]tre d.ouvrage|acheteur)\s*:\s*(.{2,90}?)(?=\s+[\p{L}\'’ ]{3,25}:)~iu', $rest, $m) ? $m[1] : null;
+        if (preg_match('~^(\d{1,2}\s+\p{L}{3,9}\.?\s+\d{2,4})\s+(.{8,})$~su', $title, $m) && ($d = Dates::parse($m[1]))) {      // « 29 Dec 26 Tender for… »
+            [$title, $published] = [$m[2], $published ?? $d];
+        }
         // Certaines listes mettent dates et référence dans le même lien que l'intitulé
         $date = '\d{1,2}(?:er)?[\s/.-]+[\p{L}\d]+\.?[\s/.-]+20\d{2}';
         $reference = null;
@@ -285,7 +328,11 @@ class PageReader
     /** Intitulé d'un bloc : titre, puis lien, puis première longue ligne. */
     private function title(\DOMElement $el): ?string
     {
-        $candidates = [$this->heading($el)];
+        $heading = $this->heading($el);
+        if ($heading && preg_match(self::BODY, $heading) && !preg_match('/tender|suppl|provision|construction|services? (for|of)|procurement/iu', $heading) && ($before = $this->before($el)) !== null) {
+            return $before;                                     // l'intitulé précède le nom de l'organisme
+        }
+        $candidates = [$heading];
         foreach ($this->x->query('.//a|.//p|.//strong|.//span|.//div[not(*)]|.//li|.//td', $el) as $n) {
             $before = $this->x->query('preceding::text()[normalize-space()][1]', $n)->item(0);
             if (!$before || !str_ends_with(rtrim($before->textContent), ':') || !str_starts_with($before->getNodePath(), $el->getNodePath() . '/')) {     // « Type : Appel d'offres national » n'est pas un intitulé
@@ -294,6 +341,27 @@ class PageReader
         }
         foreach ($candidates as $t) {
             if ($t !== null && mb_strlen($t) >= 20 && mb_strlen($t) <= 1500 && !preg_match('~^\W*' . Dates::DEADLINE . '|^\W*(pays|country)\b~iu', $t) && !preg_match(self::NOISE, $t)) {
+                return $t;
+            }
+        }
+        // Bloc sans balise : une ligne par information (« CONCURSO PUBLICO: réf. », objet, organisme, « VALIDADE: date »)
+        foreach (preg_match('~^[^:]{3,45}: ~u', $this->text($el)) ? $this->x->query('.//text()[normalize-space()]', $el) : [] as $n) {
+            $t = trim(preg_replace('/\s+/u', ' ', $n->textContent));
+            $before = $this->x->query('preceding::text()[normalize-space()][1]', $n)->item(0);
+            if (mb_strlen($t) >= 15 && mb_strlen($t) <= 1500 && preg_match_all('/\p{L}{4,}/u', $t) >= 2 && !str_ends_with(rtrim((string) $before?->textContent), ':') && !preg_match('~^[^:]{3,45}:~u', $t) && !preg_match('~\b' . Dates::DEADLINE . '~iu', $t) && !preg_match(self::NOISE, $t)) {
+                return $t;
+            }
+        }
+        return null;
+    }
+
+    /** Dernier texte placé avant le titre du bloc. */
+    private function before(\DOMElement $el): ?string
+    {
+        $h = $this->x->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $el)->item(0);
+        foreach (array_reverse(iterator_to_array($this->x->query('preceding::text()[normalize-space()][position() <= 3]', $h))) as $n) {
+            $t = trim(preg_replace('/\s+/u', ' ', $n->textContent));
+            if (str_starts_with($n->getNodePath(), $el->getNodePath() . '/') && mb_strlen($t) >= 12 && !preg_match(self::NOISE, $t)) {
                 return $t;
             }
         }
@@ -349,7 +417,7 @@ class PageReader
 
     private function absolute(string $href): ?string
     {
-        $href = trim($href);
+        $href = str_replace(' ', '%20', trim($href));
         if ($href === '' || $href[0] === '#' || preg_match('~^(javascript|mailto|tel|data):~i', $href)) {
             return null;
         }

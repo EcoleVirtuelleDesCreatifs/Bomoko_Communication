@@ -2,7 +2,9 @@
 
 namespace App\Support\Veille;
 
+use App\Models\Tender;
 use App\Models\TenderSource;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -15,35 +17,82 @@ class Collector
     public const WINDOW = 45;
 
     /** Annonces qui ne sont pas des consultations ouvertes : résultats, attributions, plans et avis généraux. */
-    private const NOT_OPEN = '/^\W*(r[eé]sultats?|general procurement notice|annual procurement plan|avis d.annulation)\b|\b(avis|publication|portant|d[eé]cision)\b.{0,40}\b(r[eé]sultats?|attribution|infructueu|annulation)|\battribution (provisoire|d[eé]finitive|du|des) ?(contrat|march[eé]|lot)?|\bcontract award|\b(GPN|AGPM)\b|avis g[eé]n[eé]rale? de passation|\bplan (annuel )?de passation|proc[eè]s.verbal d.ouverture/iu';
+    private const NOT_OPEN = '/^\W*(r[eé]sultats?|general procurement notice|annual procurement plan|avis d.annulation)\b|\b(avis|publication|portant|d[eé]cision)\b.{0,40}\b(r[eé]sultats?|attribution|infructueu|annulation)|\battribution (provisoire|d[eé]finitive|du|des) ?(contrat|march[eé]|lot)?|\bcontract award|\b(GPN|AGPM)\b|avis g[eé]n[eé]rale? de passation|\bplan (annuel )?de passation|proc[eè]s.verbal d.ouverture|\b(notice of award|intention to award|awarded (tenders?|contracts?)|adjudica[cç][aã]o)\b/iu';
+
+    /** Une actualité n'est gardée que si son titre parle de marchés publics. */
+    private const NEWS = '/appels? d.offres?|march[eé]s? publics?|commande publique|manifestation d.int[eé]r[eê]t|soumission|\btenders?\b|procurement|\bbids?\b|bidding|request for proposals|expression of interest|concurso p[uú]blico|contrata[cç][aã]o p[uú]blica|licita[cç]/iu';
+
+    /** Pays groupés par codes FIPS, attendus par GDELT. */
+    private const FIPS = ['ZA' => 'SF', 'AO' => 'AO', 'BJ' => 'BN', 'BW' => 'BC', 'BF' => 'UV', 'BI' => 'BY', 'CV' => 'CV', 'CM' => 'CM', 'KM' => 'CN', 'CG' => 'CF', 'CD' => 'CG', 'CI' => 'IV', 'DJ' => 'DJ', 'ER' => 'ER', 'SZ' => 'WZ', 'ET' => 'ET', 'GA' => 'GB', 'GM' => 'GA', 'GH' => 'GH', 'GN' => 'GV', 'GW' => 'PU', 'GQ' => 'EK', 'KE' => 'KE', 'LS' => 'LT', 'LR' => 'LI',
+        'MG' => 'MA', 'MW' => 'MI', 'ML' => 'ML', 'MU' => 'MP', 'MR' => 'MR', 'MZ' => 'MZ', 'NA' => 'WA', 'NE' => 'NG', 'NG' => 'NI', 'UG' => 'UG', 'CF' => 'CT', 'RW' => 'RW', 'ST' => 'TP', 'SN' => 'SG', 'SC' => 'SE', 'SL' => 'SL', 'SO' => 'SO', 'SD' => 'SU', 'SS' => 'OD', 'TZ' => 'TZ', 'TD' => 'CD', 'TG' => 'TO', 'ZM' => 'ZA', 'ZW' => 'ZI'];
+
+    /** Annonces reconnues par la dernière lecture, avant tri : zéro signifie que la page n'a pas été comprise. */
+    public static int $raw = 0;
 
     /** @return array<int, array<string, ?string>> */
     public static function collect(TenderSource $source): array
     {
+        self::$raw = 0;
         $raw = match ($source->type) {
             'worldbank' => self::worldBank($source->url),
             'ted' => self::ted($source->url),
             'ocds' => self::ocds($source->url),
             'undp' => self::undp(Fetcher::page($source->url), $source->url),
             'rss' => self::rss(Fetcher::page($source->url)),
-            'page' => self::pages($source),
+            'gdelt' => self::gdelt($source->url),
+            'page' => self::located($source),
             default => [],
         };
+        self::$raw = count($raw);
         return self::normalize($raw, $source);
+    }
+
+    /** Lit l'adresse saisie ; si elle ne contient pas de liste d'avis, cherche la bonne page sur le même site et la retient. */
+    private static function located(TenderSource $source): array
+    {
+        if ($source->found_url) {
+            try {
+                if ($items = self::pages($source, $source->found_url)) {
+                    return $items;
+                }
+            } catch (SourceException) {
+            }
+            $source->found_url = null;                          // la page a bougé : repartir de l'adresse saisie
+        }
+        $html = null;
+        $items = self::pages($source, $source->url, $html);
+        $home = in_array(parse_url($source->url, PHP_URL_PATH), [null, '', '/'], true);
+        if ($source->kind === 'news' || $source->link_pattern || ($items && (!$home || PageReader::convincing($items)))) {
+            return $items;
+        }
+        foreach (PageReader::listings((string) $html, $source->url) as $url) {
+            try {
+                $better = self::pages($source, $url);
+            } catch (SourceException) {
+                continue;
+            }
+            if (PageReader::convincing($better)) {
+                $source->found_url = mb_substr($url, 0, 500);
+                return $better;
+            }
+        }
+        return [];
     }
 
     /**
      * Liste d'un portail, page après page : 4 pages au moins, puis tant qu'elles contiennent des avis récents.
      * Une page suivante illisible n'empêche pas de garder les précédentes.
+     * Entre deux lectures complètes (une par jour), s'arrête à la première page sans rien de nouveau.
      */
-    private static function pages(TenderSource $source): array
+    private static function pages(TenderSource $source, string $from, ?string &$first = null): array
     {
-        $html = Fetcher::page($source->url);
+        $html = $first = Fetcher::page($from);
+        $quick = $source->exists && Cache::has("veille.complet.{$source->id}");
         $out = $seen = [];
         $stop = microtime(true) + 35;
-        $pause = Fetcher::delay($source->url);
+        $pause = Fetcher::delay($from);
         $recent = today()->subDays(10)->toDateString();
-        foreach ([null, ...PageReader::next($html, $source->url)] as $n => $url) {
+        foreach ([null, ...PageReader::next($html, $from)] as $n => $url) {
             if ($url) {
                 if ($n > 25 || microtime(true) + $pause > $stop) {
                     break;
@@ -57,32 +106,51 @@ class Collector
                     break;
                 }
             }
-            $items = PageReader::read($html, $url ?? $source->url, $source->link_pattern);
+            $items = PageReader::read($html, $url ?? $from, $source->link_pattern);
             $new = array_filter($items, fn ($i) => !isset($seen[$i['title'] . $i['url']]));
             foreach ($new as $i) {
                 $seen[$i['title'] . $i['url']] = true;
                 if ($n && !$i['published'] && !$i['deadline'] && array_filter($out, fn ($o) => $o['deadline'])) {
                     continue;                                   // sans date et loin dans la liste : avis ancien
                 }
-                $out[] = ($i['url'] === $url ? ['url' => $source->url] : []) + $i;
+                $out[] = ($i['url'] === $url ? ['url' => $from] : []) + $i;
+            }
+            if ($quick && self::known($source, $new)) {
+                break;
             }
             if ($n >= 3 && !array_filter($new, fn ($i) => $i['published'] && $i['published'] >= $recent)) {
                 break;
             }
+        }
+        if ($source->exists && $out && !$quick) {
+            Cache::put("veille.complet.{$source->id}", 1, now()->addHours(20));
         }
         // Dates sans libellé : si l'une est à venir, ce sont des dates limites et les dates passées sont des avis clos
         $guess = array_filter(array_column($out, 'guess'));
         return $guess && max($guess) >= today()->toDateString() ? array_filter($out, fn ($i) => empty($i['guess']) || $i['guess'] >= today()->toDateString()) : $out;
     }
 
+    /** Tous ces avis sont-ils déjà enregistrés pour cette source ? */
+    private static function known(TenderSource $source, array $items): bool
+    {
+        $titles = array_unique(array_map(fn ($i) => self::title($i['title']), $items));
+        return !$titles || Tender::where('tender_source_id', $source->id)->whereIn('title', $titles)->distinct()->count('title') >= count($titles);
+    }
+
+    private static function title(?string $text): string
+    {
+        return Str::limit(Str::squish(html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5)), 900);
+    }
+
     /** Pays, dates et textes contrôlés ; avis clos, trop anciens ou hors de la zone retirés. */
     public static function normalize(array $raw, TenderSource $source): array
     {
         $out = [];
-        $old = today()->subDays(self::WINDOW)->toDateString();
+        $news = $source->kind === 'news';
+        $old = today()->subDays($news ? 30 : self::WINDOW)->toDateString();
         foreach ($raw as $r) {
-            $title = Str::limit(Str::squish(html_entity_decode(strip_tags((string) ($r['title'] ?? '')), ENT_QUOTES | ENT_HTML5)), 900);
-            if (mb_strlen($title) < 8 || preg_match(self::NOT_OPEN, $title) || !preg_match('~^https?://~i', (string) ($r['url'] ?? ''))) {
+            $title = self::title($r['title'] ?? '');
+            if (mb_strlen($title) < 8 || (!$news && preg_match(self::NOT_OPEN, $title)) || !preg_match('~^https?://~i', (string) ($r['url'] ?? ''))) {
                 continue;
             }
             $country = $source->country === Countries::REGION ? (Countries::detect($title) ?? Countries::REGION) : ($source->country ?: (isset(Countries::ALL[$r['country'] ?? '']) ? $r['country'] : (Countries::detect($r['country'] ?? '') ?? (($r['country'] ?? null) ? null : Countries::detect($title . ' ' . ($r['summary'] ?? '')) ?? Countries::detect(str_replace(['/', '-'], ' ', (string) parse_url($r['url'], PHP_URL_PATH)))))));
@@ -90,11 +158,17 @@ class Collector
                 continue;
             }
             [$pub, $end] = [$r['published'] ?? null, $r['deadline'] ?? null];
+            if ($news) {
+                [$pub, $end] = [$pub ?? Dates::parse($title), null];
+                if (!$pub || $pub > today()->toDateString()) {
+                    continue;                                   // une actualité sans date ne peut pas être située
+                }
+            }
             if ($end ? $end < today()->toDateString() : ($pub && $pub < $old)) {
                 continue;
             }
             $cut = fn ($k, $n) => filled($r[$k] ?? null) ? Str::limit(Str::squish(strip_tags((string) $r[$k])), $n - 3) : null;
-            $item = ['title' => $title, 'reference' => $cut('reference', 120), 'buyer' => $cut('buyer', 250), 'category' => $cut('category', 120), 'country' => $country,
+            $item = ['kind' => $news ? 'news' : 'notice', 'title' => $title, 'reference' => $cut('reference', 120), 'buyer' => $cut('buyer', 250), 'category' => $cut('category', 120), 'country' => $country,
                 'published_at' => $pub, 'deadline_at' => $end, 'url' => mb_substr($r['url'], 0, 1000), 'summary' => $cut('summary', 900)];
             $out[self::hash($item)] ??= $item;
         }
@@ -105,7 +179,7 @@ class Collector
     public static function hash(array $i): string
     {
         $t = Countries::plain($i['title']);
-        return sha1(strlen($t) >= 60 ? $i['country'] . '|' . substr($t, 0, 220) : $i['country'] . '|' . $t . '|' . $i['reference'] . '|' . $i['url']);
+        return sha1((($i['kind'] ?? '') === 'news' ? 'news|' : '') . (strlen($t) >= 60 ? $i['country'] . '|' . substr($t, 0, 220) : $i['country'] . '|' . $t . '|' . $i['reference'] . '|' . $i['url']));
     }
 
     private static function worldBank(string $url): array
@@ -188,6 +262,39 @@ class Collector
         return $out;
     }
 
+    /** Articles de presse des sept derniers jours, par groupes de pays ; GDELT demande cinq secondes entre deux appels. */
+    private static function gdelt(string $url): array
+    {
+        $out = [];
+        $error = null;
+        $read = 0;
+        foreach (array_chunk(array_intersect_key(self::FIPS, array_flip(Config::countries())), 8) as $n => $codes) {
+            if ($n && !app()->runningUnitTests()) {
+                sleep(6);
+            }
+            $where = implode(' OR ', array_map(fn ($c) => 'sourcecountry:' . $c, $codes));
+            try {
+                $data = Fetcher::json($url . '?' . http_build_query(['query' => '("appel d\'offres" OR "call for tenders" OR "tender notice") ' . (count($codes) > 1 ? "({$where})" : $where),
+                    'mode' => 'artlist', 'format' => 'json', 'maxrecords' => 250, 'timespan' => '7d', 'sort' => 'datedesc'], '', '&', PHP_QUERY_RFC3986));
+                $read++;
+            } catch (SourceException) {
+                $error = new SourceException('GDELT n\'a pas répondu ou limite les demandes : nouvel essai à la prochaine recherche.');
+                continue;
+            }
+            foreach ($data['articles'] ?? [] as $a) {
+                $title = preg_replace(["/(\\b\\p{L}{1,2}['’]) /u", '/ ([,.])/'], '$1', (string) ($a['title'] ?? ''));     // GDELT écrit « appel d' offres »
+                if (!preg_match(self::NEWS, $title)) {
+                    continue;
+                }
+                $code = Countries::detect($title);
+                $out[] = ['title' => $title, 'url' => $a['url'] ?? '', 'buyer' => $a['domain'] ?? null, 'category' => 'Presse',
+                    'country' => $code && $code !== Countries::REGION ? Countries::name($code) : ($a['sourcecountry'] ?? null),
+                    'published' => preg_match('/^(\d{4})(\d{2})(\d{2})/', (string) ($a['seendate'] ?? ''), $m) ? "{$m[1]}-{$m[2]}-{$m[3]}" : null];
+            }
+        }
+        return $read ? $out : throw ($error ?? new SourceException('Aucun pays suivi.'));
+    }
+
     /** Chaque avis est un lien : « Title … Ref No … UNDP Office/Country … Process … Deadline … Posted … ». */
     public static function undp(string $html, string $url): array
     {
@@ -225,7 +332,13 @@ class Collector
         foreach ($doc->xpath('//*[local-name()="item" or local-name()="entry"]') as $i) {
             $text = Str::squish(html_entity_decode(strip_tags((string) ($i->description ?: $i->summary ?: $i->content)), ENT_QUOTES | ENT_HTML5));
             $time = strtotime((string) ($i->pubDate ?: $i->published ?: $i->updated ?: $i->children('http://purl.org/dc/elements/1.1/')->date));
-            $out[] = ['title' => (string) $i->title, 'url' => trim((string) $i->link) ?: (string) ($i->link['href'] ?? ''), 'summary' => $text ?: null, 'published' => $time ? date('Y-m-d', $time) : null, 'deadline' => Dates::after(Dates::DEADLINE, $text)];
+            $title = (string) $i->title;
+            if ($text !== '' && preg_match('/^\W*(avis d.)?appels? d.offres?\W*$/iu', $title)) {
+                [$title, $text] = [$text, ''];                  // Bénin : l'intitulé est dans la description
+            }
+            // Le flux du Bénin donne une adresse sans « s » ; le portail est www.marches-publics.bj
+            $link = str_replace('//www.marches-public.bj/', '//www.marches-publics.bj/', trim((string) $i->link) ?: (string) ($i->link['href'] ?? ''));
+            $out[] = ['title' => $title, 'url' => $link, 'buyer' => trim((string) $i->author) ?: null, 'summary' => $text ?: null, 'published' => $time ? date('Y-m-d', $time) : null, 'deadline' => Dates::after(Dates::DEADLINE, $text)];
         }
         return $out;
     }

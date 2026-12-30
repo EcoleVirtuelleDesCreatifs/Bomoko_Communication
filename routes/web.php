@@ -81,6 +81,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::prefix('appels-d-offres')->name('veille.')->group(function () {
             Route::get('/', [Admin\TenderController::class, 'index'])->name('index');
             Route::get('export', [Admin\TenderController::class, 'export'])->name('export');
+            Route::get('pays', [Admin\TenderController::class, 'countries'])->name('countries');
+            Route::get('pays/annuaire', [Admin\TenderController::class, 'directory'])->name('directory');
             Route::put('offres/{tender}', [Admin\TenderController::class, 'update'])->name('update');
             Route::middleware('admin')->group(function () {
                 Route::post('etape', [Admin\TenderController::class, 'step'])->name('step');
