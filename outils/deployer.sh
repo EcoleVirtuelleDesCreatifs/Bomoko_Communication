@@ -18,15 +18,26 @@ main() {
 
   echo "1/5 Sauvegarde de la base"
   cnf=$(mktemp); trap 'rm -f "$cnf"' EXIT
-  # Accès lus dans la configuration du site, sans jamais les afficher
-  DB_NAME=$(CNF="$cnf" php -r '
+  # Accès lus dans la configuration du site, sans jamais les afficher. SQLite : copie cohérente faite par le moteur lui-même.
+  local kind; kind=$(CNF="$cnf" OUT="${file%.gz}" php -r '
     require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-    $c = config("database.connections." . config("database.default")); if (!in_array($c["driver"], ["mysql", "mariadb"], true)) { fwrite(STDERR, "La base n\u{2019}est pas MySQL.\n"); exit(1); }
+    $c = config("database.connections." . config("database.default"));
+    if ($c["driver"] === "sqlite") {
+        $db = Illuminate\Support\Facades\DB::connection(); $out = getenv("OUT"); $db->statement("VACUUM INTO " . $db->getPdo()->quote($out));
+        $copy = new PDO("sqlite:" . $out); $n = fn ($p) => (int) $p->query("select count(*) from users")->fetchColumn();
+        if ($copy->query("pragma integrity_check")->fetchColumn() !== "ok" || $n($copy) !== $n($db->getPdo())) { fwrite(STDERR, "Copie incorrecte.\n"); exit(1); }
+        echo "sqlite"; exit;
+    }
+    if (!in_array($c["driver"], ["mysql", "mariadb"], true)) { fwrite(STDERR, "Type de base non prévu.\n"); exit(1); }
     $q = fn ($v) => "\"" . addcslashes((string) $v, "\\\"") . "\"";
-    file_put_contents(getenv("CNF"), "[client]\nhost=" . $q($c["host"]) . "\nport=" . (int) $c["port"] . "\nuser=" . $q($c["username"]) . "\npassword=" . $q($c["password"]) . "\n"); echo $c["database"];')
-  local dump; dump=$(command -v mysqldump || command -v mariadb-dump) || { echo "ARRÊT : mysqldump introuvable, donc pas de sauvegarde. Rien n'a été changé."; exit 1; }
-  "$dump" --defaults-extra-file="$cnf" --single-transaction --no-tablespaces "$DB_NAME" | gzip > "$file"
-  gunzip -c "$file" | tail -c 400 | grep -q "Dump completed" || { echo "ARRÊT : sauvegarde incomplète. Rien n'a été changé."; exit 1; }
+    file_put_contents(getenv("CNF"), "[client]\nhost=" . $q($c["host"]) . "\nport=" . (int) $c["port"] . "\nuser=" . $q($c["username"]) . "\npassword=" . $q($c["password"]) . "\n"); echo $c["database"];') || { echo "ARRÊT : sauvegarde impossible. Rien n'a été changé."; exit 1; }
+  if [ "$kind" = sqlite ]; then
+    gzip "${file%.gz}"; gzip -t "$file"
+  else
+    local dump; dump=$(command -v mysqldump || command -v mariadb-dump) || { echo "ARRÊT : mysqldump introuvable, donc pas de sauvegarde. Rien n'a été changé."; exit 1; }
+    "$dump" --defaults-extra-file="$cnf" --single-transaction --no-tablespaces "$kind" | gzip > "$file"
+    gunzip -c "$file" | tail -c 400 | grep -q "Dump completed" || { echo "ARRÊT : sauvegarde incomplète. Rien n'a été changé."; exit 1; }
+  fi
   echo "    $file ($(du -h "$file" | cut -f1))"
 
   echo "2/5 Récupération du code"
