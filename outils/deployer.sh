@@ -11,7 +11,7 @@ main() {
   [ -f .env ] || { echo "ARRÊT : pas de fichier .env ici ($PWD)."; exit 1; }
   php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "ARRÊT : PHP 8.2 ou plus est nécessaire."; exit 1; }
   git diff --quiet HEAD -- || { echo "ARRÊT : des fichiers du site ont été modifiés sur le serveur. Rien n'a été changé."; git status --short --untracked-files=no; exit 1; }
-  umask 077
+  local mask; mask=$(umask); umask 077                            # sauvegarde lisible par le seul propriétaire
   old=$(git rev-parse HEAD)
   dir=storage/app/private/sauvegardes; mkdir -p "$dir"
   file="$dir/base-$(date +%Y%m%d-%H%M%S).sql.gz"
@@ -39,6 +39,8 @@ main() {
     gunzip -c "$file" | tail -c 400 | grep -q "Dump completed" || { echo "ARRÊT : sauvegarde incomplète. Rien n'a été changé."; exit 1; }
   fi
   echo "    $file ($(du -h "$file" | cut -f1))"
+
+  umask "$mask"
 
   echo "2/5 Récupération du code"
   git fetch -q origin "$branch"
