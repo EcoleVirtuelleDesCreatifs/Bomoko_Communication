@@ -503,6 +503,9 @@ class AdminStateController extends Controller
                         }
                         unset($media);
                     }
+                    if ($key === 'ads') {
+                        $value = $this->storeAdVisuals($value);
+                    }
                     DB::table('admin_data')->updateOrInsert(['key' => $key], [
                         'value' => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), 'updated_at' => now(),
                     ]);
@@ -849,6 +852,38 @@ class AdminStateController extends Controller
         }
 
         return $out;
+    }
+
+    /**
+     * Visuels publicitaires reçus en base64 → fichiers sous /storage/medias/pubs, octets inchangés
+     * (un GIF reste animé). Sans cela, chaque page publique embarquerait l'image entière.
+     * Le nom dépend du contenu : un visuel remplacé change d'adresse, donc pas de cache périmé.
+     */
+    private function storeAdVisuals(array $ads): array
+    {
+        foreach ($ads as &$ad) {
+            $visual = $ad['visual'] ?? '';
+            if (! is_string($visual) || ! str_starts_with($visual, 'data:image/')) {
+                continue;
+            }
+            $bytes = base64_decode(explode(',', $visual, 2)[1] ?? '', true);
+            abort_unless(is_string($bytes) && strlen($bytes) <= 10 * 1024 * 1024, 422, 'Visuel publicitaire invalide ou supérieur à 10 Mo.');
+            $ext = match (@getimagesizefromstring($bytes)['mime'] ?? '') {
+                'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', default => null,
+            };
+            abort_unless($ext, 422, 'Format de visuel publicitaire non pris en charge.');
+            $file = 'medias/pubs/'.substr(hash('sha256', $bytes), 0, 32).'.'.$ext;
+            $abs = storage_path('app/public/'.$file);
+            if (! is_file($abs)) {
+                if (! is_dir(dirname($abs))) {
+                    mkdir(dirname($abs), 0775, true);
+                }
+                abort_unless(file_put_contents($abs, $bytes) === strlen($bytes), 500, 'Le visuel publicitaire n’a pas pu être enregistré.');
+            }
+            $ad['visual'] = asset('storage/'.$file);
+        }
+
+        return $ads;
     }
 
     private function syncEvents(array $items): void
