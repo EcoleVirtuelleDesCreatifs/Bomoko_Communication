@@ -135,10 +135,10 @@ Artisan::command('bomoko:veille {--maintenant : Lancer sans attendre le jour pr�
 
 Artisan::command('bomoko:veille-sources {pays? : Code du pays, par exemple SN}', function () {
     $bad = 0;
-    $sources = \App\Models\TenderSource::where('is_active', true)->where('type', '!=', 'manual')->when($this->argument('pays'), fn ($q, $c) => $q->where('country', strtoupper($c)))->orderBy('position')->get();
+    $sources = \App\Models\TenderSource::where('is_active', true)->whereNotIn('type', ['manual', 'internal'])->when($this->argument('pays'), fn ($q, $c) => $q->where('country', strtoupper($c)))->orderBy('position')->get();
     foreach ($sources as $s) {
         [$found, $new] = \App\Support\Veille\Runner::read($s);
-        $bad += in_array($s->last_status, ['error', 'blind'], true) ? 1 : 0;
+        $bad += in_array($s->last_status, ['error', 'blind', 'restricted', 'odd'], true) ? 1 : 0;
         $this->line(sprintf('%-18s %-46s %4d avis, %d nouveaux. %s', $s->state()[0], Str::limit($s->name, 44), $found, $new, $s->last_message));
     }
     $this->info("{$sources->count()} source(s) lue(s), {$bad} à revoir. Aucun e-mail envoyé.");

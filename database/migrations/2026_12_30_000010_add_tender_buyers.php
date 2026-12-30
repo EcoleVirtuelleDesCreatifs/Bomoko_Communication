@@ -6,7 +6,6 @@ use App\Support\Veille\Config;
 use App\Support\Veille\Directory;
 use App\Support\Veille\Countries;
 use App\Support\Veille\Issuer;
-use App\Support\Veille\Runner;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +42,6 @@ return new class extends Migration
                 Setting::put(['veille_' . $key => trim($saved . "\n" . implode("\n", $add))]);
             }
         }
-        Runner::rescore();
     }
 
     public function down(): void

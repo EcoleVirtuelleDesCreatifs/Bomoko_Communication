@@ -108,19 +108,28 @@ Aucune compilation front n'est nécessaire (pas de Node/Vite) : Bootstrap 5.3, B
 
 ## 4 quater. Radar BOMOKO (veille des appels d'offres)
 
-Tableau de bord › Radar BOMOKO. Le site écoute les portails publics des 49 pays d'Afrique subsaharienne, les bailleurs et la presse. Il cherche chaque heure, garde tous les marchés et note chaque avis selon les mots-clés de l'agence. Une nouvelle offre prioritaire part tout de suite par e-mail ; le récapitulatif part une fois par semaine (lundi 7 h par défaut).
+Tableau de bord › Radar BOMOKO. Outil interne : il écoute les portails publics des 49 pays d'Afrique subsaharienne, les bailleurs et la presse, classe chaque avis d'après le catalogue d'expertises de BOMOKO, puis suit les candidatures.
 
-- **Offres** : tous les marchés ouverts, du plus récent au plus ancien ; onglets « Pour BOMOKO » et « Actualités » ; filtres par pays, émetteur (ministères, collectivités…) et source ; export CSV.
-- **Pays** : portails de chaque pays, état de lecture, nombre d'avis et d'actualités ; annuaire complet en CSV.
-- **Émetteurs** : annuaire des ministères, collectivités, organismes et organisations repérés dans les avis, rempli à chaque recherche ; clic sur un nom pour voir ses marchés ; export CSV.
-- **Sources** : ajouter un portail ou le site d'un ministère, puis « Essayer ». Avec une page d'accueil, le radar cherche lui-même la liste des avis. « Illisible » : page lue, mais aucun avis reconnu.
-- **Réglages** : rythme de la recherche, alerte immédiate et sa note minimale, rappel des offres retenues trois jours avant la date limite, destinataires, jour et heure du récapitulatif, pays, mots-clés.
+**Première chose à faire après la mise à jour** : ouvrir **Catalogue** et valider les prestations. Tant qu'aucune n'est « Expertise directe » ou « Avec un partenaire », tout reste « À vérifier » et aucune alerte ne part.
+
+- **Synthèse** : priorités, échéances, tâches, décisions en attente, état des sources, résultats commerciaux ; avertit si la tâche planifiée est arrêtée.
+- **Radar** : onglets Pour BOMOKO, À vérifier, Futures opportunités, Retenues, Tous les marchés, Archivés, Écartées, Actualités ; filtres et vues enregistrées ; ajout manuel d'un avis.
+- **Fiche d'un marché** : preuve du classement, publications, historique des dates, éligibilité, priorité commerciale, décision GO / NO GO, étapes, tâches, pièces, commentaires. Deux fiches d'un même marché se réunissent et se séparent.
+- **Classement** : direct, partiel, en partenariat, à vérifier, hors cible. Un terme précédé de `?` est trop général pour suffire seul.
+- **Candidatures** : analyse, décision, préparation, validation, soumise, remportée, perdue, abandonnée. Aucune offre n'est envoyée automatiquement.
+- **Référentiel** : pièces, références, CV, partenaires, inscriptions fournisseurs ; fichiers privés dans `storage/app/private/radar` (à inclure dans la sauvegarde).
+- **Droits** (Utilisateurs › Radar BOMOKO) : direction (décide, règle le catalogue), responsable commercial (montants et pièces confidentielles), chargé de veille (trie et qualifie), collaborateur (consulte, commente, coche les tâches). Les anciens rédacteurs deviennent chargés de veille ; un nouvel utilisateur n'a pas d'accès par défaut.
+- **E-mails** : nouvelle offre prioritaire dès qu'une source est lue, changement sur une offre suivie, rappels J-30, J-15, J-7, J-3 et J-1, tâches, pièces qui expirent, source stratégique en panne. La table `radar_notifications` empêche les doublons et retente un échec cinq fois au plus.
+- **Acheteurs** : annuaire des ministères, collectivités, organismes et organisations repérés dans les avis, rempli à chaque recherche ; clic sur un nom pour voir ses marchés ; export CSV.
+- **Sources** : ajouter un portail ou le site d'un ministère, puis « Essayer ». Avec une page d'accueil, le radar cherche lui-même la liste des avis. États : opérationnelle, aucun avis ouvert, lecture partielle, résultat inhabituel, illisible, indisponible, accès restreint, à la main, suspendue.
+- **Réglages** : rythme de la recherche, alerte immédiate et sa note minimale, rappel des offres retenues trois jours avant la date limite, destinataires, récapitulatif quotidien ou hebdomadaire, pays, expressions trompeuses.
 - **Déclenchement** : tâche planifiée `php artisan schedule:run` chaque minute, ou `php artisan bomoko:veille` chaque heure. Sans elle, la recherche n'avance que lorsque quelqu'un visite le site ou ouvre le radar. Lancer tout de suite avec envoi : `php artisan bomoko:veille --maintenant`.
 - **Contrôle des sources** : `php artisan bomoko:veille-sources` lit chaque source et affiche son état, sans e-mail. Ajouter un code de pays pour n'en lire qu'un : `php artisan bomoko:veille-sources SN`.
 - **Pannes** : une source en erreur est réessayée à chaque recherche, puis une fois par jour après 3 échecs, une fois par semaine après 10.
 - **Données ouvertes (OCDS)** : Afrique du Sud, Rwanda et Tanzanie sont lues par leur interface officielle. Dans l'adresse d'une source OCDS, le radar remplace `{from}` (il y a dix jours), `{start}` (il y a deux mois), `{to}` (aujourd'hui) et `{offset}` (numéro du premier avis de la page).
+- **Pas encore fait** : lecture des PDF et OCR, synthèse par IA, codes de double authentification, WhatsApp, veille concurrentielle.
 - **Limites** : le programme se présente, respecte robots.txt et ne contourne aucune protection. Les sites fermés aux programmes sont listés « à consulter vous-même ».
-- **Code** : `app/Support/Veille/` (`Collector` lit les sources, `PageReader` repère les avis d'une page, `Scorer` calcule la note, `Runner` conduit le passage, `Config` et `Directory` contiennent les valeurs de départ et l'annuaire).
+- **Code** : `app/Support/Veille/` (`Collector` lit les sources, `PageReader` repère les avis d'une page, `Scorer` classe selon `Catalogue`, `Notice` reconnaît le type d'avis, `Matcher` rapproche les doublons, `Notifier` envoie sans répéter, `Priority` calcule la priorité, `Runner` conduit le passage, `Config` et `Directory` contiennent les valeurs de départ et l'annuaire).
 
 ## 5. Organisation du code
 

@@ -8,9 +8,11 @@
         <tr><td valign="top" style="padding:16px 0;border-bottom:1px solid #F1EADD;word-break:break-word">
           <p style="margin:0 0 4px;font-size:13px;line-height:1.5;color:#6B5E55"><strong style="color:#765A0C">{{ $t->countryName() }}</strong>@if($t->buyer) · {{ $t->buyer }}@endif</p>
           <p style="margin:0;font-size:16px;line-height:1.45"><a href="{{ $t->url }}" style="color:#3A2218;font-weight:bold">{{ \Illuminate\Support\Str::limit($t->title, 260) }}</a></p>
+          @if(isset($notes[$t->id]))<p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#B3261E"><strong>{{ $notes[$t->id] }}</strong></p>@endif
           <p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#2B2420">{{ $t->publishedLabel() }}</p>
           <p style="margin:2px 0 0;font-size:14px;line-height:1.5;color:#2B2420">@if($t->deadline_at)Date limite : <strong>{{ $t->deadline_at->locale('fr')->isoFormat('D MMMM YYYY') }}</strong> ({{ mb_strtolower($t->deadlineLabel()) }})@else Date limite à vérifier sur le site @endif</p>
           <p style="margin:2px 0 0;font-size:13px;line-height:1.5;color:#6B5E55">{{ $t->source->name }}@if($t->reference) · réf. {{ $t->reference }}@endif</p>
+          <p style="margin:2px 0 0;font-size:13px;line-height:1.5;color:#6B5E55">{{ \App\Support\Veille\Scorer::CLASSES[$t->relevance] }}, pertinence {{ $t->score }} sur 100. {{ \App\Models\Tender::ELIGIBILITY[$t->eligibility][0] }}. <a href="{{ route('admin.veille.show', $t) }}" style="color:#765A0C">Voir la fiche</a></p>
         </td></tr>
         @endforeach
       </table>

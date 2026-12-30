@@ -58,6 +58,7 @@ class UserController extends Controller
             'name' => 'required|string|max:120',
             'email' => ['required', 'email', 'max:160', Rule::unique('users', 'email')->ignore($u->id)],
             'role' => 'required|in:admin,editor',
+            'radar_role' => ['sometimes', 'nullable', Rule::in(array_keys(User::RADAR_ROLES))],
             'password' => $u->exists ? 'nullable|string|min:8|max:72|confirmed' : 'exclude',
         ], [], ['name' => 'nom', 'role' => 'rôle', 'password' => 'mot de passe']);
         if (empty($data['password'])) {

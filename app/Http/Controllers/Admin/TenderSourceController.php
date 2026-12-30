@@ -16,7 +16,7 @@ class TenderSourceController extends Controller
 {
     public function index()
     {
-        return view('admin.veille.sources', ['sources' => TenderSource::withCount('tenders')->orderBy('position')->orderBy('id')->get()]);
+        return view('admin.veille.sources', ['sources' => TenderSource::where('type', '!=', 'internal')->withCount('tenders')->with(['checks' => fn ($q) => $q->latest('id')->limit(8)])->orderBy('position')->orderBy('id')->get()]);
     }
 
     public function create()
@@ -50,12 +50,14 @@ class TenderSourceController extends Controller
 
     public function toggle(TenderSource $source)
     {
+        abort_if($source->type === 'internal', 404);
         $source->update(['is_active' => !$source->is_active]);
         return back()->with('status', $source->name . ($source->is_active ? ' : suivie.' : ' : mise en pause.'));
     }
 
     public function destroy(TenderSource $source)
     {
+        abort_if($source->type === 'internal', 404);
         $source->delete();
         return redirect()->route('admin.veille.sources.index')->with('status', 'Source supprimée, avec ses avis.');
     }
@@ -80,7 +82,7 @@ class TenderSourceController extends Controller
         return response()->json([
             'message' => $items ? count($items) . ' avis ouvert(s) reconnu(s). Vérifiez que les intitulés et les dates sont justes.' . ($source->found_url ? ' Page trouvée sur ce site : ' . $source->found_url : '') : "Aucun avis ouvert reconnu. Vérifiez que l'adresse mène bien à la liste des avis, ou précisez la partie d'adresse commune.",
             'items' => array_map(fn ($i) => ['title' => $i['title'], 'country' => Countries::name($i['country']), 'published' => $i['published_at'] ? date('d/m/Y', strtotime($i['published_at'])) : null, 'deadline' => $i['deadline_at'] ? date('d/m/Y', strtotime($i['deadline_at'])) : null, 'url' => $i['url'],
-                'score' => $scorer->rate($i['title'], trim($i['summary'] . ' ' . $i['category']), $i['country'])['score']], array_slice($items, 0, 8)),
+                'score' => $scorer->rate($i['title'], trim($i['summary'] . ' ' . $i['category']))['score']], array_slice($items, 0, 8)),
         ]);
     }
 
@@ -96,7 +98,7 @@ class TenderSourceController extends Controller
                 }
             }],
             'kind' => 'sometimes|in:' . implode(',', array_keys(TenderSource::KINDS)),
-            'country' => 'nullable|in:' . Countries::REGION . ',' . implode(',', array_keys(Countries::ALL)), 'link_pattern' => 'nullable|string|max:190', 'note' => 'nullable|string|max:255',
+            'country' => 'nullable|in:' . Countries::REGION . ',' . implode(',', array_keys(Countries::ALL)), 'family' => 'nullable|in:' . implode(',', array_keys(TenderSource::FAMILIES)), 'language' => 'nullable|string|max:40', 'priority' => 'sometimes|required|integer|in:1,2,3', 'terms' => 'nullable|string|max:255', 'link_pattern' => 'nullable|string|max:190', 'note' => 'nullable|string|max:255',
         ], [], ['name' => 'nom', 'url' => 'adresse', 'country' => 'pays']);
         return $data + ['is_active' => $request->boolean('is_active', true)];
     }

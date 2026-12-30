@@ -206,7 +206,7 @@ TXT . "\n" . self::EXCLUDED_MORE;
         ['name' => "Côte d'Ivoire : SIGOMAP", 'type' => 'manual', 'url' => 'https://sigomap.gouv.ci/', 'country' => 'CI', 'note' => 'Compte nécessaire pour soumissionner.'],
     ];
 
-    private const DEFAULTS = ['enabled' => '1', 'emails' => "afriquinfos.all@gmail.com\nbilebossombra@bomoko-africa.com", 'day' => '1', 'hour' => '7', 'min_score' => '30', 'countries' => '', 'keywords' => self::KEYWORDS, 'ignored' => self::IGNORED, 'excluded' => self::EXCLUDED, 'empty_mail' => '1', 'every' => '1', 'blink' => '1', 'alert' => '1', 'remind' => '1', 'alert_score' => '60'];
+    private const DEFAULTS = ['enabled' => '1', 'emails' => "afriquinfos.all@gmail.com\nbilebossombra@bomoko-africa.com", 'day' => '1', 'hour' => '7', 'min_score' => '30', 'countries' => '', 'keywords' => self::KEYWORDS, 'ignored' => self::IGNORED, 'excluded' => self::EXCLUDED, 'empty_mail' => '1', 'every' => '1', 'blink' => '1', 'alert' => '1', 'remind' => '1', 'remind_days' => '30,15,7,3,1', 'rhythm' => 'week', 'alert_score' => '60'];
 
     public static function get(string $key): string
     {
@@ -257,6 +257,12 @@ TXT . "\n" . self::EXCLUDED_MORE;
     public static function alertScore(): int
     {
         return max(1, min(100, (int) self::get('alert_score')));
+    }
+
+    /** Paliers de rappel, en jours avant la date limite. @return array<int, int> */
+    public static function reminders(): array
+    {
+        return array_values(array_unique(array_filter(array_map('intval', explode(',', self::get('remind_days'))), fn ($d) => $d >= 1 && $d <= 90)));
     }
 
     /** @return array<string, array{0: string, 1: int}>  expression simplifiée => [expression, points] */

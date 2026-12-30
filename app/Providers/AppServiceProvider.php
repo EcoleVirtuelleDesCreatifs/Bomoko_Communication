@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Models\Client;
+use App\Models\User;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -21,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        foreach (User::RADAR_ABILITIES as $right) {
+            Gate::define('radar.' . $right, fn (User $user) => $user->radar($right));
+        }
         Carbon::setLocale('fr');
         Paginator::useBootstrapFive();
         setlocale(LC_TIME, 'fr_FR.UTF-8', 'fr_FR', 'fr');

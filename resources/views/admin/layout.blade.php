@@ -40,6 +40,9 @@
       ['admin.seo.404', 'exclamation-octagon', 'Erreurs 404', ['admin.seo.404']],
     ]],
   ];
+  if (!auth()->user()->radar('view')) {
+    $menu = array_map(fn ($g) => [$g[0], array_values(array_filter($g[1], fn ($i) => $i[0] !== 'admin.veille.index'))], $menu);
+  }
   if (auth()->user()->isAdmin()) {
     $menu[3][1][] = ['admin.redirections.index', 'signpost-split', 'Redirections', ['admin.redirections.*']];
     $menu[] = ['Administration', [

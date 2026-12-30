@@ -1,5 +1,5 @@
 @extends('admin.layout')
-@section('title', 'Radar BOMOKO : émetteurs')
+@section('title', 'Radar BOMOKO : acheteurs')
 @section('actions')<a href="{{ route('admin.veille.buyers.export', request()->query()) }}" class="btn btn-sm btn-light"><i class="bi bi-download me-1"></i>Exporter (CSV)</a>@endsection
 @section('content')
 @php use App\Support\Veille\Issuer; @endphp

@@ -87,6 +87,7 @@
     } catch { alert('Le changement n\'a pas été enregistré. Rechargez la page et réessayez.'); }
   }));
   $$('[data-check]').forEach(b => b.addEventListener('click', () => $$('.country-grid input').forEach(i => { i.checked = b.dataset.check === '1'; })));
+  $$('#catalogue [data-direct]').forEach(b => b.addEventListener('click', () => { const f = b.closest('fieldset'); $$('select', f).forEach(s => { s.value = 'direct'; }); f.dispatchEvent(new Event('input', {bubbles: true})); }));
   /* Essai d'une source avant enregistrement */
   $('#sourceTest')?.addEventListener('click', async e => {
     const f = $('#sourceForm'), out = $('#sourceResult'), b = e.currentTarget;

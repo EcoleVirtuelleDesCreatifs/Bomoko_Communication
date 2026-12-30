@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\TenderDigestMail;
+use App\Models\RadarService;
 use App\Models\Tender;
 use App\Models\TenderRun;
 use App\Models\TenderSource;
@@ -33,6 +34,7 @@ class VeilleTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-12-29 09:00:00');      // un mardi
         Http::preventStrayRequests();
+        RadarService::query()->update(['status' => 'direct']);          // catalogue validé ; l'état de départ est contrôlé dans RadarV3Test
     }
 
     private function pages(array $extra = []): void
@@ -83,14 +85,14 @@ class VeilleTest extends TestCase
     public function test_note_de_pertinence(): void
     {
         $s = new Scorer();
-        $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate('Recrutement d’un prestataire chargé du Branding de la CFEF', null, 'CD')['score']);
+        $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate('Recrutement d’un prestataire chargé du Branding de la CFEF', null)['score']);
         $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate('Appui à la communication du Guinea Development Board')['score']);
         $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate('Élaboration de stratégies de communication')['score']);
         $this->assertSame(0, $s->rate('Politique des Nouvelles Technologies de l’Information et de la Communication')['score']);
         $this->assertSame(0, $s->rate('Réseau de télécommunications rural')['score']);
-        $this->assertSame(0, $s->rate('Études du service postal au compte du Ministère de la Communication', null, 'GN')['score']);
+        $this->assertSame(0, $s->rate('Études du service postal au compte du Ministère de la Communication', null)['score']);
         $this->assertLessThan(Config::minScore(), $s->rate('Travaux de construction d’un centre de communication')['score']);
-        $this->assertSame(0, $s->rate('Sécurité privée du siège', null, 'CI')['score']);        // le pays seul ne suffit pas
+        $this->assertSame(0, $s->rate('Sécurité privée du siège', null)['score']);        // le pays seul ne suffit pas
     }
 
     public function test_passage_complet_puis_envoi(): void
@@ -308,7 +310,8 @@ class VeilleTest extends TestCase
         }
         $this->assertTrue($j['finished']);
         $this->assertSame($j['total'], $j['done']);
-        $this->get('/admin/appels-d-offres')->assertOk()->assertSee('Branding')->assertSee('services traiteur')->assertSee('6 offre(s) pas encore envoyée(s)');
+        $this->get('/admin/appels-d-offres?vue=toutes')->assertOk()->assertSee('Branding')->assertSee('services traiteur');
+        $this->get('/admin/appels-d-offres')->assertOk()->assertSee('6 offre(s) pas encore envoyée(s)');
         $this->get('/admin/appels-d-offres?vue=pertinentes')->assertOk()->assertSee('Branding')->assertDontSee('services traiteur');
         $this->get('/admin/appels-d-offres?vue=toutes&pays=BI')->assertSee('services traiteur')->assertDontSee('Branding');
         $t = Tender::where('title', 'like', '%Branding%')->first();
@@ -327,13 +330,12 @@ class VeilleTest extends TestCase
         Mail::assertSent(TenderDigestMail::class, fn ($m) => $m->heading === "5 appels d'offres ouverts");
 
         // Réglages
-        $ok = ['emails' => "a@example.ci, b@example.ci", 'day' => 3, 'hour' => 8, 'every' => 12, 'min_score' => 40, 'countries' => ['CI', 'SN'], 'keywords' => "traiteur = 80", 'enabled' => 1, 'empty_mail' => 0];
-        $this->get('/admin/appels-d-offres/reglages')->assertOk()->assertSee('stratégie de communication = 70');
+        $ok = ['emails' => "a@example.ci, b@example.ci", 'day' => 3, 'hour' => 8, 'every' => 12, 'min_score' => 40, 'countries' => ['CI', 'SN'], 'enabled' => 1, 'empty_mail' => 0];
+        $this->get('/admin/appels-d-offres/reglages')->assertOk()->assertSee('Jours de rappel');
         $this->put('/admin/appels-d-offres/reglages', ['emails' => 'pas-une-adresse'] + $ok)->assertSessionHasErrors('emails');
         $this->put('/admin/appels-d-offres/reglages', $ok)->assertSessionHasNoErrors();
         $this->assertSame([['a@example.ci', 'b@example.ci'], ['CI', 'SN'], 40], [Config::emails(), Config::countries(), Config::minScore()]);
         $this->assertSame([], array_filter(Config::lines('excluded')));
-        $this->assertSame(90, (int) Tender::where('title', 'like', '%traiteur%')->value('score') + 10);
 
         // Sources
         $this->get('/admin/appels-d-offres/sources')->assertOk()->assertSee('Le site répond par une erreur (503)');
@@ -349,7 +351,7 @@ class VeilleTest extends TestCase
         $this->assertNull($s->fresh());
 
         // Un rédacteur consulte et trie les offres, sans toucher aux réglages
-        User::where('role', 'admin')->update(['role' => 'editor']);
+        User::where('role', 'admin')->update(['role' => 'editor', 'radar_role' => 'veille']);
         $this->actingAs(User::first());
         $this->get('/admin/appels-d-offres')->assertOk()->assertDontSee('Lancer la veille');
         $this->get('/admin/appels-d-offres/reglages')->assertForbidden();
@@ -449,10 +451,10 @@ class VeilleTest extends TestCase
         }
         $csv = $this->get('/admin/appels-d-offres/pays/annuaire')->assertOk()->streamedContent();
         $this->assertStringContainsString('Mozambique', $csv);
-        $this->get('/admin/appels-d-offres?emetteur=collectivites')->assertSee('DISPOSITIF DE POMPAGE')->assertDontSee('SECURITE PRIVEE');
-        $this->get('/admin/appels-d-offres?emetteur=agences')->assertSee('SECURITE PRIVEE')->assertDontSee('DISPOSITIF DE POMPAGE')->assertDontSee('services traiteur');
-        $this->get('/admin/appels-d-offres?emetteur=organisations')->assertSee('services traiteur')->assertDontSee('SECURITE PRIVEE');
-        $this->get('/admin/appels-d-offres?emetteur=ministeres')->assertOk()->assertDontSee('SECURITE PRIVEE');
+        $this->get('/admin/appels-d-offres?vue=toutes&emetteur=collectivites')->assertSee('DISPOSITIF DE POMPAGE')->assertDontSee('SECURITE PRIVEE');
+        $this->get('/admin/appels-d-offres?vue=toutes&emetteur=agences')->assertSee('SECURITE PRIVEE')->assertDontSee('DISPOSITIF DE POMPAGE')->assertDontSee('services traiteur');
+        $this->get('/admin/appels-d-offres?vue=toutes&emetteur=organisations')->assertSee('services traiteur')->assertDontSee('SECURITE PRIVEE');
+        $this->get('/admin/appels-d-offres?vue=toutes&emetteur=ministeres')->assertOk()->assertDontSee('SECURITE PRIVEE');
         $this->artisan('bomoko:veille-sources', ['pays' => 'CI'])->expectsOutputToContain('Aucun e-mail envoyé')->assertExitCode(0);
     }
 
@@ -498,10 +500,10 @@ class VeilleTest extends TestCase
     {
         $s = new Scorer();
         foreach (['CONTRATACAO DE AGENCIA DE COMUNICACAO', 'CAMPANHA DE COMUNICACAO SOBRE A VACINACAO', 'PRODUCAO AUDIOVISUAL DE SPOTS'] as $t) {
-            $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate($t, null, 'MZ')['score'], $t);
+            $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate($t, null)['score'], $t);
         }
         foreach (['TECNOLOGIAS DE INFORMACAO E COMUNICACAO', 'INSTITUTO NACIONAL DAS COMUNICACOES', 'OBRAS DE REQUALIFICACAO DO LABORATORIO'] as $t) {
-            $this->assertLessThan(Config::minScore(), $s->rate($t, null, 'MZ')['score'], $t);
+            $this->assertLessThan(Config::minScore(), $s->rate($t, null)['score'], $t);
         }
     }
 
@@ -513,7 +515,7 @@ class VeilleTest extends TestCase
         $this->get('/admin/appels-d-offres/emetteurs')->assertOk()->assertSee('CONSEIL REGIONAL WORODOUGOU')->assertSee('Centre National de Prévention');
         $this->get('/admin/appels-d-offres/emetteurs?nature=collectivites')->assertSee('CONSEIL REGIONAL WORODOUGOU')->assertDontSee('Centre National de Prévention');
         $this->assertStringContainsString('WORODOUGOU', $this->get('/admin/appels-d-offres/emetteurs/export')->assertOk()->streamedContent());
-        $this->get('/admin/appels-d-offres?acheteur=CONSEIL+REGIONAL+WORODOUGOU')->assertSee('DISPOSITIF DE POMPAGE')->assertDontSee('SECURITE PRIVEE');
+        $this->get('/admin/appels-d-offres?vue=toutes&acheteur=CONSEIL+REGIONAL+WORODOUGOU')->assertSee('DISPOSITIF DE POMPAGE')->assertDontSee('SECURITE PRIVEE');
     }
 
     public function test_rappel_des_offres_retenues(): void

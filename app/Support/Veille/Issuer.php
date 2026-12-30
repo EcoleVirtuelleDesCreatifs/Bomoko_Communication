@@ -34,7 +34,7 @@ class Issuer
     public static function record(?string $name, ?string $country, TenderSource $source): void
     {
         $plain = Countries::plain($name);
-        if (strlen($plain) < 3 || $source->kind === 'news') {
+        if (strlen($plain) < 3 || $source->kind === 'news' || $source->type === 'internal') {
             return;
         }
         $buyer = TenderBuyer::firstOrNew(['key' => sha1($country . '|' . $plain)]);

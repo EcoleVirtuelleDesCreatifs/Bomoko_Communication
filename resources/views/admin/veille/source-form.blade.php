@@ -10,8 +10,11 @@
   <x-admin.select name="country" label="Pays" :options="$countries" :value="$source->country" empty="Plusieurs pays (lu dans chaque avis)" />
   <x-admin.select name="kind" label="Contenu" :options="\App\Models\TenderSource::KINDS" :value="$source->kind ?: 'notice'" />
   <x-admin.select name="type" label="Lecture" :options="\App\Models\TenderSource::TYPES" :value="$source->type" />
-  <details class="mb-3"{{ $source->link_pattern || $source->note ? ' open' : '' }}><summary class="small fw-semibold mb-2">Options</summary>
+  <div class="row"><div class="col-md-6"><x-admin.select name="family" label="Famille" :options="\App\Models\TenderSource::FAMILIES" :value="$source->family" empty="À préciser" /></div><div class="col-md-6"><x-admin.input name="language" label="Langue" :value="$source->language" placeholder="Français" /></div></div>
+  <x-admin.select name="priority" label="Priorité" :options="\App\Models\TenderSource::PRIORITIES" :value="$source->priority ?: 2" />
+  <details class="mb-3"{{ $source->terms || $source->link_pattern || $source->note ? ' open' : '' }}><summary class="small fw-semibold mb-2">Options</summary>
     <x-admin.input name="link_pattern" label="Partie d'adresse commune aux avis" :value="$source->link_pattern" placeholder="/avis/" help="Seulement si la détection automatique se trompe. Plusieurs possibilités : séparez-les par |" />
+    <x-admin.input name="terms" label="Conditions d'accès et de réutilisation" :value="$source->terms" />
     <x-admin.input name="note" label="Note" :value="$source->note" /></details>
   <x-admin.check name="is_active" label="Suivre ce site" :checked="$source->is_active" />
   <button class="btn btn-brun">Enregistrer</button> <button type="button" class="btn btn-light" id="sourceTest"><i class="bi bi-eye me-1"></i>Essayer</button>

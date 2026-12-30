@@ -78,14 +78,54 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('newsletter', [Admin\NewsletterController::class, 'store'])->name('newsletter.store');
         Route::delete('newsletter/{subscriber}', [Admin\NewsletterController::class, 'destroy'])->name('newsletter.destroy');
 
-        Route::prefix('appels-d-offres')->name('veille.')->group(function () {
+        Route::prefix('appels-d-offres')->name('veille.')->middleware('can:radar.view')->group(function () {
             Route::get('/', [Admin\TenderController::class, 'index'])->name('index');
             Route::get('export', [Admin\TenderController::class, 'export'])->name('export');
             Route::get('pays', [Admin\TenderController::class, 'countries'])->name('countries');
             Route::get('pays/annuaire', [Admin\TenderController::class, 'directory'])->name('directory');
             Route::get('emetteurs', [Admin\TenderController::class, 'buyers'])->name('buyers');
             Route::get('emetteurs/export', [Admin\TenderController::class, 'buyersExport'])->name('buyers.export');
-            Route::put('offres/{tender}', [Admin\TenderController::class, 'update'])->name('update');
+            Route::get('synthese', [Admin\TenderController::class, 'dashboard'])->name('dashboard');
+            Route::post('vues', [Admin\TenderController::class, 'saveView'])->name('views.save');
+            Route::delete('vues/{index}', [Admin\TenderController::class, 'deleteView'])->whereNumber('index')->name('views.delete');
+            Route::get('candidatures', [Admin\QualificationController::class, 'bids'])->name('bids');
+            Route::get('offres/{tender}', [Admin\QualificationController::class, 'show'])->whereNumber('tender')->name('show');
+            Route::post('offres/{tender}/commentaires', [Admin\QualificationController::class, 'comment'])->name('comment');
+            Route::post('taches/{task}/bascule', [Admin\QualificationController::class, 'toggleTask'])->name('tasks.toggle');
+            Route::get('referentiel', [Admin\RadarAssetController::class, 'index'])->name('assets.index');
+            Route::get('referentiel/{asset}/fichier', [Admin\RadarAssetController::class, 'download'])->whereNumber('asset')->name('assets.download');
+            Route::middleware('can:radar.sort')->group(function () {
+                Route::put('offres/{tender}', [Admin\TenderController::class, 'update'])->name('update');
+                Route::get('offres/ajouter', [Admin\QualificationController::class, 'create'])->name('create');
+                Route::post('offres', [Admin\QualificationController::class, 'store'])->name('store');
+                Route::put('offres/{tender}/classement', [Admin\QualificationController::class, 'classify'])->name('classify');
+                Route::put('offres/{tender}/statut-officiel', [Admin\QualificationController::class, 'official'])->name('official');
+                Route::put('offres/{tender}/eligibilite', [Admin\QualificationController::class, 'checks'])->name('checks');
+                Route::put('offres/{tender}/evaluation', [Admin\QualificationController::class, 'bid'])->name('bid');
+                Route::put('offres/{tender}/etape', [Admin\QualificationController::class, 'stage'])->name('stage');
+                Route::put('offres/{tender}/pieces', [Admin\QualificationController::class, 'assets'])->name('bid.assets');
+                Route::post('offres/{tender}/taches', [Admin\QualificationController::class, 'task'])->name('tasks.store');
+                Route::delete('taches/{task}', [Admin\QualificationController::class, 'deleteTask'])->name('tasks.destroy');
+                Route::post('offres/{tender}/reunir', [Admin\QualificationController::class, 'merge'])->name('merge');
+                Route::post('offres/{tender}/separer', [Admin\QualificationController::class, 'split'])->name('split');
+            });
+            Route::middleware('can:radar.documents')->group(function () {
+                Route::get('referentiel/ajouter', [Admin\RadarAssetController::class, 'create'])->name('assets.create');
+                Route::post('referentiel', [Admin\RadarAssetController::class, 'save'])->name('assets.store');
+                Route::get('referentiel/{asset}', [Admin\RadarAssetController::class, 'edit'])->whereNumber('asset')->name('assets.edit');
+                Route::put('referentiel/{asset}', [Admin\RadarAssetController::class, 'save'])->name('assets.update');
+                Route::delete('referentiel/{asset}', [Admin\RadarAssetController::class, 'destroy'])->name('assets.destroy');
+            });
+            Route::middleware('can:radar.decide')->group(function () {
+                Route::put('offres/{tender}/decision', [Admin\QualificationController::class, 'decide'])->name('decide');
+                Route::get('catalogue', [Admin\RadarCatalogueController::class, 'index'])->name('catalogue');
+                Route::put('catalogue', [Admin\RadarCatalogueController::class, 'update'])->name('catalogue.update');
+                Route::get('catalogue/ajouter', [Admin\RadarCatalogueController::class, 'create'])->name('services.create');
+                Route::post('catalogue', [Admin\RadarCatalogueController::class, 'save'])->name('services.store');
+                Route::get('catalogue/{service}', [Admin\RadarCatalogueController::class, 'edit'])->name('services.edit');
+                Route::put('catalogue/{service}', [Admin\RadarCatalogueController::class, 'save'])->name('services.update');
+                Route::delete('catalogue/{service}', [Admin\RadarCatalogueController::class, 'destroy'])->name('services.destroy');
+            });
             Route::middleware('admin')->group(function () {
                 Route::post('etape', [Admin\TenderController::class, 'step'])->name('step');
                 Route::post('envoyer', [Admin\TenderController::class, 'send'])->middleware('throttle:5,1,veille-envoi')->name('send');

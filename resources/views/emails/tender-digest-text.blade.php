@@ -11,7 +11,7 @@ Le Radar BOMOKO a bien fonctionné, mais aucun nouvel avis ne correspond à vos 
 {!! $t->countryName() !!} : {!! $t->title !!}
 {!! $t->publishedLabel('DD/MM/YYYY') !!}
 {!! $t->deadline_at ? 'Date limite : ' . $t->deadline_at->format('d/m/Y') : 'Date limite à vérifier sur le site' !!}
-{!! $t->url !!}
+{!! isset($notes[$t->id]) ? $notes[$t->id] . "\n" : '' !!}{!! $t->url !!}
 @endforeach
 @endforeach
 

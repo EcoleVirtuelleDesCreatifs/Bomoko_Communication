@@ -16,9 +16,6 @@ class Collector
     /** Ancienneté maximale d'un avis sans date limite. */
     public const WINDOW = 45;
 
-    /** Annonces qui ne sont pas des consultations ouvertes : résultats, attributions, plans et avis généraux. */
-    private const NOT_OPEN = '/^\W*(r[eé]sultats?|general procurement notice|annual procurement plan|avis d.annulation)\b|\b(avis|publication|portant|d[eé]cision)\b.{0,40}\b(r[eé]sultats?|attribution|infructueu|annulation)|\battribution (provisoire|d[eé]finitive|du|des) ?(contrat|march[eé]|lot)?|\bcontract award|\b(GPN|AGPM)\b|avis g[eé]n[eé]rale? de passation|\bplan (annuel )?de passation|proc[eè]s.verbal d.ouverture|\b(notice of award|intention to award|awarded (tenders?|contracts?)|adjudica[cç][aã]o)\b/iu';
-
     /** Une actualité n'est gardée que si son titre parle de marchés publics. */
     private const NEWS = '/appels? d.offres?|march[eé]s? publics?|commande publique|manifestation d.int[eé]r[eê]t|soumission|\btenders?\b|procurement|\bbids?\b|bidding|request for proposals|expression of interest|concurso p[uú]blico|contrata[cç][aã]o p[uú]blica|licita[cç]/iu';
 
@@ -28,11 +25,21 @@ class Collector
 
     /** Annonces reconnues par la dernière lecture, avant tri : zéro signifie que la page n'a pas été comprise. */
     public static int $raw = 0;
+    /** Lecture interrompue avant la fin de la liste. */
+    public static bool $partial = false;
+    /** Lecture courte, arrêtée aux avis déjà connus : son volume ne se compare pas aux lectures complètes. */
+    public static bool $quick = false;
+    /** Le site écrit lui-même qu'aucun marché n'est en cours. */
+    public static bool $empty = false;
+    /** Avis de suivi (plans, annulations, résultats) trouvés pendant la lecture. @var array<int, array<string, mixed>> */
+    public static array $signals = [];
+
+    private const EMPTY = '/aucun (march|avis|appel)|pas de (march|avis|appel)|pas d.(avis|appels?)|no (open |current |active )?(tenders?|bids?|procurement|opportunit)|nenhum (concurso|an[uú]ncio)/iu';
 
     /** @return array<int, array<string, ?string>> */
     public static function collect(TenderSource $source): array
     {
-        self::$raw = 0;
+        [self::$raw, self::$partial, self::$quick, self::$empty, self::$signals] = [0, false, false, false, []];
         $raw = match ($source->type) {
             'worldbank' => self::worldBank($source->url),
             'ted' => self::ted($source->url),
@@ -87,7 +94,8 @@ class Collector
     private static function pages(TenderSource $source, string $from, ?string &$first = null): array
     {
         $html = $first = Fetcher::page($from);
-        $quick = $source->exists && Cache::has("veille.complet.{$source->id}");
+        $quick = self::$quick = $source->exists && Cache::has("veille.complet.{$source->id}");
+        self::$empty = self::$empty || preg_match(self::EMPTY, strip_tags($html));
         $out = $seen = [];
         $stop = microtime(true) + 35;
         $pause = Fetcher::delay($from);
@@ -95,6 +103,7 @@ class Collector
         foreach ([null, ...PageReader::next($html, $from)] as $n => $url) {
             if ($url) {
                 if ($n > 25 || microtime(true) + $pause > $stop) {
+                    self::$partial = true;
                     break;
                 }
                 if ($pause && !app()->runningUnitTests()) {
@@ -103,6 +112,7 @@ class Collector
                 try {
                     $html = Fetcher::page($url);
                 } catch (SourceException) {
+                    self::$partial = true;
                     break;
                 }
             }
@@ -150,7 +160,8 @@ class Collector
         $old = today()->subDays($news ? 30 : self::WINDOW)->toDateString();
         foreach ($raw as $r) {
             $title = self::title($r['title'] ?? '');
-            if (mb_strlen($title) < 8 || (!$news && preg_match(self::NOT_OPEN, $title)) || !preg_match('~^https?://~i', (string) ($r['url'] ?? ''))) {
+            $nature = $news ? null : (($r['nature'] ?? null) ?: Notice::nature($title));
+            if (mb_strlen($title) < 8 || $nature === 'skip' || !preg_match('~^https?://~i', (string) ($r['url'] ?? ''))) {
                 continue;
             }
             $country = $source->country === Countries::REGION ? (Countries::detect($title) ?? Countries::REGION) : ($source->country ?: (isset(Countries::ALL[$r['country'] ?? '']) ? $r['country'] : (Countries::detect($r['country'] ?? '') ?? (($r['country'] ?? null) ? null : Countries::detect($title . ' ' . ($r['summary'] ?? '')) ?? Countries::detect(str_replace(['/', '-'], ' ', (string) parse_url($r['url'], PHP_URL_PATH)))))));
@@ -170,6 +181,11 @@ class Collector
             $cut = fn ($k, $n) => filled($r[$k] ?? null) ? Str::limit(Str::squish(strip_tags((string) $r[$k])), $n - 3) : null;
             $item = ['kind' => $news ? 'news' : 'notice', 'title' => $title, 'reference' => $cut('reference', 120), 'buyer' => $cut('buyer', 250), 'category' => $cut('category', 120), 'country' => $country,
                 'published_at' => $pub, 'deadline_at' => $end, 'url' => mb_substr($r['url'], 0, 1000), 'summary' => $cut('summary', 900)];
+            $item += ['type' => $nature === 'forecast' ? 'plan' : Notice::type($title, $item['category']), 'candidate' => Notice::candidate($title, $item['summary']), 'budget' => $r['budget'] ?? null, 'currency' => $r['currency'] ?? null, 'lots' => $r['lots'] ?? null, 'deadline_time' => $r['time'] ?? null, 'codes' => $r['codes'] ?? null];
+            if ($nature) {
+                self::$signals[] = ['nature' => $nature] + ($nature === 'forecast' ? ['kind' => 'forecast'] : []) + $item;
+                continue;
+            }
             $out[self::hash($item)] ??= $item;
         }
         return $out;
@@ -179,7 +195,7 @@ class Collector
     public static function hash(array $i): string
     {
         $t = Countries::plain($i['title']);
-        return sha1((($i['kind'] ?? '') === 'news' ? 'news|' : '') . (strlen($t) >= 60 ? $i['country'] . '|' . substr($t, 0, 220) : $i['country'] . '|' . $t . '|' . $i['reference'] . '|' . $i['url']));
+        return sha1((in_array($i['kind'] ?? '', ['news', 'forecast'], true) ? $i['kind'] . '|' : '') . (strlen($t) >= 60 ? $i['country'] . '|' . substr($t, 0, 220) : $i['country'] . '|' . $t . '|' . $i['reference'] . '|' . $i['url']));
     }
 
     private static function worldBank(string $url): array
@@ -188,7 +204,7 @@ class Collector
         $min = today()->subDays(self::WINDOW)->toDateString();
         for ($page = 0; $page < 4; $page++) {
             $data = Fetcher::json($url . '?' . http_build_query(['format' => 'json', 'rows' => 500, 'os' => $page * 500, 'srt' => 'noticedate', 'order' => 'desc',
-                'notice_type_exact' => 'Request for Expression of Interest^Invitation for Bids^Invitation for Prequalification',
+                'notice_type_exact' => 'Request for Expression of Interest^Invitation for Bids^Invitation for Prequalification^General Procurement Notice',
                 'fl' => 'id,notice_type,noticedate,submission_deadline_date,project_ctry_name,contact_ctry_name,project_name,bid_reference_no,bid_description,contact_organization'], '', '&', PHP_QUERY_RFC3986));
             $rows = $data['procnotices'] ?? throw new SourceException('Réponse illisible : le format de cette source a peut-être changé.');
             foreach ($rows as $n) {
@@ -196,10 +212,10 @@ class Collector
                 if ($date && $date < $min) {
                     return $out;
                 }
-                $out[] = ['title' => $n['bid_description'] ?? '', 'reference' => $n['bid_reference_no'] ?? $n['id'], 'buyer' => $n['contact_organization'] ?? null,
-                    'category' => ['Request for Expression of Interest' => "Manifestation d'intérêt", 'Invitation for Bids' => "Appel d'offres", 'Invitation for Prequalification' => 'Préqualification'][$n['notice_type'] ?? ''] ?? null,
+                $out[] = ['title' => ($n['bid_description'] ?? '') ?: (($n['notice_type'] ?? '') === 'General Procurement Notice' ? 'Avis général : ' . ($n['project_name'] ?? '') : ''), 'reference' => $n['bid_reference_no'] ?? $n['id'], 'buyer' => $n['contact_organization'] ?? null,
+                    'category' => ['Request for Expression of Interest' => "Manifestation d'intérêt", 'Invitation for Bids' => "Appel d'offres", 'Invitation for Prequalification' => 'Préqualification', 'General Procurement Notice' => 'Avis général de passation'][$n['notice_type'] ?? ''] ?? null,
                     'country' => $n['project_ctry_name'] ?? $n['contact_ctry_name'] ?? null, 'published' => $date, 'deadline' => Dates::parse($n['submission_deadline_date'] ?? ''),
-                    'url' => 'https://projects.banquemondiale.org/fr/projects-operations/procurement-detail/' . $n['id'], 'summary' => isset($n['project_name']) ? 'Projet : ' . $n['project_name'] : null];
+                    'url' => 'https://projects.banquemondiale.org/fr/projects-operations/procurement-detail/' . $n['id'], 'summary' => isset($n['project_name']) ? 'Projet : ' . $n['project_name'] : null, 'nature' => ($n['notice_type'] ?? '') === 'General Procurement Notice' ? 'forecast' : null];
             }
             if (count($rows) < 500) {
                 break;
@@ -262,6 +278,7 @@ class Collector
                 if ($page === 0) {
                     throw $e;
                 }
+                self::$partial = true;
                 break;                                          // garder les pages déjà lues
             }
             $end = null;
@@ -275,7 +292,10 @@ class Collector
                 $named = $text === '' || preg_match_all('/\p{L}{3,}/u', $title) >= 4;       // sinon « title » est une simple référence
                 $out[] = ['title' => $named ? $title : $text, 'reference' => $named ? ($t['id'] ?? $r['ocid'] ?? null) : ($title ?: ($r['ocid'] ?? null)), 'buyer' => $r['buyer']['name'] ?? $t['procuringEntity']['name'] ?? null,
                     'category' => $t['procurementMethodDetails'] ?? $t['mainProcurementCategory'] ?? null, 'country' => null, 'published' => Dates::parse($r['date'] ?? ''),
-                    'deadline' => $end, 'url' => collect($t['documents'] ?? [])->pluck('url')->filter()->first() ?: (self::PORTALS[$host] ?? 'https://' . $host . '/'), 'summary' => $named && $text !== $title ? $text : null];
+                    'deadline' => $end, 'url' => collect($t['documents'] ?? [])->pluck('url')->filter()->first() ?: (self::PORTALS[$host] ?? 'https://' . $host . '/'), 'summary' => $named && $text !== $title ? $text : null,
+                    'budget' => ($t['value']['amount'] ?? 0) > 0 ? (float) $t['value']['amount'] : null, 'currency' => isset($t['value']['currency']) ? substr((string) $t['value']['currency'], 0, 3) : null, 'time' => preg_match('/T(\d\d:\d\d)/', (string) ($t['tenderPeriod']['endDate'] ?? ''), $h) && $h[1] !== '00:00' ? $h[1] : null,
+                    'codes' => collect($t['items'] ?? [])->map(fn ($i) => $i['classification']['id'] ?? null)->filter()->unique()->take(30)->implode(' ') ?: null,
+                    'lots' => count($t['lots'] ?? []) > 1 ? array_map(fn ($l) => ['title' => Str::limit(Str::squish((string) ($l['title'] ?? $l['description'] ?? '')), 250), 'amount' => $l['value']['amount'] ?? null, 'currency' => $l['value']['currency'] ?? null], array_slice($t['lots'], 0, 40)) : null];
             }
             if (str_contains($url, '{offset}')) {
                 $next = count($rows) < $size || ($sorted && (!$end || $end < today()->toDateString())) ? null : $at(($page + 1) * $size);

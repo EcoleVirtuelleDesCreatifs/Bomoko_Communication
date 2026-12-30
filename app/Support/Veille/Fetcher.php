@@ -43,7 +43,7 @@ class Fetcher
     {
         $body = $r->body();
         if (in_array($r->status(), [401, 403, 429], true) || preg_match('~<title>\s*(just a moment|vérification en cours|attention required|access denied)|cf-challenge|/cdn-cgi/challenge-platform|checking your browser~iu', substr($body, 0, 20000))) {
-            throw new SourceException('Ce site bloque les programmes automatiques : à consulter à la main.');
+            throw new SourceException('Ce site bloque les programmes automatiques : à consulter à la main.', restricted: true);
         }
         if (!$r->successful()) {
             throw new SourceException($r->status() === 404 ? 'Page introuvable (404) : l\'adresse a changé.' : "Le site répond par une erreur ({$r->status()}).");
@@ -106,7 +106,7 @@ class Fetcher
             }
         }
         if (!$best[1]) {
-            throw new SourceException('Le site demande de ne pas lire cette page automatiquement (robots.txt) : à consulter à la main.');
+            throw new SourceException('Le site demande de ne pas lire cette page automatiquement (robots.txt) : à consulter à la main.', restricted: true);
         }
     }
 
