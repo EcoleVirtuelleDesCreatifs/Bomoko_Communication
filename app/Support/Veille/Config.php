@@ -19,6 +19,55 @@ class Config
     /** Note à partir de laquelle un avis est présenté comme prioritaire. */
     public const HIGH = 60;
 
+    /** Ajouts du 30 décembre 2026 : portugais, et termes courants des portails anglophones. */
+    public const KEYWORDS_MORE = <<<'TXT'
+conseil en communication = 70
+communication digitale = 60
+supports de communication = 50
+spots publicitaires = 50
+media services = 60
+advertising services = 60
+radio spots = 50
+public awareness = 50
+communication materials = 50
+agência de comunicação = 70
+estratégia de comunicação = 70
+plano de comunicação = 70
+campanha de comunicação = 70
+campanha de sensibilização = 60
+serviços de comunicação = 60
+comunicação e imagem = 60
+assessoria de imprensa = 60
+relações públicas = 60
+identidade visual = 60
+produção audiovisual = 60
+produção de vídeo = 50
+materiais de visibilidade = 50
+design gráfico = 45
+organização de eventos = 40
+redes sociais = 40
+publicidade = 35
+sensibilização = 30
+comunicação = 25
+TXT;
+
+    public const IGNORED_MORE = <<<'TXT'
+tecnologias de informação e comunicação
+tecnologia de informação e comunicação
+tecnologias de informação e comunicações
+ministério da comunicação
+equipamento de comunicação
+TXT;
+
+    public const EXCLUDED_MORE = <<<'TXT'
+obras
+empreitada
+reabilitação
+viaturas
+medicamentos
+consultor individual
+TXT;
+
     /** Mots qui font monter la note : « expression = points ». Le pluriel est reconnu. */
     public const KEYWORDS = <<<'TXT'
 agence de communication = 70
@@ -79,7 +128,7 @@ event management = 40
 behaviour change = 40
 advocacy = 25
 outreach = 20
-TXT;
+TXT . "\n" . self::KEYWORDS_MORE;
 
     /** Expressions trompeuses, ignorées avant la lecture. */
     public const IGNORED = <<<'TXT'
@@ -100,7 +149,7 @@ communication equipment
 communication network
 voies de communication
 radiocommunication
-TXT;
+TXT . "\n" . self::IGNORED_MORE;
 
     /** Mots qui font baisser la note de 30 points : ce que l'agence ne fait pas. */
     public const EXCLUDED = <<<'TXT'
@@ -116,7 +165,7 @@ médicaments
 consultant individuel
 individual consultant
 civil works
-TXT;
+TXT . "\n" . self::EXCLUDED_MORE;
 
     /** Sources de départ, vérifiées le 28 décembre 2026. */
     public const SOURCES = [
@@ -157,7 +206,7 @@ TXT;
         ['name' => "Côte d'Ivoire : SIGOMAP", 'type' => 'manual', 'url' => 'https://sigomap.gouv.ci/', 'country' => 'CI', 'note' => 'Compte nécessaire pour soumissionner.'],
     ];
 
-    private const DEFAULTS = ['enabled' => '1', 'emails' => "afriquinfos.all@gmail.com\nbilebossombra@bomoko-africa.com", 'day' => '1', 'hour' => '7', 'min_score' => '30', 'countries' => '', 'keywords' => self::KEYWORDS, 'ignored' => self::IGNORED, 'excluded' => self::EXCLUDED, 'empty_mail' => '1', 'every' => '1', 'blink' => '1', 'alert' => '1', 'alert_score' => '60'];
+    private const DEFAULTS = ['enabled' => '1', 'emails' => "afriquinfos.all@gmail.com\nbilebossombra@bomoko-africa.com", 'day' => '1', 'hour' => '7', 'min_score' => '30', 'countries' => '', 'keywords' => self::KEYWORDS, 'ignored' => self::IGNORED, 'excluded' => self::EXCLUDED, 'empty_mail' => '1', 'every' => '1', 'blink' => '1', 'alert' => '1', 'remind' => '1', 'alert_score' => '60'];
 
     public static function get(string $key): string
     {

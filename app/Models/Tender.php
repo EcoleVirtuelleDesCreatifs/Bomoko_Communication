@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Avis d'appel d'offres trouvé par la veille. */
 class Tender extends Model
 {
-    protected $fillable = ['tender_source_id', 'hash', 'kind', 'title', 'reference', 'buyer', 'country', 'category', 'summary', 'url', 'published_at', 'deadline_at', 'score', 'matched', 'status', 'emailed_at', 'alerted_at', 'last_seen_at'];
-    protected $casts = ['matched' => 'array', 'published_at' => 'date', 'deadline_at' => 'date', 'emailed_at' => 'datetime', 'alerted_at' => 'datetime', 'last_seen_at' => 'datetime'];
+    protected $fillable = ['tender_source_id', 'hash', 'kind', 'title', 'reference', 'buyer', 'country', 'category', 'summary', 'url', 'published_at', 'deadline_at', 'score', 'matched', 'status', 'emailed_at', 'alerted_at', 'reminded_at', 'last_seen_at'];
+    protected $casts = ['matched' => 'array', 'published_at' => 'date', 'deadline_at' => 'date', 'emailed_at' => 'datetime', 'alerted_at' => 'datetime', 'reminded_at' => 'datetime', 'last_seen_at' => 'datetime'];
 
     public const STATUSES = ['new' => 'À examiner', 'kept' => 'Retenu', 'dismissed' => 'Écarté'];
 

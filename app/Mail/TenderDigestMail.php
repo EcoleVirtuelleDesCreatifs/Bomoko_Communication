@@ -18,13 +18,21 @@ class TenderDigestMail extends Mailable
     public string $heading;
 
     /** @param array<int, string> $broken sources illisibles */
-    public function __construct(Collection $tenders, public array $broken = [], bool $all = false, public bool $alert = false)
+    public function __construct(Collection $tenders, public array $broken = [], bool $all = false, public bool $alert = false, public bool $reminder = false)
     {
         $this->total = $tenders->count();
         $this->more = max(0, $this->total - Runner::MAIL_MAX);
         [$high, $other] = $tenders->take(Runner::MAIL_MAX)->partition(fn ($t) => $t->score >= Config::HIGH);
         $this->groups = array_filter(['À regarder en priorité' => $high, 'À vérifier' => $other], fn ($g) => $g->isNotEmpty());
-        $this->heading = $alert ? ($this->total > 1 ? "{$this->total} nouvelles offres prioritaires" : '1 nouvelle offre prioritaire') : match ($this->total) {
+        if ($reminder) {
+            $this->groups = ['À rendre dans trois jours au plus' => $tenders->take(Runner::MAIL_MAX)];
+        }
+        $this->heading = $reminder ? ($this->total > 1 ? "{$this->total} offres retenues à rendre bientôt" : '1 offre retenue à rendre bientôt') : ($alert ? ($this->total > 1 ? "{$this->total} nouvelles offres prioritaires" : '1 nouvelle offre prioritaire') : $this->weekly($all));
+    }
+
+    private function weekly(bool $all): string
+    {
+        return match ($this->total) {
             0 => "Aucune nouvelle offre cette semaine",
             1 => $all ? "1 appel d'offres ouvert" : "1 nouvel appel d'offres",
             default => $this->total . ($all ? " appels d'offres ouverts" : " nouveaux appels d'offres"),
@@ -33,7 +41,7 @@ class TenderDigestMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '[' . Config::NAME . '] ' . ($this->alert ? 'Alerte : ' : '') . $this->heading . ' – ' . now()->format('d/m/Y'));
+        return new Envelope(subject: '[' . Config::NAME . '] ' . ($this->reminder ? 'Rappel : ' : ($this->alert ? 'Alerte : ' : '')) . $this->heading . ' – ' . now()->format('d/m/Y'));
     }
 
     public function content(): Content

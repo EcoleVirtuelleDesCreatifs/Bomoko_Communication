@@ -241,23 +241,48 @@ class Collector
         return (string) $v;
     }
 
+    /** Sites où lire un avis quand l'interface de données ne donne pas de lien direct. */
+    private const PORTALS = ['ocds.umucyo.gov.rw' => 'https://www.umucyo.gov.rw/', 'nest.go.tz' => 'https://nest.go.tz/'];
+
+    /** Données ouvertes au format OCDS. {from} : il y a dix jours ; {start} : il y a deux mois ; {offset} : pages numérotées par le radar. */
     private static function ocds(string $url): array
     {
         $out = [];
-        $next = strtr($url, ['{from}' => today()->subDays(10)->toDateString(), '{to}' => today()->toDateString()]);
+        $at = fn (int $offset) => strtr($url, ['{from}' => today()->subDays(10)->toDateString(), '{start}' => today()->subDays(60)->toDateString(), '{to}' => today()->toDateString(), '{offset}' => $offset]);
+        $next = $at(0);
         $host = parse_url($next, PHP_URL_HOST);
+        $sorted = str_contains($url, 'sort_field=tender.tenderPeriod.endDate&sort_direction=desc');
+        $size = preg_match('/[?&]limit=(\d+)/', $url, $m) ? (int) $m[1] : 100;
         $stop = microtime(true) + 60;
         for ($page = 0; $next && $page < 15 && microtime(true) < $stop; $page++) {
-            $data = Fetcher::json($next);
-            foreach ($data['releases'] ?? throw new SourceException('Réponse illisible : le format de cette source a peut-être changé.') as $r) {
+            try {
+                $data = Fetcher::json($next);
+                $rows = $data['releases'] ?? throw new SourceException('Réponse illisible : le format de cette source a peut-être changé.');
+            } catch (SourceException $e) {
+                if ($page === 0) {
+                    throw $e;
+                }
+                break;                                          // garder les pages déjà lues
+            }
+            $end = null;
+            foreach ($rows as $r) {
                 $t = $r['tender'] ?? [];
-                $doc = collect($t['documents'] ?? [])->pluck('url')->filter()->first();
-                $out[] = ['title' => ($t['description'] ?? '') ?: ($t['title'] ?? ''), 'reference' => $t['title'] ?? $r['ocid'] ?? null, 'buyer' => $r['buyer']['name'] ?? $t['procuringEntity']['name'] ?? null,
+                $end = Dates::parse($t['tenderPeriod']['endDate'] ?? '');
+                if (!$t || in_array(strtolower((string) ($t['status'] ?? '')), ['complete', 'cancelled', 'unsuccessful', 'withdrawn', 'planning', 'planned'], true) || array_filter((array) ($r['tag'] ?? []), fn ($x) => preg_match('/^(award|contract|implementation|planning)/i', (string) $x))) {
+                    continue;                                   // déjà attribué, annulé ou seulement prévu
+                }
+                [$title, $text] = [trim((string) ($t['title'] ?? '')), trim((string) ($t['description'] ?? ''))];
+                $named = $text === '' || preg_match_all('/\p{L}{3,}/u', $title) >= 4;       // sinon « title » est une simple référence
+                $out[] = ['title' => $named ? $title : $text, 'reference' => $named ? ($t['id'] ?? $r['ocid'] ?? null) : ($title ?: ($r['ocid'] ?? null)), 'buyer' => $r['buyer']['name'] ?? $t['procuringEntity']['name'] ?? null,
                     'category' => $t['procurementMethodDetails'] ?? $t['mainProcurementCategory'] ?? null, 'country' => null, 'published' => Dates::parse($r['date'] ?? ''),
-                    'deadline' => Dates::parse($t['tenderPeriod']['endDate'] ?? ''), 'url' => $doc ?: 'https://' . $host . '/', 'summary' => null];
+                    'deadline' => $end, 'url' => collect($t['documents'] ?? [])->pluck('url')->filter()->first() ?: (self::PORTALS[$host] ?? 'https://' . $host . '/'), 'summary' => $named && $text !== $title ? $text : null];
+            }
+            if (str_contains($url, '{offset}')) {
+                $next = count($rows) < $size || ($sorted && (!$end || $end < today()->toDateString())) ? null : $at(($page + 1) * $size);
+                continue;
             }
             $n = $data['links']['next'] ?? null;
-            $next = $n && $n !== $next && parse_url($n, PHP_URL_HOST) === $host && ($data['releases'] ?? []) ? $n : null;
+            $next = $n && $n !== $next && parse_url($n, PHP_URL_HOST) === $host && $rows ? $n : null;
         }
         return $out;
     }

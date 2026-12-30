@@ -83,6 +83,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('export', [Admin\TenderController::class, 'export'])->name('export');
             Route::get('pays', [Admin\TenderController::class, 'countries'])->name('countries');
             Route::get('pays/annuaire', [Admin\TenderController::class, 'directory'])->name('directory');
+            Route::get('emetteurs', [Admin\TenderController::class, 'buyers'])->name('buyers');
+            Route::get('emetteurs/export', [Admin\TenderController::class, 'buyersExport'])->name('buyers.export');
             Route::put('offres/{tender}', [Admin\TenderController::class, 'update'])->name('update');
             Route::middleware('admin')->group(function () {
                 Route::post('etape', [Admin\TenderController::class, 'step'])->name('step');

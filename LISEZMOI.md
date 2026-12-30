@@ -112,11 +112,13 @@ Tableau de bord › Radar BOMOKO. Le site écoute les portails publics des 49 pa
 
 - **Offres** : tous les marchés ouverts, du plus récent au plus ancien ; onglets « Pour BOMOKO » et « Actualités » ; filtres par pays, émetteur (ministères, collectivités…) et source ; export CSV.
 - **Pays** : portails de chaque pays, état de lecture, nombre d'avis et d'actualités ; annuaire complet en CSV.
+- **Émetteurs** : annuaire des ministères, collectivités, organismes et organisations repérés dans les avis, rempli à chaque recherche ; clic sur un nom pour voir ses marchés ; export CSV.
 - **Sources** : ajouter un portail ou le site d'un ministère, puis « Essayer ». Avec une page d'accueil, le radar cherche lui-même la liste des avis. « Illisible » : page lue, mais aucun avis reconnu.
-- **Réglages** : rythme de la recherche, alerte immédiate et sa note minimale, destinataires, jour et heure du récapitulatif, pays, mots-clés.
+- **Réglages** : rythme de la recherche, alerte immédiate et sa note minimale, rappel des offres retenues trois jours avant la date limite, destinataires, jour et heure du récapitulatif, pays, mots-clés.
 - **Déclenchement** : tâche planifiée `php artisan schedule:run` chaque minute, ou `php artisan bomoko:veille` chaque heure. Sans elle, la recherche n'avance que lorsque quelqu'un visite le site ou ouvre le radar. Lancer tout de suite avec envoi : `php artisan bomoko:veille --maintenant`.
 - **Contrôle des sources** : `php artisan bomoko:veille-sources` lit chaque source et affiche son état, sans e-mail. Ajouter un code de pays pour n'en lire qu'un : `php artisan bomoko:veille-sources SN`.
 - **Pannes** : une source en erreur est réessayée à chaque recherche, puis une fois par jour après 3 échecs, une fois par semaine après 10.
+- **Données ouvertes (OCDS)** : Afrique du Sud, Rwanda et Tanzanie sont lues par leur interface officielle. Dans l'adresse d'une source OCDS, le radar remplace `{from}` (il y a dix jours), `{start}` (il y a deux mois), `{to}` (aujourd'hui) et `{offset}` (numéro du premier avis de la page).
 - **Limites** : le programme se présente, respecte robots.txt et ne contourne aucune protection. Les sites fermés aux programmes sont listés « à consulter vous-même ».
 - **Code** : `app/Support/Veille/` (`Collector` lit les sources, `PageReader` repère les avis d'une page, `Scorer` calcule la note, `Runner` conduit le passage, `Config` et `Directory` contiennent les valeurs de départ et l'annuaire).
 

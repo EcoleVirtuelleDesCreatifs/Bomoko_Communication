@@ -12,6 +12,7 @@
       <x-admin.check name="blink" label="Faire clignoter le voyant et les nouvelles offres" :checked="Config::get('blink') === '1'" />
       <x-admin.check name="alert" label="Alerter tout de suite pour une nouvelle offre prioritaire" :checked="Config::get('alert') === '1'" />
       <x-admin.input name="alert_score" type="number" min="1" max="100" label="Note minimale d'une alerte" :value="Config::alertScore()" help="L'e-mail part à la fin de la recherche qui a trouvé l'offre." />
+      <x-admin.check name="remind" label="Rappeler les offres retenues trois jours avant la date limite" :checked="Config::get('remind') === '1'" />
       <x-admin.textarea name="emails" label="Adresses qui reçoivent les offres" :value="implode(PHP_EOL, Config::emails())" rows="3" help="Ajoutez ou retirez une adresse, une par ligne, 15 au maximum. Vide : l'adresse qui reçoit les demandes du site." />
       <div class="row"><div class="col-7"><x-admin.select name="day" label="Jour du récapitulatif" :options="Config::DAYS" :value="Config::get('day')" /></div>
       <div class="col-5"><x-admin.select name="hour" label="Heure (Abidjan)" :options="collect(range(0, 23))->map(fn ($h) => $h . ' h')->all()" :value="Config::get('hour')" /></div></div>

@@ -53,6 +53,12 @@ class Directory
         ['name' => 'Soudan du Sud : actualités de la PPDAA', 'type' => 'page', 'url' => 'https://ppdaa.gov.ss/news', 'country' => 'SS', 'link_pattern' => '/news/', 'kind' => 'news'],
     ];
 
+    /** Portails consultés à la main, remplacés par leur interface officielle de données ouvertes (OCDS). */
+    public const OFFICIAL = [
+        'https://www.umucyo.gov.rw/' => ['type' => 'ocds', 'url' => 'https://ocds.umucyo.gov.rw/opendata/api/v1/releases/all?limit=50&offset={offset}&date_from={start}&date_to={to}&sort_field=tender.tenderPeriod.endDate&sort_direction=desc', 'note' => null],
+        'https://nest.go.tz/' => ['type' => 'ocds', 'url' => 'https://nest.go.tz/gateway/nest-data-portal-api/api/releases?cursor=0&since={from}T00:00:00Z', 'note' => 'Interface officielle en panne le 30 décembre 2026 : le radar réessaie tout seul.'],
+    ];
+
     /** Portails classés « à la main » parce qu'ils ne répondaient pas : le radar les réessaie désormais. */
     public const RETRY = ['https://tenders.ppa.gov.gh/tenders', 'http://www.marchespublics.sn/', 'https://www.armp.mg/'];
 

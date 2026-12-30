@@ -65,6 +65,7 @@ class VeilleTest extends TestCase
             'www.armp.cm*' => Http::response(''), 'www.bceao.int/*' => Http::response(''), 'dgcmp.gov.gn/*' => Http::response(''), 'luxdev.lu/*' => Http::response(''), 'www.comesa.int/*' => Http::response(''), 'www.uemoa.int/*' => Http::response(''), 'www.ecowas.int/*' => Http::response(''), 'au.int/*' => Http::response(''), 'www.sadc.int/*' => Http::response(''), 'www.eeas.europa.eu/*' => Http::response(''), 'www.francophonie.org/*' => Http::response('<p>Il n\'y a actuellement pas de marchés en cours</p>'),
             'www.isdb.org/*' => Http::response('<p>Entretien</p>', 503),
             'ocds-api.etenders.gov.za/*' => Http::response(['releases' => [['ocid' => 'ocds-1', 'date' => '2026-12-24T00:00:00Z', 'buyer' => ['name' => 'Western Cape'], 'tender' => ['title' => 'WC/03', 'description' => 'Appointment of a communications agency for a media campaign', 'documents' => [['url' => 'https://www.etenders.gov.za/home/Download?blobName=a.pdf']], 'tenderPeriod' => ['endDate' => '2027-01-29T16:30:00Z']]]], 'links' => []]),
+            'ocds.umucyo.gov.rw/*' => Http::response(['releases' => []]), 'nest.go.tz/*' => Http::response(['releases' => []]),
             '*' => Http::response(''),                          // portails de l'annuaire sans contenu dans cet essai
         ]);
     }
@@ -466,5 +467,73 @@ class VeilleTest extends TestCase
         $this->assertFalse(Runner::searchDue());
         Carbon::setTestNow('2026-12-29 11:00:05');
         $this->assertTrue(Runner::searchDue());
+    }
+
+    /** Interfaces OCDS du Rwanda et de la Tanzanie : avis ouverts seulement, pages suivies sans leur lien « suivant ». */
+    public function test_donnees_ouvertes(): void
+    {
+        $r = fn ($n, $title, $tag, $status, $end) => ['ocid' => "ocds-{$n}", 'date' => '2026-12-28T10:00:00Z', 'tag' => [$tag], 'tender' => ['id' => "00{$n}/NC/2026/2027/12", 'title' => $title, 'description' => 'The contractor shall deliver as described in the bidding document.', 'status' => $status, 'procuringEntity' => ['name' => 'MINISTRY OF FINANCE AND ECONOMIC PLANNING (MINECOFIN)'], 'mainProcurementCategory' => 'services', 'tenderPeriod' => ['endDate' => $end]]];
+        $full = array_map(fn ($n) => $r($n, "Supply of office furniture and equipment, lot number {$n}", 'tender', 'active', '2027-01-20T16:00:00Z'), range(1, 50));
+        $last = [$r(51, 'Hiring a firm for media services', 'tender', 'active', '2027-01-15T16:00:00Z'), $r(52, 'Hiring a broadcaster for media services', 'contract', 'complete', '2027-01-14T16:00:00Z'), $r(53, 'Radio spots on community radios', 'tender', 'cancelled', '2027-01-13T16:00:00Z')];
+        $this->pages([
+            'ocds.umucyo.gov.rw/*offset=0&*' => Http::response(['releases' => $full, 'links' => ['next' => 'https://ocds.umucyo.gov.rw/lien-errone']]),
+            'ocds.umucyo.gov.rw/*offset=50&*' => Http::response(['releases' => [...$last, ...array_map(fn ($n) => $r($n, "Marché clos depuis longtemps, lot numéro {$n}", 'tender', 'active', '2026-11-01T16:00:00Z'), range(54, 100))]]),
+            'nest.go.tz/*' => Http::response('', 500),
+        ]);
+        Runner::read($rw = TenderSource::firstWhere('country', 'RW'));
+        $this->assertSame(['ok', 51], [$rw->last_status, $rw->last_count]);
+        Http::assertNotSent(fn ($q) => str_contains($q->url(), 'offset=100&'));            // avis clos atteints : inutile d'aller plus loin
+        $t = Tender::firstWhere('title', 'Hiring a firm for media services');
+        $this->assertSame(['RW', '2027-01-15', '0051/NC/2026/2027/12', 'https://www.umucyo.gov.rw/'], [$t->country, $t->deadline_at->toDateString(), $t->reference, $t->url]);
+        $this->assertGreaterThanOrEqual(Config::HIGH, $t->score);
+        Runner::read($tz = TenderSource::firstWhere('country', 'TZ'));
+        $this->assertSame(['error', 1], [$tz->last_status, $tz->fails]);
+        $b = \App\Models\TenderBuyer::sole();
+        $this->assertSame(['ministeres', 51, 'RW'], [$b->kind, $b->notices, $b->country]);
+        Runner::read($rw);
+        $this->assertSame(51, $b->fresh()->notices);               // un avis déjà connu n'est pas recompté
+    }
+
+    public function test_mots_portugais(): void
+    {
+        $s = new Scorer();
+        foreach (['CONTRATACAO DE AGENCIA DE COMUNICACAO', 'CAMPANHA DE COMUNICACAO SOBRE A VACINACAO', 'PRODUCAO AUDIOVISUAL DE SPOTS'] as $t) {
+            $this->assertGreaterThanOrEqual(Config::HIGH, $s->rate($t, null, 'MZ')['score'], $t);
+        }
+        foreach (['TECNOLOGIAS DE INFORMACAO E COMUNICACAO', 'INSTITUTO NACIONAL DAS COMUNICACOES', 'OBRAS DE REQUALIFICACAO DO LABORATORIO'] as $t) {
+            $this->assertLessThan(Config::minScore(), $s->rate($t, null, 'MZ')['score'], $t);
+        }
+    }
+
+    public function test_annuaire_des_emetteurs(): void
+    {
+        $this->pages();
+        Runner::all('search');
+        $this->actingAs(User::where('role', 'admin')->first());
+        $this->get('/admin/appels-d-offres/emetteurs')->assertOk()->assertSee('CONSEIL REGIONAL WORODOUGOU')->assertSee('Centre National de Prévention');
+        $this->get('/admin/appels-d-offres/emetteurs?nature=collectivites')->assertSee('CONSEIL REGIONAL WORODOUGOU')->assertDontSee('Centre National de Prévention');
+        $this->assertStringContainsString('WORODOUGOU', $this->get('/admin/appels-d-offres/emetteurs/export')->assertOk()->streamedContent());
+        $this->get('/admin/appels-d-offres?acheteur=CONSEIL+REGIONAL+WORODOUGOU')->assertSee('DISPOSITIF DE POMPAGE')->assertDontSee('SECURITE PRIVEE');
+    }
+
+    public function test_rappel_des_offres_retenues(): void
+    {
+        $this->pages();
+        Mail::fake();
+        Runner::all('search');
+        Tender::where('title', 'like', '%Guinea Development%')->first()->update(['status' => 'kept']);
+        $reminders = fn () => Mail::sent(TenderDigestMail::class, fn ($m) => $m->reminder)->count();
+        Runner::remind();
+        $this->assertSame(0, $reminders());
+        Carbon::setTestNow('2027-01-15 08:00:00');
+        Runner::remind();
+        Runner::remind();
+        $this->assertSame(2, $reminders());                         // deux destinataires, un seul rappel
+        Mail::assertSent(TenderDigestMail::class, fn ($m) => $m->reminder && $m->heading === '1 offre retenue à rendre bientôt' && str_contains($m->render(), 'rappel du 15 janvier 2027'));
+        Carbon::setTestNow('2027-01-16 08:00:00');
+        Config::put(['remind' => 0]);
+        Tender::query()->update(['reminded_at' => null]);
+        Runner::remind();
+        $this->assertSame(2, $reminders());
     }
 }

@@ -1,5 +1,5 @@
 <x-email.layout :title="$heading" :preheader="collect($groups)->flatten()->take(2)->map(fn ($t) => $t->title)->implode(' · ')" footer="Vous recevez cette liste parce que votre adresse figure dans les réglages du Radar BOMOKO.">
-      <p style="margin:6px 0 0;font-size:14px;color:#6B5E55">Afrique subsaharienne, Radar BOMOKO, {{ $alert ? 'alerte du ' . now()->locale('fr')->isoFormat('D MMMM YYYY [à] HH[h]mm') : 'semaine du ' . now()->locale('fr')->isoFormat('D MMMM YYYY') }}</p>
+      <p style="margin:6px 0 0;font-size:14px;color:#6B5E55">Afrique subsaharienne, Radar BOMOKO, {{ $alert ? ($reminder ? 'rappel du ' : 'alerte du ') . now()->locale('fr')->isoFormat('D MMMM YYYY [à] HH[h]mm') : 'semaine du ' . now()->locale('fr')->isoFormat('D MMMM YYYY') }}</p>
       @if(!$total)<p style="margin:20px 0 0">Le Radar BOMOKO a bien fonctionné, mais aucun nouvel avis ne correspond à vos mots-clés cette semaine.</p>@endif
       @foreach($groups as $name => $tenders)
       <h2 style="margin:32px 0 4px;font-family:Montserrat,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;font-weight:bold;color:#3A2218">{{ $name }} ({{ $tenders->count() }})</h2>

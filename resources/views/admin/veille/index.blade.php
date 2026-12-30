@@ -36,6 +36,7 @@
 <div class="d-flex flex-wrap gap-2 mb-3">
   @foreach(\App\Http\Controllers\Admin\TenderController::VIEWS as $k => $l)<a href="{{ route('admin.veille.index', ['vue' => $k]) }}" class="btn btn-sm {{ $view === $k ? 'btn-brun' : 'btn-light' }}"@if($view === $k) aria-current="true"@endif>{{ $l }} <span class="opacity-75">{{ $counts[$k] }}</span></a>@endforeach
 </div>
+@if(is_string(request('acheteur')))<p class="mb-3">Émetteur : <strong>{{ request('acheteur') }}</strong>. <a href="{{ route('admin.veille.index', ['vue' => $view]) }}">Voir tous les marchés</a></p>@endif
 <form class="row g-2 mb-3"><input type="hidden" name="vue" value="{{ $view }}">
   <div class="col-md-6 col-xl-3"><input class="form-control" name="q" value="{{ request('q') }}" placeholder="Rechercher un mot, un acheteur…" aria-label="Rechercher"></div>
   <div class="col-6 col-md-3 col-xl-2"><select name="pays" class="form-select" aria-label="Pays"><option value="">Tous les pays</option>@foreach($countries as $c => $n)<option value="{{ $c }}" @selected(request('pays') === $c)>{{ $n }}</option>@endforeach</select></div>

@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tender;
+use App\Models\TenderBuyer;
 use App\Models\TenderRun;
 use App\Models\TenderSource;
 use App\Support\Veille\Config;
 use App\Support\Veille\Countries;
 use App\Support\Veille\Directory;
+use App\Support\Veille\Issuer;
 use App\Support\Veille\Runner;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -19,7 +21,7 @@ class TenderController extends Controller
 {
     public const VIEWS = ['toutes' => 'Tous les marchés', 'pertinentes' => 'Pour BOMOKO', 'actualites' => 'Actualités', 'retenues' => 'Retenues', 'ecartees' => 'Écartées'];
     public const SORTS = ['publication' => 'Plus récentes', 'limite' => 'Par date limite', 'pertinence' => 'Par pertinence', 'recent' => 'Dernières trouvées'];
-    public const ISSUERS = ['ministeres' => 'Ministères', 'collectivites' => 'Collectivités', 'agences' => 'Autres organismes publics', 'organisations' => 'Organisations internationales'];
+    public const ISSUERS = Issuer::KINDS;
 
     public function index(Request $request)
     {
@@ -46,6 +48,7 @@ class TenderController extends Controller
             ->when($view === 'retenues', fn ($q) => $q->where('status', 'kept'))
             ->when($view === 'toutes', fn ($q) => $q->open()->notices()->where('status', '!=', 'dismissed'))
             ->when($view === 'actualites', fn ($q) => $q->where('kind', 'news')->where('status', '!=', 'dismissed'))
+            ->when(is_string($request->query('acheteur')) ? $request->query('acheteur') : null, fn ($q, $b) => $q->where('buyer', $b))
             ->when($request->query('emetteur'), fn ($q, $e) => $this->issuer($q, $e))
             ->when($view === 'ecartees', fn ($q) => $q->where('status', 'dismissed'))
             ->when($request->query('pays'), fn ($q, $c) => $q->where('country', $c))
@@ -68,8 +71,7 @@ class TenderController extends Controller
     /** Nature de l'émetteur, d'après le nom de l'acheteur et la source. */
     private function issuer(Builder $q, mixed $issuer): Builder
     {
-        $words = ['ministeres' => ['minist', 'primature', 'présidence', 'treasury'], 'collectivites' => ['commune', 'mairie', 'municip', 'conseil régional', 'conseil regional', 'district', 'county', 'council', 'conselho', 'governorate', 'prefecture', 'préfecture']];
-        $like = fn ($w, $key) => collect($words[$key])->each(fn ($x) => $w->orWhere('buyer', 'like', "%{$x}%"));
+        $like = fn ($w, $key) => collect(Issuer::WORDS[$key])->each(fn ($x) => $w->orWhere('buyer', 'like', "%{$x}%"));
         $national = fn ($s) => $s->whereNotNull('country')->where('country', '!=', Countries::REGION);
         return match ($issuer) {
             'ministeres' => $q->where(fn ($w) => $like($w, 'ministeres')),
@@ -78,6 +80,34 @@ class TenderController extends Controller
             'agences' => $q->whereHas('source', $national)->where(fn ($n) => $n->whereNull('buyer')->orWhereNot(fn ($w) => $like($w, 'ministeres') && $like($w, 'collectivites'))),
             default => $q,
         };
+    }
+
+    /** Annuaire des ministères, collectivités et organismes qui publient. */
+    public function buyers(Request $request)
+    {
+        $q = $this->buyerQuery($request);
+        return view('admin.veille.buyers', ['buyers' => $q->paginate(50)->withQueryString(), 'counts' => TenderBuyer::selectRaw('kind, count(*) as n')->groupBy('kind')->pluck('n', 'kind'),
+            'countries' => TenderBuyer::whereNotNull('country')->distinct()->pluck('country')->mapWithKeys(fn ($c) => [$c => Countries::name($c)])->sort()]);
+    }
+
+    public function buyersExport(Request $request)
+    {
+        $rows = $this->buyerQuery($request)->limit(10000)->get();
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Émetteur', 'Nature', 'Pays', 'Avis repérés', 'Dernier avis'], ';');
+            foreach ($rows as $b) {
+                fputcsv($out, csv_safe([$b->name, Issuer::KINDS[$b->kind] ?? '', $b->countryName(), $b->notices, $b->last_notice_at?->format('d/m/Y')]), ';');
+            }
+            fclose($out);
+        }, 'emetteurs-' . date('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function buyerQuery(Request $request): Builder
+    {
+        return TenderBuyer::query()->when($request->query('nature'), fn ($q, $k) => $q->where('kind', $k))->when($request->query('pays'), fn ($q, $c) => $q->where('country', $c))
+            ->when($request->query('q'), fn ($q, $s) => $q->where('name', 'like', "%$s%"))->orderByDesc('last_notice_at')->orderByDesc('notices')->orderBy('name');
     }
 
     /** Couverture : portails, organisations et avis de chaque pays. */
@@ -173,7 +203,7 @@ class TenderController extends Controller
             throw ValidationException::withMessages(['emails' => '15 destinataires au maximum.']);
         }
         Config::put(['emails' => implode("\n", $emails), 'countries' => count($data['countries']) === count(Countries::ALL) ? '' : implode(',', $data['countries']),
-            'excluded' => $data['excluded'] ?? ' ', 'ignored' => $data['ignored'] ?? ' ', 'enabled' => $request->boolean('enabled') ? 1 : 0, 'empty_mail' => $request->boolean('empty_mail') ? 1 : 0, 'blink' => $request->boolean('blink') ? 1 : 0, 'alert' => $request->boolean('alert') ? 1 : 0]
+            'excluded' => $data['excluded'] ?? ' ', 'ignored' => $data['ignored'] ?? ' ', 'enabled' => $request->boolean('enabled') ? 1 : 0, 'empty_mail' => $request->boolean('empty_mail') ? 1 : 0, 'blink' => $request->boolean('blink') ? 1 : 0, 'alert' => $request->boolean('alert') ? 1 : 0, 'remind' => $request->boolean('remind') ? 1 : 0]
             + collect($data)->only(['day', 'hour', 'every', 'min_score', 'alert_score', 'keywords'])->all());
         Runner::rescore();
         return back()->with('status', 'Réglages enregistrés, notes recalculées.');

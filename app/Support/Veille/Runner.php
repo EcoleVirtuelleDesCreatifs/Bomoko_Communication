@@ -104,6 +104,7 @@ class Runner
                     continue;
                 }
                 Tender::create($item + $rate + ['hash' => $hash, 'tender_source_id' => $source->id, 'last_seen_at' => now()]);
+                Issuer::record($item['buyer'], $item['country'], $source);
                 $new++;
             }
         }
@@ -128,6 +129,7 @@ class Runner
         } else {
             self::alert($run);
         }
+        self::remind();
     }
 
     /** Nouvelles offres prioritaires, envoyées dès la fin de la recherche ; chacune une seule fois. */
@@ -155,6 +157,30 @@ class Runner
             self::log($run, true, $tenders->count(), 'Alerte : ' . $tenders->count() . ' offre(s) prioritaire(s).');
         } else {
             self::log($run, false, null, "L'alerte n'a pas pu partir : vérifiez les réglages MAIL_… du fichier .env.");
+        }
+    }
+
+    /** Offres retenues à rendre dans trois jours au plus : un seul rappel par offre. */
+    public static function remind(): void
+    {
+        if (Config::get('remind') !== '1' || !Config::enabled() || (in_array(config('mail.default'), ['log', 'array'], true) && !app()->runningUnitTests())) {
+            return;
+        }
+        $tenders = Tender::notices()->with('source')->where('status', 'kept')->whereNull('reminded_at')->whereDate('deadline_at', '>=', today())->whereDate('deadline_at', '<=', today()->addDays(3))->orderBy('deadline_at')->get();
+        if ($tenders->isEmpty()) {
+            return;
+        }
+        $sent = 0;
+        foreach (Config::emails() as $address) {
+            try {
+                Mail::to($address)->send(new TenderDigestMail($tenders, alert: true, reminder: true));
+                $sent++;
+            } catch (\Throwable $e) {
+                Log::error("Veille, rappel non envoyé à {$address} : " . $e->getMessage());
+            }
+        }
+        if ($sent) {
+            Tender::whereIn('id', $tenders->pluck('id'))->update(['reminded_at' => now()]);
         }
     }
 
