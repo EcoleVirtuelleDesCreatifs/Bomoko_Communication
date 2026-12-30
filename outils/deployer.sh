@@ -3,9 +3,10 @@
 # Sur le serveur, depuis la racine du projet : bash outils/deployer.sh
 # En cas d'échec, l'ancien code est remis et le site rouvre ; la sauvegarde reste dans storage/app/private/sauvegardes.
 set -Eeuo pipefail
+cnf=
 main() {
   cd "$(git rev-parse --show-toplevel)"                             # fonctionne aussi avec : bash <(git show FETCH_HEAD:outils/deployer.sh)
-  local branch=site-bomoko-communication old dir file cnf
+  local branch=site-bomoko-communication old dir file
   [ -d /opt/php8.3/bin ] && export PATH="/opt/php8.3/bin:$PATH"
   [ -f .env ] || { echo "ARRÊT : pas de fichier .env ici ($PWD)."; exit 1; }
   php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "ARRÊT : PHP 8.2 ou plus est nécessaire."; exit 1; }
