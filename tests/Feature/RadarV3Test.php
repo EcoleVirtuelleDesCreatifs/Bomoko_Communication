@@ -421,6 +421,26 @@ class RadarV3Test extends TestCase
         $this->get(self::URL . "/offres/{$t->id}")->assertSee('Lot 2: awareness campaign')->assertSee('1 200 USD');
     }
 
+    /** Le planificateur de l'hébergeur ouvre une adresse : la recherche part si elle est due, sans rien montrer. */
+    public function test_appel_du_planificateur(): void
+    {
+        $this->publish('a.example', [['Acquisition de matériel informatique pour le ministère', '20/01/2027']]);
+        $this->source('a.example');
+        $this->get('/radar/passage')->assertOk()->assertSee('Radar appelé.')->assertHeader('X-Robots-Tag', 'noindex')->assertCookieMissing(config('session.cookie'));
+        $this->assertSame([1, 'search'], [Tender::count(), TenderRun::sole()->trigger]);
+        $this->assertNotNull(TenderRun::sole()->finished_at);
+        $this->get('/radar/passage');
+        $this->assertSame(1, TenderRun::count());                   // pas encore due
+        Carbon::setTestNow(now()->addHour());
+        $this->get('/radar/passage');
+        $this->assertSame(2, TenderRun::count());
+        $this->assertSame(0, \App\Models\PageView::count());
+        Config::put(['enabled' => 0]);
+        Carbon::setTestNow(now()->addHours(5));
+        $this->get('/radar/passage')->assertOk();
+        $this->assertSame(2, TenderRun::count());
+    }
+
     public function test_recapitulatif_quotidien(): void
     {
         Config::put(['rhythm' => 'day']);

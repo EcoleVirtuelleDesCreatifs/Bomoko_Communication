@@ -431,6 +431,26 @@ class Runner
         return $run;
     }
 
+    /** Appel du planificateur de l'hébergeur : quatre minutes de recherche au plus, puis la suite au prochain appel. */
+    public static function work(int $seconds = 240): void
+    {
+        $lock = Cache::lock('veille.work', $seconds + 170);
+        if (!$lock->get()) {
+            return;                                             // un appel précédent travaille encore
+        }
+        try {
+            ignore_user_abort(true);
+            $run = self::automatic();
+            for ($stop = microtime(true) + $seconds; $run && !$run->finished_at && microtime(true) < $stop; $run->refresh()) {
+                if (self::step($run) === null) {
+                    sleep(3);                                   // une visite du site fait avancer une étape
+                }
+            }
+        } finally {
+            $lock->release();
+        }
+    }
+
     /** Après l'envoi d'une page du site : avance la veille si l'échéance est passée, sans tâche planifiée. */
     public static function tick(): void
     {

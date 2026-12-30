@@ -4,7 +4,7 @@
 @section('content')
 @php $go = fn ($t) => route('admin.veille.show', $t); $cut = fn ($s, $n = 110) => \Illuminate\Support\Str::limit($s, $n); @endphp
 @include('admin.veille._tabs')
-@if($stalled)<div class="card-a radar-warn mb-3" role="alert"><strong>Le radar ne tourne plus depuis le {{ $last->finished_at->format('d/m/Y à H:i') }}.</strong><p class="mb-0">La tâche planifiée du serveur est sans doute arrêtée : <code>php artisan schedule:run</code> doit s'exécuter chaque minute.</p></div>@endif
+@if($stalled)<div class="card-a radar-warn mb-3" role="alert"><strong>Le radar ne tourne plus depuis le {{ $last->finished_at->format('d/m/Y à H:i') }}.</strong><p class="mb-0">La tâche planifiée est sans doute arrêtée. Vérifiez-la dans le Manager Infomaniak : Outils avancés, Planificateur de tâches.</p></div>@endif
 @include('admin.veille._ready')
 <div class="row g-3 mb-3">
   <div class="col-6 col-xl-3"><a class="kpi" href="{{ route('admin.veille.index') }}"><div class="n">{{ $new }}</div><div class="l">marchés pour BOMOKO trouvés en 7 jours</div></a></div>

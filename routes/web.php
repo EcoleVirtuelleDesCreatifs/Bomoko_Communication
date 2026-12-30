@@ -32,6 +32,8 @@ Route::post('/newsletter/desinscription/{token}', [ContactController::class, 'un
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/feed', [SeoController::class, 'feed'])->name('feed');
+// Planificateur de l'hébergeur : ni session, ni statistiques
+Route::get('/radar/passage', \App\Http\Controllers\RadarPassageController::class)->withoutMiddleware('web')->middleware('throttle:10,1')->name('radar.passage');
 
 /*
 |--------------------------------------------------------------------------
